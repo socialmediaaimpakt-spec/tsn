@@ -43,6 +43,9 @@ const corporateClients = [
 
 const pressFeatures = [
   { publication: "Robb Report", description: "Featured 5 consecutive years for luxury smart home innovation" },
+  { publication: "Architectural Digest", description: "Showcasing India's most prestigious smart home installations" },
+  { publication: "Elle Decor", description: "Featured for seamless integration of technology and design" },
+  { publication: "GQ India", description: "Luxury lifestyle technology for India's elite" },
   { publication: "Bloomberg TV India", description: "Industry leadership and technology excellence coverage" },
   { publication: "The Economic Times", description: "Pioneering smart home automation in India" },
   { publication: "Electronic Lifestyles", description: "Leading residential technology provider" },
@@ -199,7 +202,7 @@ export default function About() {
                 Featured in India's most prestigious publications for pioneering luxury smart home innovation
               </p>
             </div>
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {pressFeatures.map((feature, index) => (
                 <div
                   key={index}
