@@ -11,8 +11,9 @@ export default function Footer() {
   };
 
   return (
-    <footer id="contact" className="backdrop-blur-xl bg-card/40 border-t border-card-border/50">
-      <div className="max-w-7xl mx-auto px-6 py-16">
+    <footer id="contact" className="backdrop-blur-xl bg-gradient-to-b from-card/30 to-card/60 border-t border-card-border/50 relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-cyan-500/5 pointer-events-none" />
+      <div className="max-w-7xl mx-auto px-6 py-16 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 mb-12">
           <div className="lg:col-span-2">
             <div className="text-2xl font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-blue-600 bg-clip-text text-transparent mb-4">
@@ -61,23 +62,24 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-2xl p-8 mb-12">
-          <div className="max-w-md mx-auto text-center">
-            <h3 className="text-xl font-semibold mb-2 bg-gradient-to-r from-cyan-400 via-blue-500 to-blue-600 bg-clip-text text-transparent" data-testid="text-newsletter-title">
+        <div className="glass-heavy border border-primary/20 rounded-2xl p-8 mb-12 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-cyan-500/10 to-primary/10 pointer-events-none" />
+          <div className="max-w-md mx-auto text-center relative z-10">
+            <h3 className="text-xl font-light mb-2 bg-gradient-to-r from-primary via-cyan-300 to-primary bg-clip-text text-transparent" data-testid="text-newsletter-title">
               Stay Connected
             </h3>
-            <p className="text-muted-foreground mb-4" data-testid="text-newsletter-description">
+            <p className="text-muted-foreground mb-6 font-light" data-testid="text-newsletter-description">
               Discover the latest in intelligent home automation
             </p>
             <div className="flex gap-2">
               <Input
                 type="email"
                 placeholder="Enter your email"
-                className="backdrop-blur-lg bg-background/30 border-white/30"
+                className="glass-premium border-border/40 font-light"
                 data-testid="input-newsletter-email"
               />
               <Button
-                className="backdrop-blur-lg bg-primary/80 border border-primary-border hover-elevate active-elevate-2"
+                className="glass-premium bg-gradient-to-r from-primary/30 to-cyan-500/30 border-primary/40 hover-elevate active-elevate-2"
                 data-testid="button-subscribe"
               >
                 Subscribe

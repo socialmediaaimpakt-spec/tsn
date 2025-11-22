@@ -232,19 +232,85 @@ export default function About() {
         {/* Vision for Future */}
         <section className="py-20 px-6">
           <div className="max-w-5xl mx-auto">
-            <div className="glass-heavy rounded-3xl p-12 border border-primary/30 text-center">
-              <h2 className="text-3xl md:text-4xl font-light mb-6 text-foreground tracking-tight">
-                The Future: Architectural Intelligence
-              </h2>
-              <p className="text-lg text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed mb-8">
-                At our 20th anniversary, we're not just celebrating the past — we're pioneering the future. 
-                <span className="text-foreground"> Trescent 2.0</span> represents our evolution into an era where homes don't just contain technology, 
-                <span className="text-primary"> they think with you</span>.
-              </p>
-              <p className="text-base text-muted-foreground max-w-2xl mx-auto font-light leading-relaxed">
-                Powered by AURA — our Autonomous Unified Response Agent — we're building intelligent spaces that are silent, seamless, and invisible. 
-                Where technology enhances architecture instead of interrupting it.
-              </p>
+            <div className="glass-heavy rounded-3xl p-12 border border-primary/30 text-center relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-cyan-500/10 pointer-events-none" />
+              <div className="relative z-10">
+                <h2 className="text-3xl md:text-4xl font-light mb-6 text-foreground tracking-tight">
+                  The Future: Architectural Intelligence
+                </h2>
+                <p className="text-lg text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed mb-8">
+                  At our 20th anniversary, we're not just celebrating the past — we're pioneering the future. 
+                  <span className="text-foreground"> Trescent 2.0</span> represents our evolution into an era where homes don't just contain technology, 
+                  <span className="text-primary"> they think with you</span>.
+                </p>
+                <p className="text-base text-muted-foreground max-w-2xl mx-auto font-light leading-relaxed">
+                  Powered by AURA — our Autonomous Unified Response Agent — we're building intelligent spaces that are silent, seamless, and invisible. 
+                  Where technology enhances architecture instead of interrupting it.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CTA Section */}
+        <section className="py-32 px-6 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-cyan-500/10" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.15)_0%,transparent_65%)]" />
+          
+          <div className="max-w-4xl mx-auto text-center relative z-10">
+            <div className="inline-block mb-6">
+              <div className="glass-premium rounded-full px-6 py-2 border border-primary/30">
+                <p className="text-xs uppercase tracking-[0.3em] text-primary font-light">
+                  Experience The Future
+                </p>
+              </div>
+            </div>
+            
+            <h2 className="text-4xl md:text-6xl font-light mb-6 text-foreground leading-[1.1] tracking-tight">
+              Ready to Transform Your <span className="bg-gradient-to-r from-primary via-cyan-300 to-primary bg-clip-text text-transparent">Living Space?</span>
+            </h2>
+            
+            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto font-light leading-relaxed mb-12">
+              Join India's most distinguished families in experiencing homes that think, adapt, and anticipate. 
+              Schedule a private consultation with our Architectural Intelligence specialists.
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <button 
+                className="glass-heavy rounded-xl px-8 py-4 border border-primary/40 bg-gradient-to-r from-primary/20 to-cyan-500/20 hover-elevate active-elevate-2 group"
+                data-testid="button-schedule-demo"
+              >
+                <span className="text-base font-light text-foreground flex items-center gap-2">
+                  Schedule Demo
+                  <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </span>
+              </button>
+              
+              <button 
+                className="glass-premium rounded-xl px-8 py-4 border border-border/40 hover-elevate active-elevate-2"
+                data-testid="button-view-portfolio"
+              >
+                <span className="text-base font-light text-muted-foreground">
+                  View Portfolio
+                </span>
+              </button>
+            </div>
+            
+            <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="glass-premium rounded-2xl p-6 border border-border/30">
+                <div className="text-3xl font-light text-primary mb-2">24/7</div>
+                <p className="text-sm text-muted-foreground font-light">AURA Intelligence Support</p>
+              </div>
+              <div className="glass-premium rounded-2xl p-6 border border-border/30">
+                <div className="text-3xl font-light text-primary mb-2">20+</div>
+                <p className="text-sm text-muted-foreground font-light">Years of Excellence</p>
+              </div>
+              <div className="glass-premium rounded-2xl p-6 border border-border/30">
+                <div className="text-3xl font-light text-primary mb-2">100%</div>
+                <p className="text-sm text-muted-foreground font-light">Client Satisfaction</p>
+              </div>
             </div>
           </div>
         </section>
