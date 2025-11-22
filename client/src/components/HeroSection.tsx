@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles } from "lucide-react";
-import heroImage from "@assets/generated_images/vibrant_gradient_bokeh_hero_background.png";
+import heroImage from "@assets/generated_images/luxury_smart_home_interior.png";
 
 export default function HeroSection() {
   return (
@@ -13,7 +13,7 @@ export default function HeroSection() {
           backgroundPosition: "center",
         }}
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background/90" />
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto px-6 py-32 text-center">
