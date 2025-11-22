@@ -79,7 +79,7 @@ export default function FeaturesGrid() {
                 className="flex-[0_0_100%] min-w-0 md:flex-[0_0_calc(50%-12px)] lg:flex-[0_0_calc(33.333%-16px)]"
                 data-testid={`card-feature-${index}`}
               >
-                <div className="relative h-[460px] rounded-3xl overflow-hidden bg-gradient-to-br from-card via-card to-card/95 border border-border/40 hover-elevate p-8 flex flex-col transition-all duration-500 group backdrop-blur-sm">
+                <div className="relative h-[500px] rounded-3xl overflow-hidden bg-gradient-to-br from-card via-card to-card/95 border border-border/40 hover-elevate p-8 flex flex-col transition-all duration-500 group backdrop-blur-sm">
                   <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-transparent to-accent/8 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   
                   <div className="relative z-10">
