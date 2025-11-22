@@ -49,7 +49,7 @@ export default function About() {
         <GlassNavbar />
         
         {/* Hero Section */}
-        <section className="pt-40 pb-20 px-6">
+        <section className="pt-24 pb-20 px-6">
           <div className="max-w-5xl mx-auto text-center">
             <p className="text-xs text-muted-foreground mb-4 uppercase tracking-[0.2em] font-light">
               EST. 2006 — 20 YEARS OF EXCELLENCE
