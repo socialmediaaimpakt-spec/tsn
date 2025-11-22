@@ -25,7 +25,7 @@ export default function HeroSection() {
             </span>
           </div>
 
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 bg-clip-text text-transparent leading-tight" data-testid="text-hero-title">
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-pink-500 via-purple-600 to-cyan-500 bg-clip-text text-transparent leading-tight" data-testid="text-hero-title">
             Smart Living
             <br />
             Redefined

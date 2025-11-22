@@ -29,7 +29,7 @@ export default function ContentSection({ reverse = false }: ContentSectionProps)
 
           <div className={`${reverse ? 'lg:order-1' : ''}`}>
             <div className="backdrop-blur-xl bg-card/30 border border-card-border/50 rounded-3xl p-8 md:p-12">
-              <h2 className="text-3xl md:text-4xl font-semibold mb-6 bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 bg-clip-text text-transparent" data-testid="text-content-title">
+              <h2 className="text-3xl md:text-4xl font-semibold mb-6 bg-gradient-to-r from-pink-500 via-purple-600 to-cyan-500 bg-clip-text text-transparent" data-testid="text-content-title">
                 {reverse ? 'Seamless Integration' : 'Luxury Meets Intelligence'}
               </h2>
               <p className="text-lg text-muted-foreground mb-8 leading-relaxed" data-testid="text-content-description">
