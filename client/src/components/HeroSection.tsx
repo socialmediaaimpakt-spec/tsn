@@ -8,12 +8,14 @@ import lutronHome from "@assets/lutron-3672936_luxury_portfolio_brochure-images-
 import cseedN1_30 from "@assets/C SEED N1_30_1763798811502.jpg";
 import cseedN1_31 from "@assets/C SEED N1_31_1763798811503.jpg";
 import basalteControl from "@assets/27_BASALTE_EVEPLUS_01072024_LR_2051 (met scherm)_1763799683921.jpg";
+import fibonacciScene from "@assets/fibonacci-scene-big_1763801486005.jpg";
 
 const slides = [
   { image: lutronHome, alt: "Luxury Smart Home" },
   { image: cseedN1_30, alt: "C SEED N1 Display" },
   { image: cseedN1_31, alt: "C SEED Home Theater" },
   { image: basalteControl, alt: "Basalte Smart Control" },
+  { image: fibonacciScene, alt: "Fibonacci Luxury Space" },
 ];
 
 export default function HeroSection() {
