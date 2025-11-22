@@ -39,10 +39,10 @@ export default function GlassNavbar() {
 
           <div className="hidden md:block">
             <Button
-              className="glass-heavy bg-primary/90 border border-primary-border glow-primary-hover hover-elevate active-elevate-2 font-light tracking-wide"
+              className="glass-heavy bg-gradient-to-r from-primary/80 to-cyan-500/80 border border-primary/60 glow-primary-hover hover-elevate active-elevate-2 font-normal tracking-wide text-white"
               data-testid="button-get-started"
             >
-              Schedule Demo
+              Book Consultation
             </Button>
           </div>
 
@@ -69,10 +69,10 @@ export default function GlassNavbar() {
               </a>
             ))}
             <Button
-              className="backdrop-blur-lg bg-primary/80 border border-primary-border"
+              className="glass-heavy bg-gradient-to-r from-primary/80 to-cyan-500/80 border border-primary/60 font-normal text-white"
               data-testid="button-mobile-get-started"
             >
-              Schedule Demo
+              Book Consultation
             </Button>
           </div>
         )}
