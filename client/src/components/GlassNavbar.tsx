@@ -29,7 +29,7 @@ export default function GlassNavbar() {
               <a
                 key={link.name}
                 href={link.href}
-                className="inline-flex items-center justify-center px-4 py-1.5 rounded-full text-sm text-foreground/70 hover:text-foreground hover:px-6 hover:py-2.5 hover:bg-white/15 hover:backdrop-blur-xl hover:border hover:border-white/20 hover:shadow-lg hover:shadow-white/10 transition-all duration-300"
+                className="inline-flex items-center justify-center px-4 py-2 rounded-full text-sm text-foreground/70 border border-transparent hover:text-foreground hover:px-6 hover:bg-white/15 hover:backdrop-blur-xl hover:border-white/20 hover:shadow-lg hover:shadow-white/10 transition-all duration-300"
                 data-testid={`link-${link.name.toLowerCase()}`}
               >
                 {link.name}
