@@ -9,7 +9,7 @@ export default function GlassNavbar() {
   const navLinks = [
     { name: "Intelligence", href: "#features" },
     { name: "Solutions", href: "#solutions" },
-    { name: "Testimonials", href: "#testimonials" },
+    { name: "About", href: "/about" },
     { name: "Contact", href: "#contact" },
   ];
 

@@ -1,0 +1,256 @@
+import GlassNavbar from "@/components/GlassNavbar";
+import Footer from "@/components/Footer";
+import AmbientBackground from "@/components/AmbientBackground";
+import { Award, Users, Building2, Sparkles, CheckCircle, Trophy } from "lucide-react";
+
+const milestones = [
+  { year: "2006", title: "Foundation", description: "Trescent Lifestyles founded by Harshul Parikh with a vision to redefine luxury living" },
+  { year: "2010", title: "Steinway Lyngdorf", description: "Brought Steinway Lyngdorf to India, becoming exclusive distributor for 10+ years" },
+  { year: "2012", title: "CEDIA India", description: "Founding member of CEDIA India Chapter, establishing industry standards" },
+  { year: "2016", title: "Design Collaboration", description: "Strategic partnership with Steinway Lyngdorf and Gauri Khan Design" },
+  { year: "2022", title: "Best Residential Award", description: "Smart Home Expo recognition for groundbreaking residential automation" },
+  { year: "2026", title: "Trescent 2.0", description: "20th Anniversary evolution into Architectural Intelligence" },
+];
+
+const awards = [
+  "Best of Houzz Design - 3 Consecutive Years",
+  "Lutron West India Champion - 2 Consecutive Years",
+  "#1 Home Theatre Install - What Hi-Fi Magazine",
+  "Smart Home Expo Best Residential Award 2022",
+  "THX Home Theater Certified - Level 1 & 2",
+  "Featured in Robb Report - 5 Consecutive Years",
+];
+
+const celebrities = [
+  "Shah Rukh Khan",
+  "Ranbir Kapoor",
+  "Alia Bhatt",
+  "Shilpa Shetty Kundra",
+  "Akshay Kumar",
+  "Twinkle Khanna",
+  "Shahid Kapoor",
+];
+
+const corporateClients = [
+  "Orbit Construction",
+  "Lupin Pharma",
+  "ISPAT Industries",
+  "Kamala Group",
+  "Biyanis",
+  "Zee Entertainment",
+  "Emami Group",
+];
+
+export default function About() {
+  return (
+    <div className="min-h-screen relative">
+      <AmbientBackground />
+      <div className="relative z-10">
+        <GlassNavbar />
+        
+        {/* Hero Section */}
+        <section className="pt-40 pb-20 px-6">
+          <div className="max-w-5xl mx-auto text-center">
+            <p className="text-xs text-muted-foreground mb-4 uppercase tracking-[0.2em] font-light">
+              EST. 2006 — 20 YEARS OF EXCELLENCE
+            </p>
+            <h1 className="text-5xl md:text-7xl font-light mb-8 text-foreground leading-[1.1] tracking-tight" data-testid="text-about-title">
+              Welcome to <span className="bg-gradient-to-r from-primary via-cyan-300 to-primary bg-clip-text text-transparent">Trescent 2.0</span>
+            </h1>
+            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed mb-6" data-testid="text-about-subtitle">
+              Two decades of pioneering luxury smart home innovation. From India's first ultra-luxury automation experiences to the evolution of Architectural Intelligence.
+            </p>
+          </div>
+        </section>
+
+        {/* Story Section */}
+        <section className="py-20 px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="glass-premium rounded-3xl p-12 border border-border/40 backdrop-blur-xl">
+              <div className="grid md:grid-cols-2 gap-12">
+                <div>
+                  <h2 className="text-3xl md:text-4xl font-light mb-6 text-foreground tracking-tight">
+                    The Journey
+                  </h2>
+                  <p className="text-muted-foreground leading-relaxed mb-4 font-light">
+                    Founded in 2006 by visionary entrepreneur <span className="text-foreground">Harshul Parikh</span>, Trescent Lifestyles began with a singular mission: to bring world-class smart home experiences to India's most discerning residents.
+                  </p>
+                  <p className="text-muted-foreground leading-relaxed mb-4 font-light">
+                    Over 20 years, we've delivered over <span className="text-primary">150+ crores</span> worth of luxury projects, including India's largest fully automated 80,000 sq ft mansion, and established ourselves as the trusted technology partner for Bollywood's elite, Forbes-listed industrialists, and YPO members.
+                  </p>
+                  <p className="text-muted-foreground leading-relaxed font-light">
+                    Today, <span className="text-foreground">Trescent 2.0</span> represents our evolution from smart home installation to <span className="text-primary">Architectural Intelligence</span> — where technology becomes an invisible extension of architecture itself.
+                  </p>
+                </div>
+                <div className="flex flex-col gap-6">
+                  <div className="glass-premium rounded-2xl p-6 border border-primary/20">
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center flex-shrink-0">
+                        <Building2 className="w-6 h-6 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-light mb-2 text-foreground">India's Largest Project</h3>
+                        <p className="text-sm text-muted-foreground font-light">80,000 sq ft fully automated mansion for a leading Mumbai business personality</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="glass-premium rounded-2xl p-6 border border-primary/20">
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center flex-shrink-0">
+                        <Users className="w-6 h-6 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-light mb-2 text-foreground">Elite Clientele</h3>
+                        <p className="text-sm text-muted-foreground font-light">Serving Bollywood celebrities, Forbes listers, and India's top business houses</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="glass-premium rounded-2xl p-6 border border-primary/20">
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center flex-shrink-0">
+                        <Sparkles className="w-6 h-6 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-light mb-2 text-foreground">CEDIA Founding Member</h3>
+                        <p className="text-sm text-muted-foreground font-light">Established industry standards as founding member of CEDIA India Chapter</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Milestones Timeline */}
+        <section className="py-20 px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-16">
+              <p className="text-xs text-muted-foreground mb-3 uppercase tracking-[0.2em] font-light">
+                TWO DECADES OF INNOVATION
+              </p>
+              <h2 className="text-4xl md:text-5xl font-light text-foreground tracking-tight">
+                Key Milestones
+              </h2>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {milestones.map((milestone, index) => (
+                <div
+                  key={index}
+                  className="glass-premium rounded-2xl p-6 border border-border/40 hover-elevate"
+                  data-testid={`card-milestone-${index}`}
+                >
+                  <div className="text-4xl font-light text-primary mb-4">{milestone.year}</div>
+                  <h3 className="text-xl font-light mb-2 text-foreground">{milestone.title}</h3>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed">{milestone.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Awards & Recognition */}
+        <section className="py-20 px-6 bg-gradient-to-b from-transparent to-card/30">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-16">
+              <p className="text-xs text-muted-foreground mb-3 uppercase tracking-[0.2em] font-light">
+                INDUSTRY RECOGNITION
+              </p>
+              <h2 className="text-4xl md:text-5xl font-light text-foreground tracking-tight mb-6">
+                Awards & Accolades
+              </h2>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              {awards.map((award, index) => (
+                <div
+                  key={index}
+                  className="glass-premium rounded-xl p-5 border border-border/40 flex items-center gap-4 hover-elevate"
+                  data-testid={`award-${index}`}
+                >
+                  <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center flex-shrink-0">
+                    <Trophy className="w-5 h-5 text-primary" />
+                  </div>
+                  <p className="text-sm font-light text-foreground">{award}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Celebrity & Corporate Clients */}
+        <section className="py-20 px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-16">
+              <p className="text-xs text-muted-foreground mb-3 uppercase tracking-[0.2em] font-light">
+                TRUSTED BY THE ELITE
+              </p>
+              <h2 className="text-4xl md:text-5xl font-light text-foreground tracking-tight mb-6">
+                Notable Clients
+              </h2>
+            </div>
+            <div className="grid md:grid-cols-2 gap-12">
+              <div>
+                <h3 className="text-2xl font-light mb-6 text-foreground flex items-center gap-3">
+                  <Award className="w-6 h-6 text-primary" />
+                  Bollywood Icons
+                </h3>
+                <div className="space-y-3">
+                  {celebrities.map((celebrity, index) => (
+                    <div
+                      key={index}
+                      className="glass-premium rounded-lg p-4 border border-border/30 flex items-center gap-3"
+                      data-testid={`celebrity-${index}`}
+                    >
+                      <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
+                      <p className="text-sm font-light text-foreground">{celebrity}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h3 className="text-2xl font-light mb-6 text-foreground flex items-center gap-3">
+                  <Building2 className="w-6 h-6 text-primary" />
+                  Corporate Partners
+                </h3>
+                <div className="space-y-3">
+                  {corporateClients.map((client, index) => (
+                    <div
+                      key={index}
+                      className="glass-premium rounded-lg p-4 border border-border/30 flex items-center gap-3"
+                      data-testid={`corporate-${index}`}
+                    >
+                      <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
+                      <p className="text-sm font-light text-foreground">{client}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Vision for Future */}
+        <section className="py-20 px-6">
+          <div className="max-w-5xl mx-auto">
+            <div className="glass-heavy rounded-3xl p-12 border border-primary/30 text-center">
+              <h2 className="text-3xl md:text-4xl font-light mb-6 text-foreground tracking-tight">
+                The Future: Architectural Intelligence
+              </h2>
+              <p className="text-lg text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed mb-8">
+                At our 20th anniversary, we're not just celebrating the past — we're pioneering the future. 
+                <span className="text-foreground"> Trescent 2.0</span> represents our evolution into an era where homes don't just contain technology, 
+                <span className="text-primary"> they think with you</span>.
+              </p>
+              <p className="text-base text-muted-foreground max-w-2xl mx-auto font-light leading-relaxed">
+                Powered by AURA — our Autonomous Unified Response Agent — we're building intelligent spaces that are silent, seamless, and invisible. 
+                Where technology enhances architecture instead of interrupting it.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <Footer />
+      </div>
+    </div>
+  );
+}

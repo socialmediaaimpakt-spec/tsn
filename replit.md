@@ -6,6 +6,25 @@ Trescent Lifestyles is a luxury smart home website showcasing **Architectural In
 
 **CRITICAL**: AURA (Autonomous Unified Response Agent) is Trescent's backend business intelligence platform for smart home configuration, customer service, and operations — NOT the customer-facing smart home AI. The customer-facing philosophy is "Architectural Intelligence."
 
+## Recent Changes (November 22, 2025)
+
+- Created comprehensive About Us page focused on **Trescent 2.0** at 20th anniversary
+- Integrated real company milestones, awards, and celebrity/corporate clients from web research
+- Added Solutions section showcasing 8 smart home subsystems with premium icons
+- Updated 3 Pillars to properly represent Architectural Intelligence philosophy (not AURA as customer-facing AI)
+- **Note**: Monica Sambharya excluded from all content per user request (separated from company)
+- CEO and founder: Harshul Parikh
+
+## Key Achievements Highlighted
+- Best of Houzz Design (3 years), Lutron West India Champion (2 years)
+- #1 Home Theatre Install by What Hi-Fi Magazine
+- Featured in Robb Report (5 consecutive years)
+- CEDIA India Founding Member
+- 150+ crores in luxury projects
+- India's largest 80,000 sq ft automated mansion
+- Celebrity clients: Shah Rukh Khan, Ranbir Kapoor, Alia Bhatt, Akshay Kumar, Shahid Kapoor, Shilpa Shetty, Twinkle Khanna
+- Corporate clients: Orbit, Lupin Pharma, ISPAT, Kamala Group, Zee, Emami
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
