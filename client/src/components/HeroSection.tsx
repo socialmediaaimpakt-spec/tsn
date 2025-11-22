@@ -10,12 +10,13 @@ import homeTheater from "@assets/generated_images/luxury_home_theater_lifestyle.
 import homeOffice from "@assets/generated_images/luxury_home_office_lifestyle.png";
 import kitchen from "@assets/generated_images/luxury_kitchen_lifestyle.png";
 import bathroom from "@assets/generated_images/luxury_bathroom_spa_lifestyle.png";
+import lutronHome from "@assets/lutron-3672936_luxury_portfolio_brochure-images-109_1763798644206.jpg";
 
 const slides = [
+  { image: lutronHome, alt: "Luxury Smart Home" },
   { image: livingRoom, alt: "Luxury Living Room" },
   { image: bedroom, alt: "Luxury Bedroom" },
   { image: homeTheater, alt: "Home Theater" },
-  { image: homeOffice, alt: "Home Office" },
   { image: kitchen, alt: "Luxury Kitchen" },
   { image: bathroom, alt: "Luxury Bathroom" },
 ];
