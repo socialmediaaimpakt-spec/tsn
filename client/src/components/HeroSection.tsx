@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useState } from "react";
 import Autoplay from "embla-carousel-autoplay";
@@ -67,17 +67,17 @@ export default function HeroSection() {
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 z-10">
-        <div className="backdrop-blur-xl bg-gradient-to-t from-black/60 via-black/40 to-transparent border-t border-white/20 pt-16 pb-8 px-6">
+        <div className="backdrop-blur-xl bg-gradient-to-t from-black/60 via-black/40 to-transparent border-t border-white/20 pt-8 pb-6 px-6">
           <div className="max-w-6xl mx-auto text-center">
             <h1
-              className="text-4xl md:text-6xl lg:text-7xl font-light mb-4 text-white leading-tight tracking-tight"
+              className="text-3xl md:text-5xl lg:text-6xl font-light mb-3 text-white leading-tight tracking-tight"
               data-testid="text-hero-title"
             >
               Intelligent living starts with AURA
             </h1>
 
             <p
-              className="text-base md:text-lg text-white/90 mb-8 max-w-2xl mx-auto font-light"
+              className="text-sm md:text-base text-white/90 mb-6 max-w-2xl mx-auto font-light"
               data-testid="text-hero-description"
             >
               Transform your home with seamless automation and architectural intelligence
@@ -85,27 +85,33 @@ export default function HeroSection() {
 
             <Button
               size="lg"
-              className="backdrop-blur-md bg-white/10 text-white border border-white/30 hover:bg-white/20 text-base md:text-lg px-8 font-medium hover-elevate active-elevate-2"
+              className="backdrop-blur-md bg-white/10 text-white border border-white/30 hover:bg-white/20 text-sm md:text-base px-6 font-medium hover-elevate active-elevate-2"
               data-testid="button-explore-now"
             >
               Schedule Consultation
-              <ArrowRight className="ml-2 w-5 h-5" />
+              <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
 
-            <div className="flex gap-2 justify-center mt-12">
-              {slides.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => scrollTo(index)}
-                  className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                    index === selectedIndex
-                      ? "bg-white w-8"
-                      : "bg-white/50 hover:bg-white/70"
-                  }`}
-                  data-testid={`carousel-dot-${index}`}
-                  aria-label={`Go to slide ${index + 1}`}
-                />
-              ))}
+            <div className="flex items-center justify-center gap-8 mt-6">
+              <ChevronDown className="w-6 h-6 text-primary animate-bounce" data-testid="icon-scroll-indicator" />
+              
+              <div className="flex gap-2">
+                {slides.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => scrollTo(index)}
+                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                      index === selectedIndex
+                        ? "bg-white w-8"
+                        : "bg-white/50 hover:bg-white/70"
+                    }`}
+                    data-testid={`carousel-dot-${index}`}
+                    aria-label={`Go to slide ${index + 1}`}
+                  />
+                ))}
+              </div>
+              
+              <div className="w-6" />
             </div>
           </div>
         </div>
