@@ -9,12 +9,12 @@ export default function CTASection() {
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
           
           <div className="relative z-10">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 text-foreground" data-testid="text-cta-title">
-              Ready to Transform Your Design?
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent" data-testid="text-cta-title">
+              Ready to Experience True Intelligence?
             </h2>
             <p className="text-lg md:text-xl text-foreground/70 mb-10 max-w-2xl mx-auto" data-testid="text-cta-description">
-              Join thousands of designers and developers creating stunning experiences with
-              Liquid Glass UI. Start building today.
+              Join the elite homeowners experiencing the perfect harmony of luxury brands 
+              unified by AURA AI. Transform your home into an intelligent sanctuary.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Button
@@ -22,7 +22,7 @@ export default function CTASection() {
                 className="backdrop-blur-lg bg-primary/90 border border-primary-border hover-elevate active-elevate-2 text-lg px-8"
                 data-testid="button-get-started-cta"
               >
-                Get Started Free
+                Schedule Your Consultation
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
               <Button
@@ -31,7 +31,7 @@ export default function CTASection() {
                 className="backdrop-blur-lg bg-background/30 border-white/40 hover-elevate active-elevate-2 text-lg px-8"
                 data-testid="button-view-pricing"
               >
-                View Pricing
+                Explore Portfolio
               </Button>
             </div>
           </div>

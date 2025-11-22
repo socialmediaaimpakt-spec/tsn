@@ -3,33 +3,33 @@ import { Zap, Shield, Palette, Code, Sparkles, Layers } from "lucide-react";
 const features = [
   {
     icon: Sparkles,
-    title: "Glass Morphism",
-    description: "Beautiful frosted glass effects with backdrop blur creating depth and sophistication.",
+    title: "AURA Intelligence",
+    description: "AI-powered automation that learns your preferences and anticipates your needs for seamless living.",
   },
   {
     icon: Zap,
-    title: "Lightning Fast",
-    description: "Optimized performance with smooth animations and instant interactions.",
+    title: "Premium Integrations",
+    description: "Seamlessly integrates with Lutron, Crestron, Basalte, and other luxury control systems.",
   },
   {
     icon: Shield,
-    title: "Secure & Reliable",
-    description: "Enterprise-grade security with 99.9% uptime guarantee for peace of mind.",
+    title: "Enterprise Security",
+    description: "Military-grade encryption with 99.9% uptime guarantee for ultimate peace of mind.",
   },
   {
     icon: Palette,
-    title: "Customizable",
-    description: "Fully customizable design system that adapts to your brand identity.",
+    title: "Architectural Design",
+    description: "Bespoke solutions that complement your home's aesthetic with invisible technology integration.",
   },
   {
     icon: Code,
-    title: "Developer Friendly",
-    description: "Clean, well-documented code with extensive component library.",
+    title: "Audio Excellence",
+    description: "Premium audio systems featuring Sonos, Steinway Lyngdorf, and custom architectural speakers.",
   },
   {
     icon: Layers,
-    title: "Layered Design",
-    description: "Multi-layered translucent elements creating visual depth and hierarchy.",
+    title: "Cinema & Entertainment",
+    description: "Stunning home theaters with C SEED displays and immersive multi-room entertainment.",
   },
 ];
 
@@ -38,11 +38,11 @@ export default function FeaturesGrid() {
     <section id="features" className="py-24 px-6">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-semibold mb-4 bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent" data-testid="text-features-title">
-            Stunning Features
+          <h2 className="text-4xl md:text-5xl font-semibold mb-4 bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent" data-testid="text-features-title">
+            Intelligent Automation
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto" data-testid="text-features-description">
-            Everything you need to create modern, beautiful web experiences
+            Every detail orchestrated by AURA to create the perfect living environment
           </p>
         </div>
 

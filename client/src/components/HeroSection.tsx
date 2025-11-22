@@ -21,19 +21,20 @@ export default function HeroSection() {
           <div className="inline-flex items-center gap-2 backdrop-blur-lg bg-primary/20 border border-primary/30 rounded-full px-4 py-2 mb-8">
             <Sparkles className="w-4 h-4 text-primary" />
             <span className="text-sm font-medium text-foreground" data-testid="text-badge">
-              Introducing Liquid Glass UI
+              Powered by AURA AI
             </span>
           </div>
 
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent leading-tight" data-testid="text-hero-title">
-            The Future of
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent leading-tight" data-testid="text-hero-title">
+            Smart Living
             <br />
-            Modern Design
+            Redefined
           </h1>
 
           <p className="text-lg md:text-xl text-foreground/70 mb-12 max-w-3xl mx-auto" data-testid="text-hero-description">
-            Experience stunning frosted glass effects, fluid animations, and translucent
-            components that create a sophisticated, contemporary web experience.
+            Transform your home into an intelligent sanctuary with Trescent Lifestyles. 
+            Experience seamless automation, architectural intelligence, and effortless control 
+            powered by our advanced AURA AI system.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
@@ -42,7 +43,7 @@ export default function HeroSection() {
               className="backdrop-blur-lg bg-primary/90 border border-primary-border hover-elevate active-elevate-2 text-lg px-8"
               data-testid="button-explore-now"
             >
-              Explore Now
+              Schedule Consultation
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
             <Button
@@ -51,16 +52,16 @@ export default function HeroSection() {
               className="backdrop-blur-lg bg-background/20 border-white/30 hover-elevate active-elevate-2 text-lg px-8"
               data-testid="button-learn-more"
             >
-              Learn More
+              Explore Solutions
             </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16">
           {[
-            { value: "10K+", label: "Active Users" },
-            { value: "99%", label: "Satisfaction" },
-            { value: "24/7", label: "Support" },
+            { value: "500+", label: "Smart Homes" },
+            { value: "99.9%", label: "Uptime" },
+            { value: "24/7", label: "AI Support" },
           ].map((stat, index) => (
             <div
               key={index}

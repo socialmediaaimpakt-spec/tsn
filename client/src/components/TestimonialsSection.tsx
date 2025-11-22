@@ -2,21 +2,21 @@ import { Star } from "lucide-react";
 
 const testimonials = [
   {
-    name: "Sarah Chen",
-    role: "Product Designer",
-    content: "The glass morphism effects are absolutely stunning. It's transformed how we approach modern design.",
+    name: "James Morrison",
+    role: "Luxury Home Owner",
+    content: "AURA has transformed our home. The integration of our Lutron lighting and Crestron systems is flawless. It's like living in the future.",
     rating: 5,
   },
   {
-    name: "Michael Rodriguez",
-    role: "Frontend Developer",
-    content: "Clean, reusable components with beautiful animations. This is exactly what we needed for our project.",
+    name: "Patricia Chen",
+    role: "Interior Architect",
+    content: "Trescent's ability to seamlessly integrate Basalte controls and C SEED displays into our designs is unmatched. Pure elegance meets intelligence.",
     rating: 5,
   },
   {
-    name: "Emily Watson",
-    role: "Creative Director",
-    content: "The sophistication and attention to detail in this design system is unmatched. Our clients love it!",
+    name: "Robert Hamilton",
+    role: "Technology Enthusiast",
+    content: "From Steinway Lyngdorf audio to architectural Sonos, every premium brand works perfectly together. AURA makes it effortless.",
     rating: 5,
   },
 ];
@@ -26,11 +26,11 @@ export default function TestimonialsSection() {
     <section id="testimonials" className="py-24 px-6">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-semibold mb-4 bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent" data-testid="text-testimonials-title">
-            What People Say
+          <h2 className="text-4xl md:text-5xl font-semibold mb-4 bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent" data-testid="text-testimonials-title">
+            What Clients Say
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto" data-testid="text-testimonials-description">
-            Trusted by designers and developers worldwide
+            Trusted by discerning homeowners and architects worldwide
           </p>
         </div>
 

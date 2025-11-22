@@ -7,10 +7,10 @@ interface ContentSectionProps {
 
 export default function ContentSection({ reverse = false }: ContentSectionProps) {
   const benefits = [
-    "Responsive design that works everywhere",
-    "Modern CSS with Tailwind utilities",
-    "Smooth animations and transitions",
-    "Accessible components out of the box",
+    "Unified control of Lutron lighting, Crestron systems, and Basalte interfaces",
+    "Seamless integration with premium audio from Sonos and Steinway Lyngdorf",
+    "Stunning visuals with C SEED retractable displays and architectural screens",
+    "Voice control, scene automation, and predictive AI powered by AURA",
   ];
 
   return (
@@ -29,13 +29,13 @@ export default function ContentSection({ reverse = false }: ContentSectionProps)
 
           <div className={`${reverse ? 'lg:order-1' : ''}`}>
             <div className="backdrop-blur-xl bg-card/30 border border-card-border/50 rounded-3xl p-8 md:p-12">
-              <h2 className="text-3xl md:text-4xl font-semibold mb-6 text-card-foreground" data-testid="text-content-title">
-                Build Beautiful Interfaces
+              <h2 className="text-3xl md:text-4xl font-semibold mb-6 bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent" data-testid="text-content-title">
+                {reverse ? 'Seamless Integration' : 'Luxury Meets Intelligence'}
               </h2>
               <p className="text-lg text-muted-foreground mb-8 leading-relaxed" data-testid="text-content-description">
-                Our glass morphism design system provides everything you need to create
-                stunning, modern interfaces that captivate your users and deliver exceptional
-                experiences.
+                {reverse 
+                  ? "AURA unifies the world's finest smart home technologies into one elegant experience. From lighting to entertainment, climate to security, everything works together in perfect harmony."
+                  : "Experience the pinnacle of smart home luxury with Trescent Lifestyles. Our AURA AI seamlessly orchestrates premium systems from the world's leading brands to create your perfect living environment."}
               </p>
 
               <div className="space-y-4 mb-8">
@@ -51,7 +51,7 @@ export default function ContentSection({ reverse = false }: ContentSectionProps)
                 className="backdrop-blur-lg bg-primary/80 border border-primary-border hover-elevate active-elevate-2"
                 data-testid="button-discover-more"
               >
-                Discover More
+                {reverse ? 'View Integrations' : 'Schedule Consultation'}
               </Button>
             </div>
           </div>
