@@ -8,14 +8,14 @@ import lutronHome from "@assets/lutron-3672936_luxury_portfolio_brochure-images-
 import cseedN1_30 from "@assets/C SEED N1_30_1763798811502.jpg";
 import cseedN1_31 from "@assets/C SEED N1_31_1763798811503.jpg";
 import basalteControl from "@assets/27_BASALTE_EVEPLUS_01072024_LR_2051 (met scherm)_1763799683921.jpg";
-import fibonacciScene from "@assets/fibonacci-scene-big_1763801486005.jpg";
+import basalteHome from "@assets/basalte-home-hero-big_1763801678336.jpg";
 
 const slides = [
-  { image: lutronHome, alt: "Luxury Smart Home" },
-  { image: cseedN1_30, alt: "C SEED N1 Display" },
-  { image: cseedN1_31, alt: "C SEED Home Theater" },
-  { image: basalteControl, alt: "Basalte Smart Control" },
-  { image: fibonacciScene, alt: "Fibonacci Luxury Space" },
+  { image: lutronHome, alt: "Luxury Smart Home", position: "center" },
+  { image: cseedN1_30, alt: "C SEED N1 Display", position: "center" },
+  { image: cseedN1_31, alt: "C SEED Home Theater", position: "center" },
+  { image: basalteControl, alt: "Basalte Smart Control", position: "center" },
+  { image: basalteHome, alt: "Basalte Home Control", position: "right" },
 ];
 
 export default function HeroSection() {
@@ -56,7 +56,7 @@ export default function HeroSection() {
                 data-testid={`carousel-slide-${index}`}
               >
                 <div
-                  className="w-full h-screen bg-cover bg-center"
+                  className={`w-full h-screen bg-cover ${slide.position === 'right' ? 'bg-right' : 'bg-center'}`}
                   style={{ backgroundImage: `url(${slide.image})` }}
                 >
                   <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
