@@ -94,14 +94,14 @@ export default function HeroSection() {
               className="text-4xl md:text-6xl lg:text-7xl font-light mb-6 text-white leading-[1.1] tracking-tight"
               data-testid="text-hero-title"
             >
-              Intelligent living starts with <span className="bg-gradient-to-r from-primary via-cyan-300 to-primary bg-clip-text text-transparent">AURA</span>
+              Crafting <span className="bg-gradient-to-r from-primary via-cyan-300 to-primary bg-clip-text text-transparent">Intelligent Spaces</span>
             </h1>
 
             <p
               className="text-base md:text-lg text-white/80 mb-10 max-w-3xl mx-auto font-light tracking-wide leading-relaxed"
               data-testid="text-hero-description"
             >
-              Transform your home with seamless automation and architectural intelligence
+              A new design philosophy where technology enhances architecture instead of competing with it. Intelligence that adapts to your lifestyle, your routines, and your space. Powered by <span className="text-white/90">AURA</span> — the Autonomous Unified Response Agent built by Trescent. A seamless blend of design, engineering, and next-generation intelligence.
             </p>
 
             <Button

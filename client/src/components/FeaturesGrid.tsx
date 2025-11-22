@@ -1,43 +1,25 @@
-import { Sparkles, Zap, Shield, Palette, Code, Layers, ChevronLeft, ChevronRight } from "lucide-react";
+import { Building2, Users, EyeOff, ChevronLeft, ChevronRight } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useCallback } from "react";
 
 const features = [
   {
-    icon: Sparkles,
-    label: "AI DRIVEN",
-    title: "AURA Intelligence",
-    description: "AI-powered automation that learns your preferences and anticipates your needs for seamless living.",
+    icon: Building2,
+    label: "PILLAR ONE",
+    title: "Architecture First",
+    description: "We design technology around the space — not the other way around. Layouts, materials, lighting, acoustics, and form factor always lead.",
   },
   {
-    icon: Zap,
-    label: "PREMIUM BRANDS",
-    title: "Luxury Integration",
-    description: "Seamlessly integrates with Lutron, Crestron, Basalte, and other luxury control systems.",
+    icon: Users,
+    label: "PILLAR TWO",
+    title: "Human-Centered Intelligence",
+    description: "Homes that respond, interpret, anticipate — without demanding attention. Not smart tech. Human tech.",
   },
   {
-    icon: Shield,
-    label: "ENTERPRISE GRADE",
-    title: "Military Security",
-    description: "Military-grade encryption with 99.9% uptime guarantee for ultimate peace of mind.",
-  },
-  {
-    icon: Palette,
-    label: "BESPOKE DESIGN",
-    title: "Architectural Harmony",
-    description: "Bespoke solutions that complement your home's aesthetic with invisible technology integration.",
-  },
-  {
-    icon: Code,
-    label: "AUDIO EXCELLENCE",
-    title: "Premium Sound",
-    description: "Premium audio systems featuring Sonos, Steinway Lyngdorf, and custom architectural speakers.",
-  },
-  {
-    icon: Layers,
-    label: "ENTERTAINMENT",
-    title: "Cinema Experience",
-    description: "Stunning home theaters with C SEED displays and immersive multi-room entertainment.",
+    icon: EyeOff,
+    label: "PILLAR THREE",
+    title: "Invisible Technology",
+    description: "Intelligence should be felt, not seen. Hardware vanishes. Interfaces simplify. The focus returns to the purity of the space.",
   },
 ];
 
@@ -62,10 +44,10 @@ export default function FeaturesGrid() {
         <div className="flex items-center justify-between mb-16">
           <div>
             <p className="text-xs text-muted-foreground mb-3 uppercase tracking-[0.2em] font-light">
-              SMART HOME INTELLIGENCE
+              20-YEAR TRESCENT LEGACY
             </p>
             <h2 className="text-5xl md:text-6xl font-light text-foreground tracking-tight" data-testid="text-features-title">
-              Platform Features
+              Architectural Intelligence
             </h2>
           </div>
           

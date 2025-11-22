@@ -2,7 +2,9 @@
 
 ## Overview
 
-Trescent Lifestyles is a luxury smart home website showcasing AURA AI, an architectural intelligence system that integrates premium smart home brands (Lutron, Crestron, Basalte, C SEED, Sonos, Steinway Lyngdorf) into unified living experiences. The application features a modern, crypto-tech inspired design with glass morphism aesthetics, deep navy backgrounds, and electric blue accents.
+Trescent Lifestyles is a luxury smart home website showcasing **Architectural Intelligence** — the philosophy that technology should behave as an extension of architecture itself (silent, seamless, intentional, invisible). The site integrates premium smart home brands (Lutron, Crestron, Basalte, C SEED, Sonos, Steinway Lyngdorf) into unified living experiences. The application features a modern, crypto-tech inspired design with glass morphism aesthetics, deep navy backgrounds, and electric blue accents.
+
+**CRITICAL**: AURA (Autonomous Unified Response Agent) is Trescent's backend business intelligence platform for smart home configuration, customer service, and operations — NOT the customer-facing smart home AI. The customer-facing philosophy is "Architectural Intelligence."
 
 ## User Preferences
 
