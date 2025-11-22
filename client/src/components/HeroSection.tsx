@@ -67,7 +67,7 @@ export default function HeroSection() {
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto px-6 py-32 text-center">
-        <div className="backdrop-blur-md bg-black/5 border border-white/30 rounded-3xl p-12 md:p-16 max-w-4xl mx-auto">
+        <div className="backdrop-blur-md bg-black/[0.01] border border-white/30 rounded-3xl p-12 md:p-16 max-w-4xl mx-auto">
           <h1
             className="text-5xl md:text-7xl lg:text-8xl font-light mb-6 text-white leading-tight tracking-tight"
             data-testid="text-hero-title"
