@@ -1,82 +1,112 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Sparkles } from "lucide-react";
-import heroImage from "@assets/generated_images/luxury_smart_home_interior.png";
+import { ArrowRight } from "lucide-react";
+import useEmblaCarousel from "embla-carousel-react";
+import { useCallback, useEffect, useState } from "react";
+import Autoplay from "embla-carousel-autoplay";
+
+import livingRoom from "@assets/generated_images/luxury_living_room_lifestyle.png";
+import bedroom from "@assets/generated_images/luxury_bedroom_lifestyle.png";
+import homeTheater from "@assets/generated_images/luxury_home_theater_lifestyle.png";
+import homeOffice from "@assets/generated_images/luxury_home_office_lifestyle.png";
+import kitchen from "@assets/generated_images/luxury_kitchen_lifestyle.png";
+import bathroom from "@assets/generated_images/luxury_bathroom_spa_lifestyle.png";
+
+const slides = [
+  { image: livingRoom, alt: "Luxury Living Room" },
+  { image: bedroom, alt: "Luxury Bedroom" },
+  { image: homeTheater, alt: "Home Theater" },
+  { image: homeOffice, alt: "Home Office" },
+  { image: kitchen, alt: "Luxury Kitchen" },
+  { image: bathroom, alt: "Luxury Bathroom" },
+];
 
 export default function HeroSection() {
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, [
+    Autoplay({ delay: 5000, stopOnInteraction: false }),
+  ]);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  const scrollTo = useCallback(
+    (index: number) => emblaApi && emblaApi.scrollTo(index),
+    [emblaApi]
+  );
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on("select", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi, onSelect]);
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      <div
-        className="absolute inset-0 z-0"
-        style={{
-          backgroundImage: `url(${heroImage})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background/90" />
-      </div>
-
-      <div className="relative z-10 max-w-6xl mx-auto px-6 py-32 text-center">
-        <div className="backdrop-blur-2xl bg-background/10 border border-white/20 rounded-3xl p-12 md:p-16 shadow-2xl">
-          <div className="inline-flex items-center gap-2 backdrop-blur-lg bg-primary/20 border border-primary/30 rounded-full px-4 py-2 mb-8">
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium text-foreground" data-testid="text-badge">
-              Powered by AURA AI
-            </span>
-          </div>
-
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-blue-500 to-blue-600 bg-clip-text text-transparent leading-tight" data-testid="text-hero-title">
-            Smart Living
-            <br />
-            Redefined
-          </h1>
-
-          <p className="text-lg md:text-xl text-foreground/70 mb-12 max-w-3xl mx-auto" data-testid="text-hero-description">
-            Transform your home into an intelligent sanctuary with Trescent Lifestyles. 
-            Experience seamless automation, architectural intelligence, and effortless control 
-            powered by our advanced AURA AI system.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button
-              size="lg"
-              className="backdrop-blur-lg bg-primary/90 border border-primary-border hover-elevate active-elevate-2 text-lg px-8"
-              data-testid="button-explore-now"
-            >
-              Schedule Consultation
-              <ArrowRight className="ml-2 w-5 h-5" />
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="backdrop-blur-lg bg-background/20 border-white/30 hover-elevate active-elevate-2 text-lg px-8"
-              data-testid="button-learn-more"
-            >
-              Explore Solutions
-            </Button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16">
-          {[
-            { value: "500+", label: "Smart Homes" },
-            { value: "99.9%", label: "Uptime" },
-            { value: "24/7", label: "AI Support" },
-          ].map((stat, index) => (
+      <div className="absolute inset-0 z-0 overflow-hidden" ref={emblaRef}>
+        <div className="flex">
+          {slides.map((slide, index) => (
             <div
               key={index}
-              className="backdrop-blur-xl bg-background/20 border border-white/20 rounded-2xl p-6 hover-elevate"
-              data-testid={`card-stat-${index}`}
+              className="flex-[0_0_100%] min-w-0 relative"
+              data-testid={`carousel-slide-${index}`}
             >
-              <div className="text-3xl md:text-4xl font-bold text-primary mb-2" data-testid={`text-stat-value-${index}`}>
-                {stat.value}
-              </div>
-              <div className="text-sm text-foreground/60" data-testid={`text-stat-label-${index}`}>
-                {stat.label}
+              <div
+                className="w-full h-screen bg-cover bg-center"
+                style={{ backgroundImage: `url(${slide.image})` }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/60" />
               </div>
             </div>
           ))}
         </div>
+      </div>
+
+      <div className="relative z-10 max-w-6xl mx-auto px-6 py-32 text-center">
+        <h1
+          className="text-5xl md:text-7xl lg:text-8xl font-light mb-6 text-white leading-tight tracking-tight"
+          data-testid="text-hero-title"
+        >
+          Intelligent living
+          <br />
+          <span className="font-normal">starts with AURA</span>
+        </h1>
+
+        <p
+          className="text-lg md:text-xl text-white/80 mb-12 max-w-2xl mx-auto font-light"
+          data-testid="text-hero-description"
+        >
+          Transform your home with seamless automation and architectural intelligence
+        </p>
+
+        <Button
+          size="lg"
+          className="backdrop-blur-md bg-white/90 text-foreground hover:bg-white border-0 text-lg px-8 hover-elevate active-elevate-2"
+          data-testid="button-explore-now"
+        >
+          Schedule Consultation
+          <ArrowRight className="ml-2 w-5 h-5" />
+        </Button>
+      </div>
+
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+        {slides.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => scrollTo(index)}
+            className={`w-2 h-2 rounded-full transition-all duration-300 ${
+              index === selectedIndex
+                ? "bg-white w-8"
+                : "bg-white/50 hover:bg-white/70"
+            }`}
+            data-testid={`carousel-dot-${index}`}
+            aria-label={`Go to slide ${index + 1}`}
+          />
+        ))}
       </div>
     </section>
   );
