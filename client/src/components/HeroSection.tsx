@@ -67,32 +67,30 @@ export default function HeroSection() {
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto px-6 py-32 text-center">
-        <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-3xl p-12 md:p-16 max-w-4xl mx-auto">
-          <h1
-            className="text-5xl md:text-7xl lg:text-8xl font-light mb-6 text-white leading-tight tracking-tight"
-            data-testid="text-hero-title"
-          >
-            Intelligent living
-            <br />
-            <span className="font-normal">starts with AURA</span>
-          </h1>
+        <h1
+          className="text-5xl md:text-7xl lg:text-8xl font-light mb-6 text-white leading-tight tracking-tight max-w-4xl mx-auto"
+          data-testid="text-hero-title"
+        >
+          Intelligent living
+          <br />
+          <span className="font-normal">starts with AURA</span>
+        </h1>
 
-          <p
-            className="text-lg md:text-xl text-white/80 mb-12 max-w-2xl mx-auto font-light"
-            data-testid="text-hero-description"
-          >
-            Transform your home with seamless automation and architectural intelligence
-          </p>
+        <p
+          className="text-lg md:text-xl text-white/80 mb-12 max-w-2xl mx-auto font-light"
+          data-testid="text-hero-description"
+        >
+          Transform your home with seamless automation and architectural intelligence
+        </p>
 
-          <Button
-            size="lg"
-            className="backdrop-blur-md bg-white/90 text-foreground hover:bg-white border-0 text-lg px-8 hover-elevate active-elevate-2"
-            data-testid="button-explore-now"
-          >
-            Schedule Consultation
-            <ArrowRight className="ml-2 w-5 h-5" />
-          </Button>
-        </div>
+        <Button
+          size="lg"
+          className="backdrop-blur-md bg-white/90 text-foreground hover:bg-white border-0 text-lg px-8 hover-elevate active-elevate-2"
+          data-testid="button-explore-now"
+        >
+          Schedule Consultation
+          <ArrowRight className="ml-2 w-5 h-5" />
+        </Button>
       </div>
 
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-2">
