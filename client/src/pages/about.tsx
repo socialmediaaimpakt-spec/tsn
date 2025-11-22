@@ -242,6 +242,9 @@ export default function About() {
                   <Award className="w-6 h-6 text-primary" />
                   Bollywood Icons
                 </h3>
+                <p className="text-sm text-muted-foreground mb-4 font-light">
+                  Trusted by India's most celebrated entertainment personalities
+                </p>
                 <div className="space-y-3">
                   {celebrities.map((celebrity, index) => (
                     <div
