@@ -20,12 +20,12 @@ export default function GlassNavbar() {
             Trescent
           </div>
 
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-1 px-1 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
-                className="inline-flex items-center justify-center min-h-9 px-4 py-2 rounded-md text-sm text-foreground/80 hover:text-foreground hover:bg-background/40 hover:backdrop-blur-sm hover:border hover:border-border transition-all duration-300"
+                className="inline-flex items-center justify-center px-5 py-2 rounded-full text-sm text-foreground/70 hover:text-foreground hover:bg-white/20 transition-all duration-300"
                 data-testid={`link-${link.name.toLowerCase()}`}
               >
                 {link.name}
