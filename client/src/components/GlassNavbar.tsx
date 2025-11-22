@@ -14,12 +14,12 @@ export default function GlassNavbar() {
   ];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-background/60 border-b border-border/50">
+    <nav className="fixed top-0 left-0 right-0 z-50 glass-heavy border-b border-border/30 shadow-lg shadow-black/20">
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <TrescentLogo className="w-8 h-8" />
-            <div className="text-2xl font-bold text-foreground">
+          <div className="flex items-center gap-3 group cursor-pointer">
+            <TrescentLogo className="w-8 h-8 transition-transform duration-300 group-hover:scale-105" />
+            <div className="text-2xl font-light tracking-[0.08em] text-foreground transition-all duration-300">
               Trescent
             </div>
           </div>
@@ -29,7 +29,7 @@ export default function GlassNavbar() {
               <a
                 key={link.name}
                 href={link.href}
-                className="inline-flex items-center justify-center px-4 py-2 rounded-full text-sm text-foreground/70 border border-transparent hover:text-foreground hover:px-6 hover:bg-white/15 hover:backdrop-blur-xl hover:border-white/20 hover:shadow-lg hover:shadow-white/10 transition-all duration-300"
+                className="inline-flex items-center justify-center px-4 py-2 rounded-full text-sm font-light tracking-wide text-foreground/70 border border-transparent hover:text-foreground hover:px-6 glass-premium hover:shadow-lg hover:shadow-primary/10 transition-all duration-500 ease-out"
                 data-testid={`link-${link.name.toLowerCase()}`}
               >
                 {link.name}
@@ -39,7 +39,7 @@ export default function GlassNavbar() {
 
           <div className="hidden md:block">
             <Button
-              className="backdrop-blur-lg bg-primary/80 border border-primary-border hover-elevate active-elevate-2"
+              className="glass-heavy bg-primary/90 border border-primary-border glow-primary-hover hover-elevate active-elevate-2 font-light tracking-wide"
               data-testid="button-get-started"
             >
               Schedule Demo

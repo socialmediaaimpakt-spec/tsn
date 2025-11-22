@@ -5,18 +5,22 @@ import ContentSection from "@/components/ContentSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
+import AmbientBackground from "@/components/AmbientBackground";
 
 export default function Home() {
   return (
-    <div className="min-h-screen">
-      <GlassNavbar />
-      <HeroSection />
-      <FeaturesGrid />
-      <ContentSection />
-      <ContentSection reverse />
-      <TestimonialsSection />
-      <CTASection />
-      <Footer />
+    <div className="min-h-screen relative">
+      <AmbientBackground />
+      <div className="relative z-10">
+        <GlassNavbar />
+        <HeroSection />
+        <FeaturesGrid />
+        <ContentSection />
+        <ContentSection reverse />
+        <TestimonialsSection />
+        <CTASection />
+        <Footer />
+      </div>
     </div>
   );
 }
