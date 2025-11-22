@@ -7,7 +7,7 @@ export default function GlassNavbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   const navLinks = [
-    { name: "Intelligence", href: "#features" },
+    { name: "Intelligence", href: "/" },
     { name: "Solutions", href: "#solutions" },
     { name: "About", href: "/about" },
     { name: "Contact", href: "#contact" },
@@ -17,12 +17,12 @@ export default function GlassNavbar() {
     <nav className="fixed top-0 left-0 right-0 z-50 glass-heavy border-b border-border/30 shadow-lg shadow-black/20">
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 group cursor-pointer">
+          <a href="/" className="flex items-center gap-3 group cursor-pointer" data-testid="link-home">
             <TrescentLogo className="w-8 h-8 transition-transform duration-300 group-hover:scale-105" />
             <div className="text-2xl font-light tracking-[0.08em] text-foreground transition-all duration-300">
               TRESCENT
             </div>
-          </div>
+          </a>
 
           <div className="hidden md:flex items-center gap-2">
             {navLinks.map((link) => (
