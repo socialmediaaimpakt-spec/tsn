@@ -42,38 +42,61 @@ export default function HeroSection() {
   }, [emblaApi, onSelect]);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      <div className="absolute inset-0 z-0 overflow-hidden" ref={emblaRef}>
-        <div className="flex">
-          {slides.map((slide, index) => (
-            <div
-              key={index}
-              className="flex-[0_0_100%] min-w-0 relative"
-              data-testid={`carousel-slide-${index}`}
-            >
+    <>
+      {/* Full-screen Carousel */}
+      <section className="relative h-screen overflow-hidden">
+        <div className="absolute inset-0 z-0 overflow-hidden" ref={emblaRef}>
+          <div className="flex">
+            {slides.map((slide, index) => (
               <div
-                className="w-full h-screen bg-cover bg-center"
-                style={{ backgroundImage: `url(${slide.image})` }}
+                key={index}
+                className="flex-[0_0_100%] min-w-0 relative"
+                data-testid={`carousel-slide-${index}`}
               >
-                <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/60" />
+                <div
+                  className="w-full h-screen bg-cover bg-center"
+                  style={{ backgroundImage: `url(${slide.image})` }}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div className="absolute bottom-0 left-0 right-0 z-10">
-        <div className="backdrop-blur-xl bg-gradient-to-t from-black/60 via-black/40 to-transparent border-t border-white/20 pt-8 pb-6 px-6">
+        {/* Carousel navigation dots - floating overlay */}
+        <div className="absolute bottom-8 left-0 right-0 z-10 flex justify-center">
+          <div className="flex gap-2">
+            {slides.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => scrollTo(index)}
+                className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                  index === selectedIndex
+                    ? "bg-white w-8"
+                    : "bg-white/50 hover:bg-white/70"
+                }`}
+                data-testid={`carousel-dot-${index}`}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Ribbon Content Section - Below Carousel */}
+      <section className="relative z-20 -mt-1">
+        <div className="backdrop-blur-xl bg-gradient-to-b from-black/70 via-black/60 to-background border-t border-white/10 pt-12 pb-12 px-6">
           <div className="max-w-6xl mx-auto text-center">
             <h1
-              className="text-3xl md:text-5xl lg:text-6xl font-light mb-3 text-white leading-tight tracking-tight"
+              className="text-3xl md:text-5xl lg:text-6xl font-light mb-4 text-white leading-tight tracking-tight"
               data-testid="text-hero-title"
             >
               Intelligent living starts with AURA
             </h1>
 
             <p
-              className="text-sm md:text-base text-white/90 mb-6 max-w-2xl mx-auto font-light"
+              className="text-sm md:text-base text-white/90 mb-8 max-w-2xl mx-auto font-light"
               data-testid="text-hero-description"
             >
               Transform your home with seamless automation and architectural intelligence
@@ -88,30 +111,12 @@ export default function HeroSection() {
               <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
 
-            <div className="flex items-center justify-center gap-8 mt-6">
+            <div className="flex items-center justify-center mt-8">
               <ChevronDown className="w-6 h-6 text-primary animate-bounce" data-testid="icon-scroll-indicator" />
-              
-              <div className="flex gap-2">
-                {slides.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => scrollTo(index)}
-                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                      index === selectedIndex
-                        ? "bg-white w-8"
-                        : "bg-white/50 hover:bg-white/70"
-                    }`}
-                    data-testid={`carousel-dot-${index}`}
-                    aria-label={`Go to slide ${index + 1}`}
-                  />
-                ))}
-              </div>
-              
-              <div className="w-6" />
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
