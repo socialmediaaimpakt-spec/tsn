@@ -9,12 +9,14 @@ import cseedN1_30 from "@assets/C SEED N1_30_1763798811502.jpg";
 import cseedN1_31 from "@assets/C SEED N1_31_1763798811503.jpg";
 import basalteControl from "@assets/27_BASALTE_EVEPLUS_01072024_LR_2051 (met scherm)_1763799683921.jpg";
 import basalteHome from "@assets/basalte-home-hero-big_1763801678336.jpg";
+import controlPanelLifestyle from "@assets/generated_images/luxury_home_office_control_panel.png";
 
 const slides = [
   { image: lutronHome, alt: "Luxury Smart Home", position: "center" },
   { image: cseedN1_30, alt: "C SEED N1 Display", position: "center" },
   { image: cseedN1_31, alt: "C SEED Home Theater", position: "center" },
   { image: basalteControl, alt: "Basalte Smart Control", position: "center" },
+  { image: controlPanelLifestyle, alt: "Smart Home Control Panel", position: "center" },
   { image: basalteHome, alt: "Basalte Home Control", position: "right" },
 ];
 
