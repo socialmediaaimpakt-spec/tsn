@@ -97,11 +97,11 @@ export default function FeaturesGrid() {
                 className="flex-[0_0_100%] min-w-0 md:flex-[0_0_calc(50%-12px)] lg:flex-[0_0_calc(33.333%-16px)]"
                 data-testid={`card-feature-${index}`}
               >
-                <div className="relative h-[420px] rounded-3xl overflow-hidden glass-premium border border-border/30 hover-elevate p-8 flex flex-col transition-all duration-500 group">
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="relative h-[420px] rounded-3xl overflow-hidden bg-gradient-to-br from-card via-card to-card/95 border border-border/40 hover-elevate p-8 flex flex-col transition-all duration-500 group backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-transparent to-accent/8 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   
                   <div className="relative z-10">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-full glass-premium border border-primary/20 mb-6 glow-primary group-hover:scale-110 transition-transform duration-300">
+                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-background/60 backdrop-blur-sm border border-border/50 mb-6">
                       <span className="text-sm font-light tracking-wider text-foreground">{String(index + 1).padStart(2, '0')}</span>
                     </div>
                     
@@ -115,8 +115,8 @@ export default function FeaturesGrid() {
                   </div>
 
                   <div className="flex-1 flex items-center justify-center relative z-10 my-6">
-                    <div className="w-36 h-36 rounded-3xl glass-heavy border border-primary/20 flex items-center justify-center shadow-2xl shadow-primary/10 glow-primary group-hover:scale-105 group-hover:rotate-3 transition-all duration-500">
-                      <feature.icon className="w-20 h-20 text-primary transition-transform duration-300 group-hover:scale-110" data-testid={`icon-feature-${index}`} />
+                    <div className="w-36 h-36 rounded-3xl bg-gradient-to-br from-primary/20 via-primary/15 to-accent/20 backdrop-blur-xl border border-primary/25 flex items-center justify-center shadow-2xl shadow-primary/10">
+                      <feature.icon className="w-20 h-20 text-primary" data-testid={`icon-feature-${index}`} />
                     </div>
                   </div>
 
