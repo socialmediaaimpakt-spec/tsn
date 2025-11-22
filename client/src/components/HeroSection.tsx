@@ -66,8 +66,8 @@ export default function HeroSection() {
         </div>
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 z-10 pb-20">
-        <div className="backdrop-blur-xl bg-gradient-to-t from-black/60 via-black/40 to-transparent border-t border-white/20 pt-16 pb-12 px-6">
+      <div className="absolute bottom-0 left-0 right-0 z-10">
+        <div className="backdrop-blur-xl bg-gradient-to-t from-black/60 via-black/40 to-transparent border-t border-white/20 pt-16 pb-8 px-6">
           <div className="max-w-6xl mx-auto text-center">
             <h1
               className="text-4xl md:text-6xl lg:text-7xl font-light mb-4 text-white leading-tight tracking-tight"
@@ -85,30 +85,30 @@ export default function HeroSection() {
 
             <Button
               size="lg"
-              className="bg-white text-gray-900 hover:bg-white/90 border-0 text-base md:text-lg px-8 font-medium hover-elevate active-elevate-2"
+              className="backdrop-blur-md bg-white/10 text-white border border-white/30 hover:bg-white/20 text-base md:text-lg px-8 font-medium hover-elevate active-elevate-2"
               data-testid="button-explore-now"
             >
               Schedule Consultation
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
+
+            <div className="flex gap-2 justify-center mt-12">
+              {slides.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => scrollTo(index)}
+                  className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                    index === selectedIndex
+                      ? "bg-white w-8"
+                      : "bg-white/50 hover:bg-white/70"
+                  }`}
+                  data-testid={`carousel-dot-${index}`}
+                  aria-label={`Go to slide ${index + 1}`}
+                />
+              ))}
+            </div>
           </div>
         </div>
-      </div>
-
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-2">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => scrollTo(index)}
-            className={`w-2 h-2 rounded-full transition-all duration-300 ${
-              index === selectedIndex
-                ? "bg-white w-8"
-                : "bg-white/50 hover:bg-white/70"
-            }`}
-            data-testid={`carousel-dot-${index}`}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
       </div>
     </section>
   );
