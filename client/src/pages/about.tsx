@@ -1,7 +1,7 @@
 import GlassNavbar from "@/components/GlassNavbar";
 import Footer from "@/components/Footer";
 import AmbientBackground from "@/components/AmbientBackground";
-import { Award, Users, Building2, Sparkles, CheckCircle, Trophy } from "lucide-react";
+import { Award, Users, Building2, Sparkles, CheckCircle, Trophy, Newspaper } from "lucide-react";
 
 const milestones = [
   { year: "2006", title: "Foundation", description: "Trescent Lifestyles founded by Harshul Parikh with a vision to redefine luxury living" },
@@ -39,6 +39,14 @@ const corporateClients = [
   "Biyanis",
   "Zee Entertainment",
   "Emami Group",
+];
+
+const pressFeatures = [
+  { publication: "Robb Report", description: "Featured 5 consecutive years for luxury smart home innovation" },
+  { publication: "Bloomberg TV India", description: "Industry leadership and technology excellence coverage" },
+  { publication: "The Economic Times", description: "Pioneering smart home automation in India" },
+  { publication: "Electronic Lifestyles", description: "Leading residential technology provider" },
+  { publication: "What Hi-Fi Magazine", description: "#1 Home Theatre Installation in India" },
 ];
 
 export default function About() {
@@ -177,8 +185,44 @@ export default function About() {
           </div>
         </section>
 
-        {/* Celebrity & Corporate Clients */}
+        {/* Press & Media */}
         <section className="py-20 px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-16">
+              <p className="text-xs text-muted-foreground mb-3 uppercase tracking-[0.2em] font-light">
+                IN THE SPOTLIGHT
+              </p>
+              <h2 className="text-4xl md:text-5xl font-light text-foreground tracking-tight mb-6">
+                Press & Media Coverage
+              </h2>
+              <p className="text-base text-muted-foreground max-w-2xl mx-auto font-light">
+                Featured in India's most prestigious publications for pioneering luxury smart home innovation
+              </p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              {pressFeatures.map((feature, index) => (
+                <div
+                  key={index}
+                  className="glass-premium rounded-xl p-6 border border-border/40 hover-elevate"
+                  data-testid={`press-${index}`}
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center flex-shrink-0">
+                      <Newspaper className="w-6 h-6 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-light mb-2 text-foreground">{feature.publication}</h3>
+                      <p className="text-sm text-muted-foreground font-light leading-relaxed">{feature.description}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Celebrity & Corporate Clients */}
+        <section className="py-20 px-6 bg-gradient-to-b from-transparent to-card/30">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-16">
               <p className="text-xs text-muted-foreground mb-3 uppercase tracking-[0.2em] font-light">
