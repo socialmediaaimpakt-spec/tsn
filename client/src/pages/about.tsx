@@ -32,6 +32,7 @@ const celebrities = [
 ];
 
 const corporateClients = [
+  "Reliance Group",
   "Orbit Construction",
   "Lupin Pharma",
   "ISPAT Industries",
@@ -257,8 +258,11 @@ export default function About() {
               <div>
                 <h3 className="text-2xl font-light mb-6 text-foreground flex items-center gap-3">
                   <Building2 className="w-6 h-6 text-primary" />
-                  Corporate Partners
+                  Business Families
                 </h3>
+                <p className="text-sm text-muted-foreground mb-4 font-light">
+                  Private residences of owners from India's leading business houses
+                </p>
                 <div className="space-y-3">
                   {corporateClients.map((client, index) => (
                     <div
