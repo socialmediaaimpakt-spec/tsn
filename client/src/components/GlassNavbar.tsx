@@ -20,7 +20,7 @@ export default function GlassNavbar() {
           <div className="flex items-center gap-3 group cursor-pointer">
             <TrescentLogo className="w-8 h-8 transition-transform duration-300 group-hover:scale-105" />
             <div className="text-2xl font-light tracking-[0.08em] text-foreground transition-all duration-300">
-              Trescent
+              TRESCENT
             </div>
           </div>
 
