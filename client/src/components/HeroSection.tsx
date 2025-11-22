@@ -8,7 +8,7 @@ import lutronHome from "@assets/lutron-3672936_luxury_portfolio_brochure-images-
 import cseedN1_30 from "@assets/C SEED N1_30_1763798811502.jpg";
 import cseedN1_31 from "@assets/C SEED N1_31_1763798811503.jpg";
 import basalteHome from "@assets/basalte-home-hero-big_1763801678336.jpg";
-import crestronControl from "@assets/62c7025dde67722dd38d5433_Frame 175883_1_1763806464548.png";
+import crestronControl from "@assets/final_composite_glow_clean_1763808587976.png";
 
 const slides = [
   { image: lutronHome, alt: "Luxury Smart Home", position: "center" },
