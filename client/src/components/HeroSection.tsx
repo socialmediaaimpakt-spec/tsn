@@ -66,32 +66,32 @@ export default function HeroSection() {
         </div>
       </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-6 py-32 text-center">
-        <div className="backdrop-blur-md bg-black/[0.01] border border-white/30 rounded-3xl p-12 md:p-16 max-w-4xl mx-auto">
-          <h1
-            className="text-5xl md:text-7xl lg:text-8xl font-light mb-6 text-white leading-tight tracking-tight"
-            data-testid="text-hero-title"
-          >
-            Intelligent living
-            <br />
-            <span className="font-normal">starts with AURA</span>
-          </h1>
+      <div className="absolute bottom-0 left-0 right-0 z-10 pb-20">
+        <div className="backdrop-blur-xl bg-gradient-to-t from-black/60 via-black/40 to-transparent border-t border-white/20 pt-16 pb-12 px-6">
+          <div className="max-w-6xl mx-auto text-center">
+            <h1
+              className="text-4xl md:text-6xl lg:text-7xl font-light mb-4 text-white leading-tight tracking-tight"
+              data-testid="text-hero-title"
+            >
+              Intelligent living starts with AURA
+            </h1>
 
-          <p
-            className="text-lg md:text-xl text-white/90 mb-12 max-w-2xl mx-auto font-light"
-            data-testid="text-hero-description"
-          >
-            Transform your home with seamless automation and architectural intelligence
-          </p>
+            <p
+              className="text-base md:text-lg text-white/90 mb-8 max-w-2xl mx-auto font-light"
+              data-testid="text-hero-description"
+            >
+              Transform your home with seamless automation and architectural intelligence
+            </p>
 
-          <Button
-            size="lg"
-            className="bg-white text-gray-900 hover:bg-white/90 border-0 text-lg px-8 font-medium hover-elevate active-elevate-2"
-            data-testid="button-explore-now"
-          >
-            Schedule Consultation
-            <ArrowRight className="ml-2 w-5 h-5" />
-          </Button>
+            <Button
+              size="lg"
+              className="bg-white text-gray-900 hover:bg-white/90 border-0 text-base md:text-lg px-8 font-medium hover-elevate active-elevate-2"
+              data-testid="button-explore-now"
+            >
+              Schedule Consultation
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
+          </div>
         </div>
       </div>
 
