@@ -20,8 +20,8 @@ Trescent Lifestyles is a luxury smart home website showcasing **Architectural In
 - #1 Home Theatre Install by What Hi-Fi Magazine
 - Featured in Robb Report (5 consecutive years)
 - CEDIA India Founding Member
-- 150+ crores in luxury projects
-- India's largest 80,000 sq ft automated mansion
+- India's largest 1,20,000 sq ft fully automated residence
+- Trusted by India's wealthiest families, Forbes listers, and YPO members
 - Celebrity clients: Shah Rukh Khan, Ranbir Kapoor, Alia Bhatt, Akshay Kumar, Shahid Kapoor, Shilpa Shetty, Twinkle Khanna
 - Corporate clients: Orbit, Lupin Pharma, ISPAT, Kamala Group, Zee, Emami
 

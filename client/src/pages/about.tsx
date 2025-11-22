@@ -76,7 +76,7 @@ export default function About() {
                     Founded in 2006 by visionary entrepreneur <span className="text-foreground">Harshul Parikh</span>, Trescent Lifestyles began with a singular mission: to bring world-class smart home experiences to India's most discerning residents.
                   </p>
                   <p className="text-muted-foreground leading-relaxed mb-4 font-light">
-                    Over 20 years, we've delivered over <span className="text-primary">150+ crores</span> worth of luxury projects, including India's largest fully automated 80,000 sq ft mansion, and established ourselves as the trusted technology partner for Bollywood's elite, Forbes-listed industrialists, and YPO members.
+                    Over 20 years, we've delivered India's most prestigious smart home projects, including the nation's largest fully automated <span className="text-primary">1,20,000 sq ft residence</span>, and established ourselves as the trusted technology partner for Bollywood's elite, Forbes-listed industrialists, India's wealthiest families, and YPO members.
                   </p>
                   <p className="text-muted-foreground leading-relaxed font-light">
                     Today, <span className="text-foreground">Trescent 2.0</span> represents our evolution from smart home installation to <span className="text-primary">Architectural Intelligence</span> — where technology becomes an invisible extension of architecture itself.
@@ -89,8 +89,8 @@ export default function About() {
                         <Building2 className="w-6 h-6 text-primary" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-light mb-2 text-foreground">India's Largest Project</h3>
-                        <p className="text-sm text-muted-foreground font-light">80,000 sq ft fully automated mansion for a leading Mumbai business personality</p>
+                        <h3 className="text-lg font-light mb-2 text-foreground">India's Largest Residence</h3>
+                        <p className="text-sm text-muted-foreground font-light">1,20,000 sq ft fully automated estate for one of India's most prominent families</p>
                       </div>
                     </div>
                   </div>
@@ -100,8 +100,8 @@ export default function About() {
                         <Users className="w-6 h-6 text-primary" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-light mb-2 text-foreground">Elite Clientele</h3>
-                        <p className="text-sm text-muted-foreground font-light">Serving Bollywood celebrities, Forbes listers, and India's top business houses</p>
+                        <h3 className="text-lg font-light mb-2 text-foreground">Ultra-High-Net-Worth Clientele</h3>
+                        <p className="text-sm text-muted-foreground font-light">Trusted by India's wealthiest families, Forbes listers, and Bollywood's biggest names</p>
                       </div>
                     </div>
                   </div>
