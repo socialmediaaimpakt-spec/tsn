@@ -61,14 +61,14 @@ export default function SubsystemsGrid() {
   });
 
   return (
-    <section id="subsystems" className="py-32 px-6 bg-gradient-to-b from-background via-background to-card/30">
+    <section id="solutions" className="py-32 px-6 bg-gradient-to-b from-background via-background to-card/30">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-20">
           <p className="text-xs text-muted-foreground mb-3 uppercase tracking-[0.2em] font-light">
             INTEGRATED ECOSYSTEMS
           </p>
           <h2 className="text-5xl md:text-6xl font-light text-foreground tracking-tight mb-6" data-testid="text-subsystems-title">
-            Smart Home Subsystems
+            Solutions
           </h2>
           <p className="text-base text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed">
             Every system, every sensor, every interface — orchestrated into a singular intelligent experience
