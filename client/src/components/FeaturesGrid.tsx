@@ -97,30 +97,28 @@ export default function FeaturesGrid() {
                 className="flex-[0_0_100%] min-w-0 md:flex-[0_0_calc(50%-12px)] lg:flex-[0_0_calc(33.333%-16px)]"
                 data-testid={`card-feature-${index}`}
               >
-                <div className="relative h-[400px] rounded-3xl overflow-hidden bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 border border-border/50 hover-elevate p-8 flex flex-col">
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
-                  
+                <div className="relative h-[380px] rounded-3xl overflow-hidden bg-gradient-to-br from-card via-card to-accent/5 border border-card-border hover-elevate p-8 flex flex-col">
                   <div className="relative z-10">
-                    <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-background/50 backdrop-blur-sm border border-border/50 mb-4">
-                      <span className="text-sm font-medium text-foreground">{index + 1}</span>
+                    <div className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-border/30 backdrop-blur-sm border border-border/30 mb-6">
+                      <span className="text-sm font-light text-foreground/80">{index + 1}</span>
                     </div>
                     
-                    <p className="text-xs text-muted-foreground mb-3 uppercase tracking-wider">
+                    <p className="text-[10px] text-muted-foreground mb-3 uppercase tracking-widest font-medium">
                       {feature.label}
                     </p>
                     
-                    <h3 className="text-2xl md:text-3xl font-light mb-4 text-foreground" data-testid={`text-feature-title-${index}`}>
+                    <h3 className="text-2xl md:text-3xl font-light mb-8 text-foreground" data-testid={`text-feature-title-${index}`}>
                       {feature.title}
                     </h3>
                   </div>
 
-                  <div className="flex-1 flex items-center justify-center relative z-10">
-                    <div className="w-32 h-32 rounded-3xl bg-gradient-to-br from-primary/30 to-accent/30 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-2xl">
-                      <feature.icon className="w-16 h-16 text-primary" data-testid={`icon-feature-${index}`} />
+                  <div className="flex-1 flex items-center justify-center relative z-10 mb-8">
+                    <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-card-border/40 to-card-border/20 backdrop-blur-sm border border-border/40 flex items-center justify-center">
+                      <feature.icon className="w-12 h-12 text-primary/80" data-testid={`icon-feature-${index}`} />
                     </div>
                   </div>
 
-                  <p className="relative z-10 text-sm text-muted-foreground leading-relaxed" data-testid={`text-feature-description-${index}`}>
+                  <p className="relative z-10 text-sm text-muted-foreground/80 leading-relaxed" data-testid={`text-feature-description-${index}`}>
                     {feature.description}
                   </p>
                 </div>
