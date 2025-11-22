@@ -7,7 +7,6 @@ import Autoplay from "embla-carousel-autoplay";
 import lutronHome from "@assets/lutron-3672936_luxury_portfolio_brochure-images-109_1763798644206.jpg";
 import cseedN1_30 from "@assets/C SEED N1_30_1763798811502.jpg";
 import cseedN1_31 from "@assets/C SEED N1_31_1763798811503.jpg";
-import basalteHome from "@assets/basalte-home-hero-big_1763801678336.jpg";
 import crestronControl from "@assets/final_composite_glow_clean_1763808587976.png";
 import luxuryLiving from "@assets/CANVAS_1763815364382.png";
 
@@ -17,7 +16,6 @@ const slides = [
   { image: cseedN1_30, alt: "C SEED N1 Display", position: "center" },
   { image: cseedN1_31, alt: "C SEED Home Theater", position: "center" },
   { image: crestronControl, alt: "Crestron Smart Home Control", position: "center" },
-  { image: basalteHome, alt: "Basalte Home Control", position: "right" },
 ];
 
 export default function HeroSection() {
