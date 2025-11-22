@@ -1,6 +1,7 @@
 import GlassNavbar from "@/components/GlassNavbar";
 import HeroSection from "@/components/HeroSection";
 import FeaturesGrid from "@/components/FeaturesGrid";
+import SubsystemsGrid from "@/components/SubsystemsGrid";
 import ContentSection from "@/components/ContentSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import CTASection from "@/components/CTASection";
@@ -15,6 +16,7 @@ export default function Home() {
         <GlassNavbar />
         <HeroSection />
         <FeaturesGrid />
+        <SubsystemsGrid />
         <ContentSection />
         <ContentSection reverse />
         <TestimonialsSection />
