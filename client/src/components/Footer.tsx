@@ -15,7 +15,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 mb-12">
           <div className="lg:col-span-2">
-            <div className="text-2xl font-bold bg-gradient-to-r from-pink-500 via-purple-600 to-cyan-500 bg-clip-text text-transparent mb-4">
+            <div className="text-2xl font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-blue-600 bg-clip-text text-transparent mb-4">
               Trescent Lifestyles
             </div>
             <p className="text-muted-foreground mb-6 leading-relaxed" data-testid="text-footer-description">
@@ -63,7 +63,7 @@ export default function Footer() {
 
         <div className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-2xl p-8 mb-12">
           <div className="max-w-md mx-auto text-center">
-            <h3 className="text-xl font-semibold mb-2 bg-gradient-to-r from-pink-500 via-purple-600 to-cyan-500 bg-clip-text text-transparent" data-testid="text-newsletter-title">
+            <h3 className="text-xl font-semibold mb-2 bg-gradient-to-r from-cyan-400 via-blue-500 to-blue-600 bg-clip-text text-transparent" data-testid="text-newsletter-title">
               Stay Connected
             </h3>
             <p className="text-muted-foreground mb-4" data-testid="text-newsletter-description">
