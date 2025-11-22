@@ -8,6 +8,24 @@ Trescent Lifestyles is a luxury smart home website showcasing **Architectural In
 
 ## Recent Changes (November 22, 2025)
 
+### Latest Updates (Session 2)
+- **Header Enhancement**: Changed "Trescent" to "TRESCENT" in all caps for bolder brand presence
+- **Navigation**: Logo and "Intelligence" link now route to homepage
+- **About Page Optimizations**:
+  - Reduced top gap (pt-40 → pt-24) for tighter, more polished layout
+  - Added comprehensive **Press & Media Coverage** section featuring 8 marquee publications:
+    - Robb Report, Architectural Digest, Elle Decor, GQ India
+    - Bloomberg TV India, Economic Times, Electronic Lifestyles, What Hi-Fi Magazine
+  - Renamed "Corporate Partners" → "Business Families" with clarifying subtitle
+  - Added Reliance Group to business families list
+  - Added matching descriptions to both client columns for perfect alignment
+- **Hero Carousel Updates**:
+  - Replaced Crestron image with premium glowing control panel (Marc's Office interface)
+  - Removed problematic blank slide
+  - Final 5-slide carousel: Lutron, C SEED (2 slides), Crestron, Basalte
+- **Homepage Streamlining**: Removed "Luxury Meets Intelligence" and "Seamless Integration" sections for cleaner flow
+
+### Earlier Session Updates
 - Created comprehensive About Us page focused on **Trescent 2.0** at 20th anniversary
 - Integrated real company milestones, awards, and celebrity/corporate clients from web research
 - Added Solutions section showcasing 8 smart home subsystems with premium icons
