@@ -19,7 +19,7 @@ export default function GlassNavbar() {
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <TrescentLogo className="w-8 h-8" />
-            <div className="text-2xl font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-blue-600 bg-clip-text text-transparent">
+            <div className="text-2xl font-bold text-foreground">
               Trescent
             </div>
           </div>
