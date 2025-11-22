@@ -1,15 +1,15 @@
-# Liquid Glass UI Design Guidelines
+# Trescent Lifestyles - Luxury Tech Design Guidelines
 
-## Design Approach: Glass Morphism Aesthetic
+## Design Approach: Crypto-Tech Glass Morphism
 
-This website embraces the modern Liquid Glass UI design language, characterized by frosted glass effects, translucent layered elements, and fluid visual depth. The aesthetic creates a sophisticated, contemporary experience through careful use of transparency, blur effects, and floating components.
+This website embraces a sophisticated, luxurious tech aesthetic inspired by premium fintech and crypto platforms. Deep blacks, electric blues, and cyan accents create a mature, masculine mood that appeals to ultra-high-net-worth individuals seeking best-in-class intelligent home solutions.
 
 **Core Design Principles:**
-- Layered depth through overlapping translucent elements
-- Frosted glass effect with backdrop blur on all primary components
-- Floating, elevated UI elements with subtle shadows
-- Clean, minimal layouts that let the glass effects shine
-- Soft borders (1px subtle borders on glass elements)
+- Deep black backgrounds (#050911) with subtle dark blues
+- Electric blue (cyan-400) to indigo-600 gradient accents
+- Glass morphism with heavy backdrop blur on translucent panels
+- Minimal, sophisticated layouts emphasizing intelligence and precision
+- Crypto-tech inspired with Replit-level polish
 
 ## Typography
 

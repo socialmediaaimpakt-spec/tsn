@@ -9,7 +9,7 @@ export default function CTASection() {
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
           
           <div className="relative z-10">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent" data-testid="text-cta-title">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 bg-clip-text text-transparent" data-testid="text-cta-title">
               Ready to Experience True Intelligence?
             </h2>
             <p className="text-lg md:text-xl text-foreground/70 mb-10 max-w-2xl mx-auto" data-testid="text-cta-description">

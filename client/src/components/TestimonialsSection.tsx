@@ -26,7 +26,7 @@ export default function TestimonialsSection() {
     <section id="testimonials" className="py-24 px-6">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-semibold mb-4 bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent" data-testid="text-testimonials-title">
+          <h2 className="text-4xl md:text-5xl font-semibold mb-4 bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 bg-clip-text text-transparent" data-testid="text-testimonials-title">
             What Clients Say
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto" data-testid="text-testimonials-description">

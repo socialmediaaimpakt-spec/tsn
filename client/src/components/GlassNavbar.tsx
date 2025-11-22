@@ -16,7 +16,7 @@ export default function GlassNavbar() {
     <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-background/30 border-b border-white/10">
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between gap-4">
-          <div className="text-2xl font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent">
+          <div className="text-2xl font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 bg-clip-text text-transparent">
             Trescent
           </div>
 
