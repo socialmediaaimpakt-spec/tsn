@@ -25,7 +25,7 @@ export default function GlassNavbar() {
               <a
                 key={link.name}
                 href={link.href}
-                className="px-5 py-2 rounded-full text-foreground/80 hover:text-foreground hover:bg-white/10 hover:backdrop-blur-sm hover:border hover:border-border/50 transition-all duration-300"
+                className="px-5 py-2.5 rounded-2xl text-foreground/80 hover:text-foreground hover:bg-background/40 hover:backdrop-blur-sm hover:border hover:border-border/60 transition-all duration-300"
                 data-testid={`link-${link.name.toLowerCase()}`}
               >
                 {link.name}
