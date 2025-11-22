@@ -4,21 +4,14 @@ import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useState } from "react";
 import Autoplay from "embla-carousel-autoplay";
 
-import livingRoom from "@assets/generated_images/luxury_living_room_lifestyle.png";
-import bedroom from "@assets/generated_images/luxury_bedroom_lifestyle.png";
-import homeTheater from "@assets/generated_images/luxury_home_theater_lifestyle.png";
-import homeOffice from "@assets/generated_images/luxury_home_office_lifestyle.png";
-import kitchen from "@assets/generated_images/luxury_kitchen_lifestyle.png";
-import bathroom from "@assets/generated_images/luxury_bathroom_spa_lifestyle.png";
 import lutronHome from "@assets/lutron-3672936_luxury_portfolio_brochure-images-109_1763798644206.jpg";
+import cseedN1_30 from "@assets/C SEED N1_30_1763798811502.jpg";
+import cseedN1_31 from "@assets/C SEED N1_31_1763798811503.jpg";
 
 const slides = [
   { image: lutronHome, alt: "Luxury Smart Home" },
-  { image: livingRoom, alt: "Luxury Living Room" },
-  { image: bedroom, alt: "Luxury Bedroom" },
-  { image: homeTheater, alt: "Home Theater" },
-  { image: kitchen, alt: "Luxury Kitchen" },
-  { image: bathroom, alt: "Luxury Bathroom" },
+  { image: cseedN1_30, alt: "C SEED N1 Display" },
+  { image: cseedN1_31, alt: "C SEED Home Theater" },
 ];
 
 export default function HeroSection() {
