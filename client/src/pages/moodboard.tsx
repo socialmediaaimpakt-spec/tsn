@@ -194,7 +194,7 @@ export default function Moodboard() {
                       <Card className="overflow-hidden border-primary/20 hover-elevate transition-all">
                         <CardContent className="p-0">
                           <div className="relative h-24">
-                            <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                            <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
                             <button
                               onClick={() => removeFromMoodboard(item.id)}
                               className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
@@ -279,7 +279,7 @@ export default function Moodboard() {
                   <CardContent className="p-0">
                     <div className="relative h-48 overflow-hidden">
                       <img 
-                        src={product.image} 
+                        src={product.images[0]} 
                         alt={product.name} 
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
                       />

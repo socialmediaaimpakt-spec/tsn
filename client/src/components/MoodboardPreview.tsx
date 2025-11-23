@@ -62,7 +62,7 @@ export default function MoodboardPreview({ products, userName, userEmail }: Mood
             >
               <div className="relative flex-1 min-h-0">
                 <img 
-                  src={product.image} 
+                  src={product.images[0]} 
                   alt={product.name}
                   className="w-full h-full object-cover"
                 />
