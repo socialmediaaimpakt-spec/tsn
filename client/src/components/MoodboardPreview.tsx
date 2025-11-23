@@ -1,14 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-
-interface Product {
-  id: number;
-  name: string;
-  brand: string;
-  category: string;
-  image: string;
-  description: string;
-  tags: string[];
-}
+import type { Product } from "@shared/schema";
 
 interface MoodboardPreviewProps {
   products: Product[];

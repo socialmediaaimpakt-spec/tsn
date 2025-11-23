@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { Product } from "@shared/schema";
 import GlassNavbar from "@/components/GlassNavbar";
 import Footer from "@/components/Footer";
 import AmbientBackground from "@/components/AmbientBackground";
@@ -12,96 +14,23 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Search, Plus, Trash2, Save, Share2, Sparkles, X, Download, Building2, Home, Eye } from "lucide-react";
 
-// Sample product data for mockup
+// Product categories
 const productCategories = [
   "All Products",
-  "Control Panels",
-  "Audio Systems",
-  "Video & Displays",
-  "Outdoor Solutions",
   "Lighting Control",
-  "Shading",
-];
-
-const sampleProducts = [
-  {
-    id: 1,
-    name: "Basalte Deseo Metal Keypad",
-    brand: "Basalte",
-    category: "Control Panels",
-    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80",
-    description: "Premium metal touch panel with capacitive controls",
-    tags: ["Metal", "Touch", "Luxury"],
-  },
-  {
-    id: 2,
-    name: "Lutron Palladiom Keypad",
-    brand: "Lutron",
-    category: "Control Panels",
-    image: "https://images.unsplash.com/photo-1558002038-1055907df827?w=400&q=80",
-    description: "Architectural keypad with satin metal finish",
-    tags: ["Lighting", "Metal", "Control"],
-  },
-  {
-    id: 3,
-    name: "Steinway Lyngdorf Model LS",
-    brand: "Steinway Lyngdorf",
-    category: "Audio Systems",
-    image: "https://images.unsplash.com/photo-1545128485-c400e7702796?w=400&q=80",
-    description: "Reference-grade speaker system with RoomPerfect™",
-    tags: ["Audio", "Premium", "THX"],
-  },
-  {
-    id: 4,
-    name: "C SEED N1 Outdoor Display",
-    brand: "C SEED",
-    category: "Video & Displays",
-    image: "https://images.unsplash.com/photo-1593784991095-a205069470b6?w=400&q=80",
-    description: "201-inch retractable outdoor television",
-    tags: ["Outdoor", "Display", "Luxury"],
-  },
-  {
-    id: 5,
-    name: "Sonos Architectural Speakers",
-    brand: "Sonos",
-    category: "Audio Systems",
-    image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80",
-    description: "In-ceiling speakers for invisible audio",
-    tags: ["Audio", "Architectural", "Multi-Room"],
-  },
-  {
-    id: 6,
-    name: "Outdoor Weatherproof Speakers",
-    brand: "Premium Audio",
-    category: "Outdoor Solutions",
-    image: "https://images.unsplash.com/photo-1545127398-14699f92334b?w=400&q=80",
-    description: "Weather-resistant outdoor audio solution",
-    tags: ["Outdoor", "Weatherproof", "Audio"],
-  },
-  {
-    id: 7,
-    name: "Crestron Touch Panel",
-    brand: "Crestron",
-    category: "Control Panels",
-    image: "https://images.unsplash.com/photo-1551808525-51a94da548ce?w=400&q=80",
-    description: "10-inch touchscreen control interface",
-    tags: ["Touch", "Control", "Smart Home"],
-  },
-  {
-    id: 8,
-    name: "Motorized Shading System",
-    brand: "Lutron",
-    category: "Shading",
-    image: "https://images.unsplash.com/photo-1600607687644-c7171b42498b?w=400&q=80",
-    description: "Automated window treatments with scenes",
-    tags: ["Shading", "Motorized", "Energy"],
-  },
+  "Home Theater",
+  "Audio Systems",
+  "Climate Control",
+  "Security & Access",
+  "Shading & Blinds",
+  "Networking",
+  "Complete Automation",
 ];
 
 export default function Moodboard() {
   const [selectedCategory, setSelectedCategory] = useState("All Products");
   const [searchQuery, setSearchQuery] = useState("");
-  const [moodboardItems, setMoodboardItems] = useState<typeof sampleProducts>([]);
+  const [moodboardItems, setMoodboardItems] = useState<Product[]>([]);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [saveStep, setSaveStep] = useState<1 | 2>(1);
@@ -119,7 +48,12 @@ export default function Moodboard() {
   const [budgetRange, setBudgetRange] = useState("");
   const [primaryInterests, setPrimaryInterests] = useState<string[]>([]);
 
-  const filteredProducts = sampleProducts.filter((product) => {
+  // Fetch products from database
+  const { data: products = [], isLoading } = useQuery<Product[]>({
+    queryKey: ["/api/products"],
+  });
+
+  const filteredProducts = products.filter((product) => {
     const matchesCategory = selectedCategory === "All Products" || product.category === selectedCategory;
     const matchesSearch = searchQuery === "" || 
       product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -127,13 +61,13 @@ export default function Moodboard() {
     return matchesCategory && matchesSearch;
   });
 
-  const addToMoodboard = (product: typeof sampleProducts[0]) => {
+  const addToMoodboard = (product: Product) => {
     if (!moodboardItems.find(item => item.id === product.id)) {
       setMoodboardItems([...moodboardItems, product]);
     }
   };
 
-  const removeFromMoodboard = (productId: number) => {
+  const removeFromMoodboard = (productId: string) => {
     setMoodboardItems(moodboardItems.filter(item => item.id !== productId));
   };
 
