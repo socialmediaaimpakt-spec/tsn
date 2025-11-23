@@ -475,6 +475,39 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
+  // Temporary endpoint to generate sample PDF (for preview only)
+  app.get("/api/moodboards/sample-pdf", async (req, res) => {
+    try {
+      const { generateMoodboardPDF } = await import("./pdf-generator");
+      
+      // Get first 3 products from database for sample
+      const sampleProducts = await storage.getAllProducts();
+      const products = sampleProducts.slice(0, 3).map((p, idx) => ({
+        ...p,
+        selectedImageIndex: 0,
+      }));
+
+      if (products.length === 0) {
+        return res.status(404).json({ error: "No products available for sample" });
+      }
+
+      const filename = await generateMoodboardPDF({
+        products,
+        userName: "John Designer",
+        userEmail: "john@designstudio.com",
+        clientName: "Premium Client LLC",
+        projectName: "Luxury Penthouse Mumbai",
+        projectLocation: "Mumbai, India",
+      });
+
+      const pdfPath = path.join(process.cwd(), 'private', 'moodboard-pdfs', filename);
+      res.download(pdfPath, 'moodboard-sample.pdf');
+    } catch (error: any) {
+      console.error("Sample PDF generation error:", error);
+      res.status(500).json({ error: error.message || "Failed to generate sample PDF" });
+    }
+  });
+
   // Moodboard lead capture endpoint (public for prospect submissions)
   // Note: This is intentionally public to allow website visitors to submit moodboards
   // Designer submissions → AURA creates/updates Firm records (handles deduplication)
