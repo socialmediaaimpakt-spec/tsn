@@ -5,6 +5,7 @@ import path from "path";
 import fs from "fs";
 import { storage } from "./storage";
 import { insertProductSchema, insertMoodboardSchema } from "@shared/schema";
+import { z } from "zod";
 import OpenAI from "openai";
 import { removeBackground } from "./photoroom";
 import fetch from "node-fetch";
@@ -12,6 +13,13 @@ import sharp from "sharp";
 import { scrapeProductPage } from "./scraper";
 import { extractProductDataFromPDF } from "./pdf-extractor";
 import multer from "multer";
+
+// Validation schema for product variants
+const variantSchema = z.object({
+  finishName: z.string().min(1, "Finish name is required"),
+  images: z.array(z.string()).min(1, "At least one image is required per finish"),
+  isDefault: z.boolean().optional()
+});
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -136,8 +144,38 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
 
   app.post("/api/products", async (req, res) => {
     try {
-      const validatedData = insertProductSchema.parse(req.body);
+      const { variants, ...productData } = req.body;
+      const validatedData = insertProductSchema.parse(productData);
+      
+      // Validate variant consistency
+      if (validatedData.hasVariants) {
+        if (!variants || !Array.isArray(variants) || variants.length === 0) {
+          return res.status(400).json({ error: "Products with variants must have at least one finish" });
+        }
+        // Validate each variant object
+        try {
+          z.array(variantSchema).parse(variants);
+        } catch (validationError: any) {
+          return res.status(400).json({ error: `Invalid variant data: ${validationError.message}` });
+        }
+      } else if (variants && Array.isArray(variants) && variants.length > 0) {
+        return res.status(400).json({ error: "Cannot add variants to a product without hasVariants enabled" });
+      }
+      
       const product = await storage.createProduct(validatedData);
+      
+      // Handle variants if hasVariants is true
+      if (product.hasVariants && variants && Array.isArray(variants)) {
+        for (const variant of variants) {
+          await storage.createProductVariant({
+            productId: product.id,
+            finishName: variant.finishName,
+            images: variant.images,
+            isDefault: variant.isDefault || false
+          });
+        }
+      }
+      
       res.status(201).json(product);
     } catch (error: any) {
       console.error("Error creating product:", error);
@@ -147,8 +185,65 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
 
   app.patch("/api/products/:id", async (req, res) => {
     try {
-      const validatedData = insertProductSchema.partial().parse(req.body);
+      const { variants, ...productData } = req.body;
+      const validatedData = insertProductSchema.partial().parse(productData);
+      
+      // Get current product to determine final state
+      const currentProduct = await storage.getProduct(req.params.id);
+      if (!currentProduct) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      
+      // Determine final hasVariants state (use new value if provided, otherwise keep current)
+      const finalHasVariants = validatedData.hasVariants !== undefined 
+        ? validatedData.hasVariants 
+        : currentProduct.hasVariants;
+      
+      // Validate variant consistency
+      if (finalHasVariants) {
+        // If product has variants, variants array must be provided and non-empty
+        if (!variants || !Array.isArray(variants) || variants.length === 0) {
+          return res.status(400).json({ error: "Products with variants must have at least one finish" });
+        }
+        // Validate each variant object structure
+        try {
+          z.array(variantSchema).parse(variants);
+        } catch (validationError: any) {
+          return res.status(400).json({ error: `Invalid variant data: ${validationError.message}` });
+        }
+      } else {
+        // If product doesn't have variants, variants array must be empty or not provided
+        if (variants && Array.isArray(variants) && variants.length > 0) {
+          return res.status(400).json({ error: "Cannot add variants to a product without hasVariants enabled" });
+        }
+      }
+      
+      // Update product first
       const product = await storage.updateProduct(req.params.id, validatedData);
+      
+      // Handle variants atomically
+      try {
+        if (finalHasVariants && variants && Array.isArray(variants)) {
+          // Clear existing variants and recreate with new data
+          await storage.deleteProductVariants(req.params.id);
+          
+          for (const variant of variants) {
+            await storage.createProductVariant({
+              productId: req.params.id,
+              finishName: variant.finishName,
+              images: variant.images,
+              isDefault: variant.isDefault || false
+            });
+          }
+        } else if (!finalHasVariants) {
+          // Remove all variants if hasVariants is false
+          await storage.deleteProductVariants(req.params.id);
+        }
+      } catch (variantError: any) {
+        console.error("Error updating variants:", variantError);
+        throw new Error(`Product updated but variant operation failed: ${variantError.message}`);
+      }
+      
       res.json(product);
     } catch (error: any) {
       console.error("Error updating product:", error);
@@ -163,6 +258,17 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     } catch (error: any) {
       console.error("Error deleting product:", error);
       res.status(500).json({ error: error.message || "Failed to delete product" });
+    }
+  });
+
+  // Product variants routes
+  app.get("/api/products/:id/variants", async (req, res) => {
+    try {
+      const variants = await storage.getProductVariants(req.params.id);
+      res.json(variants);
+    } catch (error: any) {
+      console.error("Error fetching product variants:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch variants" });
     }
   });
 

@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff } from "lucide-react";
 import GlassNavbar from "@/components/GlassNavbar";
 import AmbientBackground from "@/components/AmbientBackground";
+import VariantManager from "@/components/VariantManager";
 
 const productCategories = [
   "Lighting Control",
@@ -255,19 +256,49 @@ export default function Admin() {
     setTagInput("");
     setSelectedProduct(null);
     setPdfFile(null);
+    setVariants([]);
     if (!keepExtractedFilter) {
       setExtractedImagesFilter(null);
     }
   };
 
   const handleCreateProduct = (continueAdding = false) => {
-    if (!formData.name || !formData.brand || !formData.category || formData.images.length === 0) {
-      toast({ 
-        title: "Missing required fields", 
-        description: "Please provide name, brand, category, and select an image",
-        variant: "destructive" 
-      });
-      return;
+    // Different validation for variant vs non-variant products
+    if (formData.hasVariants) {
+      if (!formData.name || !formData.brand || !formData.category) {
+        toast({ 
+          title: "Missing required fields", 
+          description: "Please provide name, brand, and category",
+          variant: "destructive" 
+        });
+        return;
+      }
+      if (variants.length === 0) {
+        toast({ 
+          title: "No finish variants", 
+          description: "Please add at least one finish variant",
+          variant: "destructive" 
+        });
+        return;
+      }
+      const invalidVariant = variants.find(v => !v.finishName || v.images.length === 0);
+      if (invalidVariant) {
+        toast({ 
+          title: "Incomplete variant", 
+          description: "Each finish must have a name and at least one image",
+          variant: "destructive" 
+        });
+        return;
+      }
+    } else {
+      if (!formData.name || !formData.brand || !formData.category || formData.images.length === 0) {
+        toast({ 
+          title: "Missing required fields", 
+          description: "Please provide name, brand, category, and select an image",
+          variant: "destructive" 
+        });
+        return;
+      }
     }
     if (!formData.description) {
       toast({ 
@@ -277,18 +308,47 @@ export default function Admin() {
       });
       return;
     }
-    createMutation.mutate({ ...formData, continueAdding } as any);
+    createMutation.mutate({ ...formData, variants, continueAdding } as any);
   };
 
   const handleUpdateProduct = () => {
     if (!selectedProduct) return;
-    if (!formData.name || !formData.brand || !formData.category || formData.images.length === 0) {
-      toast({ 
-        title: "Missing required fields", 
-        description: "Please provide name, brand, category, and select an image",
-        variant: "destructive" 
-      });
-      return;
+    // Different validation for variant vs non-variant products
+    if (formData.hasVariants) {
+      if (!formData.name || !formData.brand || !formData.category) {
+        toast({ 
+          title: "Missing required fields", 
+          description: "Please provide name, brand, and category",
+          variant: "destructive" 
+        });
+        return;
+      }
+      if (variants.length === 0) {
+        toast({ 
+          title: "No finish variants", 
+          description: "Please add at least one finish variant",
+          variant: "destructive" 
+        });
+        return;
+      }
+      const invalidVariant = variants.find(v => !v.finishName || v.images.length === 0);
+      if (invalidVariant) {
+        toast({ 
+          title: "Incomplete variant", 
+          description: "Each finish must have a name and at least one image",
+          variant: "destructive" 
+        });
+        return;
+      }
+    } else {
+      if (!formData.name || !formData.brand || !formData.category || formData.images.length === 0) {
+        toast({ 
+          title: "Missing required fields", 
+          description: "Please provide name, brand, category, and select an image",
+          variant: "destructive" 
+        });
+        return;
+      }
     }
     if (!formData.description) {
       toast({ 
@@ -298,10 +358,18 @@ export default function Admin() {
       });
       return;
     }
-    updateMutation.mutate({ id: selectedProduct.id, updates: formData });
+    
+    // Always include hasVariants and variants in update to ensure consistency
+    const updateData = {
+      ...formData,
+      hasVariants: formData.hasVariants,
+      variants: formData.hasVariants ? variants : []
+    };
+    
+    updateMutation.mutate({ id: selectedProduct.id, updates: updateData });
   };
 
-  const handleEditClick = (product: Product) => {
+  const handleEditClick = async (product: Product) => {
     setSelectedProduct(product);
     
     // Clean up duplicate images (if both original and _nobg version exist, keep only _nobg)
@@ -336,6 +404,27 @@ export default function Admin() {
       hasVariants: product.hasVariants || false
     });
     setSelectedImages(cleanedImages.map(img => img.replace('/attached_assets/products/', '')));
+    
+    // Load variants if product has variants
+    if (product.hasVariants) {
+      try {
+        const response = await fetch(`/api/products/${product.id}/variants`);
+        if (response.ok) {
+          const variantsData = await response.json();
+          setVariants(variantsData.map((v: any) => ({
+            finishName: v.finishName,
+            images: v.images,
+            isDefault: v.isDefault
+          })));
+        }
+      } catch (error) {
+        console.error("Failed to load variants:", error);
+        setVariants([]);
+      }
+    } else {
+      setVariants([]);
+    }
+    
     setShowEditDialog(true);
   };
 
@@ -987,6 +1076,39 @@ export default function Admin() {
                   />
                 </div>
 
+                {/* Multiple Finishes Checkbox */}
+                <div className="flex items-center space-x-2 p-4 bg-muted/20 rounded-lg border border-border/40">
+                  <input
+                    type="checkbox"
+                    id="hasVariants"
+                    checked={formData.hasVariants}
+                    onChange={(e) => {
+                      setFormData({ ...formData, hasVariants: e.target.checked });
+                      if (!e.target.checked) setVariants([]);
+                    }}
+                    className="w-4 h-4"
+                    data-testid="checkbox-has-variants"
+                  />
+                  <Label htmlFor="hasVariants" className="cursor-pointer">
+                    This product has multiple finishes (e.g., Soft Copper, Black, White)
+                  </Label>
+                </div>
+
+                {/* Variant Manager - only show if hasVariants is true */}
+                {formData.hasVariants && (
+                  <div className="border border-border/40 rounded-lg p-4 bg-muted/10">
+                    <Label className="text-base mb-3 block">Product Finishes</Label>
+                    <VariantManager
+                      variants={variants.map(v => ({
+                        ...v,
+                        images: v.images
+                      }))}
+                      availableImages={availableImages}
+                      onVariantsChange={(newVariants) => setVariants(newVariants as VariantFormData[])}
+                    />
+                  </div>
+                )}
+
                 <div>
                   <Label htmlFor="manufacturerUrl">Brand Website</Label>
                   <Input
@@ -1236,6 +1358,39 @@ export default function Admin() {
                     rows={3}
                   />
                 </div>
+
+                {/* Multiple Finishes Checkbox */}
+                <div className="flex items-center space-x-2 p-4 bg-muted/20 rounded-lg border border-border/40">
+                  <input
+                    type="checkbox"
+                    id="edit-hasVariants"
+                    checked={formData.hasVariants}
+                    onChange={(e) => {
+                      setFormData({ ...formData, hasVariants: e.target.checked });
+                      if (!e.target.checked) setVariants([]);
+                    }}
+                    className="w-4 h-4"
+                    data-testid="checkbox-edit-has-variants"
+                  />
+                  <Label htmlFor="edit-hasVariants" className="cursor-pointer">
+                    This product has multiple finishes (e.g., Soft Copper, Black, White)
+                  </Label>
+                </div>
+
+                {/* Variant Manager - only show if hasVariants is true */}
+                {formData.hasVariants && (
+                  <div className="border border-border/40 rounded-lg p-4 bg-muted/10">
+                    <Label className="text-base mb-3 block">Product Finishes</Label>
+                    <VariantManager
+                      variants={variants.map(v => ({
+                        ...v,
+                        images: v.images
+                      }))}
+                      availableImages={availableImages}
+                      onVariantsChange={(newVariants) => setVariants(newVariants as VariantFormData[])}
+                    />
+                  </div>
+                )}
 
                 <div>
                   <Label htmlFor="edit-manufacturerUrl">Brand Website</Label>
