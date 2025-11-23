@@ -30,6 +30,7 @@ const productCategories = [
 export default function Moodboard() {
   const [selectedCategory, setSelectedCategory] = useState("All Products");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [moodboardItems, setMoodboardItems] = useState<Product[]>([]);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -53,13 +54,39 @@ export default function Moodboard() {
     queryKey: ["/api/products"],
   });
 
+  // Get all unique tags for the selected category
+  const availableTags = Array.from(
+    new Set(
+      products
+        .filter(p => selectedCategory === "All Products" || p.category === selectedCategory)
+        .flatMap(p => p.tags)
+    )
+  ).sort();
+
   const filteredProducts = products.filter((product) => {
     const matchesCategory = selectedCategory === "All Products" || product.category === selectedCategory;
     const matchesSearch = searchQuery === "" || 
       product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       product.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesCategory && matchesSearch;
+    const matchesTags = selectedTags.length === 0 || 
+      selectedTags.some(selectedTag => product.tags.includes(selectedTag));
+    return matchesCategory && matchesSearch && matchesTags;
   });
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags(prev => 
+      prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
+    );
+  };
+
+  // Group products by category for section view
+  const productsByCategory = productCategories
+    .filter(cat => cat !== "All Products")
+    .map(category => ({
+      category,
+      products: filteredProducts.filter(p => p.category === category)
+    }))
+    .filter(group => group.products.length > 0);
 
   const addToMoodboard = (product: Product) => {
     if (!moodboardItems.find(item => item.id === product.id)) {
@@ -254,7 +281,10 @@ export default function Moodboard() {
                 <Button
                   key={category}
                   variant={selectedCategory === category ? "default" : "outline"}
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => {
+                    setSelectedCategory(category);
+                    setSelectedTags([]); // Clear tag filters when changing category
+                  }}
                   className="rounded-full"
                   data-testid={`button-category-${category.toLowerCase().replace(/\s+/g, "-")}`}
                 >
@@ -265,6 +295,44 @@ export default function Moodboard() {
           </div>
         </section>
 
+        {/* Tag Filters (shown when category is selected) */}
+        {selectedCategory !== "All Products" && availableTags.length > 0 && (
+          <section className="pb-8 px-6">
+            <div className="max-w-7xl mx-auto">
+              <div className="glass-premium rounded-2xl p-5 border border-primary/20">
+                <div className="mb-3">
+                  <h3 className="text-sm font-light text-foreground mb-1">Refine by tags</h3>
+                  <p className="text-xs text-muted-foreground">Select tags to narrow your search</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {availableTags.map((tag) => (
+                    <Badge
+                      key={tag}
+                      variant={selectedTags.includes(tag) ? "default" : "outline"}
+                      className="cursor-pointer hover-elevate transition-all"
+                      onClick={() => toggleTag(tag)}
+                      data-testid={`badge-tag-${tag.toLowerCase().replace(/\s+/g, "-")}`}
+                    >
+                      {tag}
+                    </Badge>
+                  ))}
+                  {selectedTags.length > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSelectedTags([])}
+                      className="h-6 px-2 text-xs"
+                    >
+                      <X className="w-3 h-3 mr-1" />
+                      Clear filters
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Product Gallery */}
         <section className="pb-20 px-6">
           <div className="max-w-7xl mx-auto">
@@ -273,46 +341,101 @@ export default function Moodboard() {
               <p className="text-muted-foreground">Click the + icon to add products to your moodboard</p>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {filteredProducts.map((product) => (
-                <Card key={product.id} className="overflow-hidden border-border/40 hover-elevate transition-all group" data-testid={`card-product-${product.id}`}>
-                  <CardContent className="p-0">
-                    <div className="relative h-48 overflow-hidden bg-background/30">
-                      <img 
-                        src={product.images[0]} 
-                        alt={product.name} 
-                        className="w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105" 
-                      />
-                      <div className="absolute top-3 right-3">
-                        <Badge className="bg-primary/90 backdrop-blur-sm border-primary/30">
-                          {product.brand}
-                        </Badge>
-                      </div>
-                      <button
-                        onClick={() => addToMoodboard(product)}
-                        className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                        data-testid={`button-add-${product.id}`}
-                      >
-                        <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center glow-primary">
-                          <Plus className="w-8 h-8 text-white" />
-                        </div>
-                      </button>
+            {selectedCategory === "All Products" ? (
+              // Show products grouped by category
+              <div className="space-y-12">
+                {productsByCategory.map(({ category, products: categoryProducts }) => (
+                  <div key={category}>
+                    <div className="mb-6">
+                      <h3 className="text-2xl font-light text-foreground mb-1">{category}</h3>
+                      <div className="h-px bg-gradient-to-r from-primary/50 via-primary/20 to-transparent"></div>
                     </div>
-                    <div className="p-4">
-                      <h3 className="text-base font-light mb-1 text-foreground">{product.name}</h3>
-                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{product.description}</p>
-                      <div className="flex flex-wrap gap-1">
-                        {product.tags.map((tag) => (
-                          <Badge key={tag} variant="outline" className="text-xs border-primary/20">
-                            {tag}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                      {categoryProducts.map((product) => (
+                        <Card key={product.id} className="overflow-hidden border-border/40 hover-elevate transition-all group" data-testid={`card-product-${product.id}`}>
+                          <CardContent className="p-0">
+                            <div className="relative h-48 overflow-hidden bg-background/30">
+                              <img 
+                                src={product.images[0]} 
+                                alt={product.name} 
+                                className="w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105" 
+                              />
+                              <div className="absolute top-3 right-3">
+                                <Badge className="bg-primary/90 backdrop-blur-sm border-primary/30">
+                                  {product.brand}
+                                </Badge>
+                              </div>
+                              <button
+                                onClick={() => addToMoodboard(product)}
+                                className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                data-testid={`button-add-${product.id}`}
+                              >
+                                <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center glow-primary">
+                                  <Plus className="w-8 h-8 text-white" />
+                                </div>
+                              </button>
+                            </div>
+                            <div className="p-4">
+                              <h3 className="text-base font-light mb-1 text-foreground">{product.name}</h3>
+                              <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{product.description}</p>
+                              <div className="flex flex-wrap gap-1">
+                                {product.tags.map((tag) => (
+                                  <Badge key={tag} variant="outline" className="text-xs border-primary/20">
+                                    {tag}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              // Show filtered products for specific category
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {filteredProducts.map((product) => (
+                  <Card key={product.id} className="overflow-hidden border-border/40 hover-elevate transition-all group" data-testid={`card-product-${product.id}`}>
+                    <CardContent className="p-0">
+                      <div className="relative h-48 overflow-hidden bg-background/30">
+                        <img 
+                          src={product.images[0]} 
+                          alt={product.name} 
+                          className="w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105" 
+                        />
+                        <div className="absolute top-3 right-3">
+                          <Badge className="bg-primary/90 backdrop-blur-sm border-primary/30">
+                            {product.brand}
                           </Badge>
-                        ))}
+                        </div>
+                        <button
+                          onClick={() => addToMoodboard(product)}
+                          className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                          data-testid={`button-add-${product.id}`}
+                        >
+                          <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center glow-primary">
+                            <Plus className="w-8 h-8 text-white" />
+                          </div>
+                        </button>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                      <div className="p-4">
+                        <h3 className="text-base font-light mb-1 text-foreground">{product.name}</h3>
+                        <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{product.description}</p>
+                        <div className="flex flex-wrap gap-1">
+                          {product.tags.map((tag) => (
+                            <Badge key={tag} variant="outline" className="text-xs border-primary/20">
+                              {tag}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
 
             {filteredProducts.length === 0 && (
               <div className="text-center py-20">
