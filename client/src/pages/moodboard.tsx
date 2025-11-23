@@ -216,8 +216,6 @@ export default function Moodboard() {
         images: item.images,
         selectedImageIndex: item.selectedImageIndex
       }))),
-      status: "new",
-      notes: null,
     };
     
     createMoodboard.mutate(moodboardData);

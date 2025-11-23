@@ -148,6 +148,8 @@ export const insertMoodboardSchema = createInsertSchema(moodboards).omit({
   updatedAt: true,
   auraProcessed: true,
   auraProcessedAt: true,
+  crmStatus: true,
+  crmNotes: true,
 });
 
 export type InsertMoodboard = z.infer<typeof insertMoodboardSchema>;
