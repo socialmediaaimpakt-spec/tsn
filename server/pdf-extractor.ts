@@ -1,4 +1,8 @@
 import OpenAI from 'openai';
+import { getDocumentProxy, extractImages } from 'unpdf';
+import sharp from 'sharp';
+import fs from 'fs';
+import path from 'path';
 
 interface ExtractedProductData {
   name?: string;
@@ -6,6 +10,7 @@ interface ExtractedProductData {
   tags: string[];
   specs?: Record<string, string>;
   rawText?: string;
+  extractedImages?: string[]; // Filenames of extracted images
 }
 
 /**
@@ -20,6 +25,58 @@ async function extractTextFromPDF(pdfBuffer: Buffer): Promise<string> {
   const result = await parser.getText();
   
   return result.text;
+}
+
+/**
+ * Extract images from PDF buffer and save to attached_assets/products/
+ */
+async function extractImagesFromPDF(pdfBuffer: Buffer): Promise<string[]> {
+  try {
+    const doc = await getDocumentProxy(pdfBuffer);
+    const savedImages: string[] = [];
+    const outputDir = path.join(process.cwd(), 'attached_assets', 'products');
+    
+    // Ensure output directory exists
+    if (!fs.existsSync(outputDir)) {
+      fs.mkdirSync(outputDir, { recursive: true });
+    }
+    
+    // Extract images from all pages
+    for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
+      try {
+        const images = await extractImages(doc, pageNum);
+        
+        for (let i = 0; i < images.length; i++) {
+          const img = images[i];
+          
+          // Create unique filename
+          const timestamp = Date.now();
+          const filename = `pdf-extract-p${pageNum}-img${i + 1}_${timestamp}.jpg`;
+          const filepath = path.join(outputDir, filename);
+          
+          // Convert and save image using sharp
+          await sharp(img.data, {
+            raw: {
+              width: img.width,
+              height: img.height,
+              channels: img.channels || 4
+            }
+          })
+          .jpeg({ quality: 90 })
+          .toFile(filepath);
+          
+          savedImages.push(filename);
+        }
+      } catch (pageError) {
+        console.warn(`Could not extract images from page ${pageNum}:`, pageError);
+      }
+    }
+    
+    return savedImages;
+  } catch (error) {
+    console.error('Image extraction from PDF failed:', error);
+    return [];
+  }
 }
 
 /**
@@ -92,11 +149,15 @@ Be concise and accurate. Only include information explicitly stated in the docum
 
   const result = JSON.parse(completion.choices[0].message.content || '{}');
   
+  // Extract images from PDF
+  const extractedImages = await extractImagesFromPDF(pdfBuffer);
+  
   // Return structured data without raw text to avoid leaking brochure content
   return {
     name: result.name || '',
     description: result.description || '',
     tags: result.tags || [],
-    specs: result.specs || {}
+    specs: result.specs || {},
+    extractedImages
   };
 }

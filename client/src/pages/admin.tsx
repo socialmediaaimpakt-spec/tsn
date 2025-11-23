@@ -446,10 +446,22 @@ export default function Admin() {
 
         data = await response.json();
 
+        const extractedImages = (data as any).extractedImages || [];
+        
         toast({
           title: "PDF extraction complete!",
-          description: "Product data extracted from brochure."
+          description: extractedImages.length > 0 
+            ? `Extracted product data and ${extractedImages.length} image(s) from brochure.`
+            : "Product data extracted from brochure."
         });
+        
+        // Auto-select extracted images
+        if (extractedImages.length > 0) {
+          setSelectedImages(extractedImages);
+        }
+        
+        // Refresh image library to show newly extracted images
+        queryClient.invalidateQueries({ queryKey: ['/api/product-images'] });
       }
 
       setFormData(prevData => ({
