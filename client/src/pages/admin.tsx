@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Image as ImageIcon, Save, X } from "lucide-react";
+import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff } from "lucide-react";
 import GlassNavbar from "@/components/GlassNavbar";
 import AmbientBackground from "@/components/AmbientBackground";
 
@@ -108,8 +108,9 @@ export default function Admin() {
     featured: false
   });
   const [tagInput, setTagInput] = useState("");
-  const [processingImage, setProcessingImage] = useState(false);
+  const [processingImage, setProcessingImage] = useState<string | null>(null);
   const [processedImages, setProcessedImages] = useState<Record<string, string>>({});
+  const [showOriginal, setShowOriginal] = useState<Record<string, boolean>>({});
 
   const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
@@ -166,9 +167,16 @@ export default function Admin() {
   });
 
   const handleRemoveBackground = async (imageUrl: string) => {
-    if (processingImage) return;
+    if (processingImage) {
+      toast({
+        title: "Please wait",
+        description: "Another image is being processed. Please wait for it to complete.",
+        variant: "default"
+      });
+      return;
+    }
     
-    setProcessingImage(true);
+    setProcessingImage(imageUrl);
     try {
       const fullImageUrl = imageUrl.startsWith('http') 
         ? imageUrl 
@@ -176,16 +184,18 @@ export default function Admin() {
       
       const response = await apiRequest("POST", "/api/remove-background", {
         imageUrl: fullImageUrl
-      }) as unknown as { processedImage: string };
+      });
+      
+      const data = await response.json() as { processedImage: string };
       
       setProcessedImages(prev => ({
         ...prev,
-        [imageUrl]: response.processedImage
+        [imageUrl]: data.processedImage
       }));
       
       toast({ 
         title: "Background removed!", 
-        description: "Image processed successfully. You can now use the processed version."
+        description: "Toggle between original and processed using the eye icon."
       });
     } catch (error: any) {
       toast({ 
@@ -194,8 +204,15 @@ export default function Admin() {
         variant: "destructive" 
       });
     } finally {
-      setProcessingImage(false);
+      setProcessingImage(null);
     }
+  };
+
+  const toggleImageView = (imageUrl: string) => {
+    setShowOriginal(prev => ({
+      ...prev,
+      [imageUrl]: !prev[imageUrl]
+    }));
   };
 
   const resetForm = () => {
@@ -433,40 +450,64 @@ export default function Admin() {
               <div>
                 <Label className="text-sm font-light mb-3 block">Select Product Image</Label>
                 <div className="grid grid-cols-3 gap-2 max-h-[500px] overflow-y-auto pr-2">
-                  {availableImages.map((image) => (
-                    <div key={image} className="relative group">
-                      <button
-                        onClick={() => handleSelectImage(image)}
-                        className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
-                          selectedImage === image ? 'border-primary' : 'border-border/40'
-                        }`}
-                        data-testid={`button-select-image-${image}`}
-                      >
-                        <img 
-                          src={processedImages[image] || `/attached_assets/${image}`} 
-                          alt={image}
-                          className="w-full h-full object-cover"
-                        />
-                      </button>
-                      {!processedImages[image] && (
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          className="absolute bottom-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity text-xs h-6 px-2"
-                          onClick={() => handleRemoveBackground(image)}
-                          disabled={processingImage}
-                          data-testid={`button-remove-bg-${image}`}
+                  {availableImages.map((image) => {
+                    const isProcessing = processingImage === image;
+                    const hasProcessed = !!processedImages[image];
+                    const showingOriginal = showOriginal[image];
+                    const currentSrc = (hasProcessed && !showingOriginal) 
+                      ? processedImages[image] 
+                      : `/attached_assets/${image}`;
+                    
+                    return (
+                      <div key={image} className="relative group">
+                        <button
+                          onClick={() => handleSelectImage(image)}
+                          className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
+                            selectedImage === image ? 'border-primary' : 'border-border/40'
+                          }`}
+                          data-testid={`button-select-image-${image}`}
                         >
-                          {processingImage ? "..." : "Remove BG"}
-                        </Button>
-                      )}
-                      {processedImages[image] && (
-                        <Badge variant="secondary" className="absolute top-1 right-1 text-xs">
-                          Processed
-                        </Badge>
-                      )}
-                    </div>
-                  ))}
+                          <img 
+                            src={currentSrc} 
+                            alt={image}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                        {!hasProcessed && !isProcessing && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="absolute bottom-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity text-xs h-6 px-2"
+                            onClick={() => handleRemoveBackground(image)}
+                            data-testid={`button-remove-bg-${image}`}
+                          >
+                            Remove BG
+                          </Button>
+                        )}
+                        {isProcessing && (
+                          <Badge variant="secondary" className="absolute top-1 right-1 text-xs">
+                            Processing...
+                          </Badge>
+                        )}
+                        {hasProcessed && (
+                          <>
+                            <Badge variant="secondary" className="absolute top-1 left-1 text-xs">
+                              {showingOriginal ? "Original" : "Processed"}
+                            </Badge>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6 p-0"
+                              onClick={() => toggleImageView(image)}
+                              data-testid={`button-toggle-view-${image}`}
+                            >
+                              {showingOriginal ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -611,21 +652,64 @@ export default function Admin() {
               <div>
                 <Label className="text-sm font-light mb-3 block">Product Image</Label>
                 <div className="grid grid-cols-3 gap-2 max-h-[500px] overflow-y-auto pr-2">
-                  {availableImages.map((image) => (
-                    <button
-                      key={image}
-                      onClick={() => handleSelectImage(image)}
-                      className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
-                        selectedImage === image ? 'border-primary' : 'border-border/40'
-                      }`}
-                    >
-                      <img 
-                        src={`/attached_assets/${image}`} 
-                        alt={image}
-                        className="w-full h-full object-cover"
-                      />
-                    </button>
-                  ))}
+                  {availableImages.map((image) => {
+                    const isProcessing = processingImage === image;
+                    const hasProcessed = !!processedImages[image];
+                    const showingOriginal = showOriginal[image];
+                    const currentSrc = (hasProcessed && !showingOriginal) 
+                      ? processedImages[image] 
+                      : `/attached_assets/${image}`;
+                    
+                    return (
+                      <div key={image} className="relative group">
+                        <button
+                          onClick={() => handleSelectImage(image)}
+                          className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
+                            selectedImage === image ? 'border-primary' : 'border-border/40'
+                          }`}
+                          data-testid={`button-edit-select-image-${image}`}
+                        >
+                          <img 
+                            src={currentSrc} 
+                            alt={image}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                        {!hasProcessed && !isProcessing && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="absolute bottom-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity text-xs h-6 px-2"
+                            onClick={() => handleRemoveBackground(image)}
+                            data-testid={`button-edit-remove-bg-${image}`}
+                          >
+                            Remove BG
+                          </Button>
+                        )}
+                        {isProcessing && (
+                          <Badge variant="secondary" className="absolute top-1 right-1 text-xs">
+                            Processing...
+                          </Badge>
+                        )}
+                        {hasProcessed && (
+                          <>
+                            <Badge variant="secondary" className="absolute top-1 left-1 text-xs">
+                              {showingOriginal ? "Original" : "Processed"}
+                            </Badge>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6 p-0"
+                              onClick={() => toggleImageView(image)}
+                              data-testid={`button-edit-toggle-view-${image}`}
+                            >
+                              {showingOriginal ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
