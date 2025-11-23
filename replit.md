@@ -8,19 +8,38 @@ Trescent Lifestyles is a luxury smart home website showcasing **Architectural In
 
 ## Recent Changes (November 23, 2025)
 
-### Latest Updates (Session 4 - Product Management Admin Utility)
+### Latest Updates (Session 5 - Adaptive Moodboard Layout)
+- **Adaptive Layout System**: Moodboard automatically adjusts layout based on image orientations
+  - First product displayed as "hero" with larger size (2x2 or 3x3 grid span)
+  - Landscape images span wider (2-3 columns) for full-width display
+  - Portrait images span taller (2 rows) for vertical emphasis
+  - Square images use balanced 1x1 or 2x2 spans
+  - Smart grid auto-flow with dense packing for professional appearance
+- **Automatic Orientation Detection**: Admin computes image orientation on upload
+  - Client-side aspect ratio calculation using Image API
+  - Orientation classified as landscape (>1.2), portrait (<0.8), or square
+  - Metadata stored in database: `orientation` and `aspectRatio` fields
+  - Functional state updates prevent stale closure bugs
+- **Layout Resolver Utility**: `client/src/lib/moodboardLayout.ts`
+  - `getProductOrientation()` helper with fallback logic
+  - Uses stored orientation OR computes from aspectRatio
+  - Supports unlimited products (no 9-item cap)
+  - Dynamic grid column/row spans based on orientation mix
+- **Database Schema Extended**: Products table now includes `orientation` (text) and `aspect_ratio` (text)
+
+### Earlier Updates (Session 4 - Product Management Admin Utility)
 - **Admin Utility at `/admin`**: Built comprehensive product management system
   - Visual image gallery showing all uploaded files in `attached_assets/`
   - Create products by selecting images and filling in details (name, brand, category, description, tags)
   - Edit and delete existing products with inline form
-  - Validation: All required fields enforced (name, brand, category, description, image)
+  - Validation: All required fields enforced (name, brand, category, description, images)
   - Database-backed product catalog using PostgreSQL
-  - Products table with UUID primary keys, text arrays for tags, and timestamps
+  - Products table with UUID primary keys, text arrays for tags/images, and timestamps
 - **Moodboard Integration**: Updated `/moodboard` to load products from database instead of hardcoded data
   - Dynamic category filtering based on actual product categories
   - Real-time product search across database catalog
   - Preview functionality shows how moodboard will look with selected products
-- **Database Schema**: Added `products` table with fields: id, name, brand, category, description, image, tags[], featured, createdAt, updatedAt
+- **Database Schema**: Added `products` table with fields: id, name, brand, category, description, images[], tags[], featured, orientation, aspectRatio, createdAt, updatedAt
 - **API Routes**: Full CRUD operations for products at `/api/products` with Zod validation
 - **Brand Consistency**: Moodboard preview component uses database Product type for type safety
 
