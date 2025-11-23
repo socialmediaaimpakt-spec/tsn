@@ -102,9 +102,20 @@ export default function Moodboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [moodboardItems, setMoodboardItems] = useState<typeof sampleProducts>([]);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [saveStep, setSaveStep] = useState<1 | 2>(1);
   const [userEmail, setUserEmail] = useState("");
   const [userName, setUserName] = useState("");
   const [userType, setUserType] = useState<"designer" | "homeowner" | "">("");
+  
+  // Homeowner qualification fields
+  const [sendToDesigner, setSendToDesigner] = useState(false);
+  const [designerEmail, setDesignerEmail] = useState("");
+  const [designerName, setDesignerName] = useState("");
+  const [propertyType, setPropertyType] = useState("");
+  const [propertySize, setPropertySize] = useState("");
+  const [projectTimeline, setProjectTimeline] = useState("");
+  const [budgetRange, setBudgetRange] = useState("");
+  const [primaryInterests, setPrimaryInterests] = useState<string[]>([]);
 
   const filteredProducts = sampleProducts.filter((product) => {
     const matchesCategory = selectedCategory === "All Products" || product.category === selectedCategory;
@@ -126,6 +137,71 @@ export default function Moodboard() {
 
   const handleSave = () => {
     setShowSaveDialog(true);
+    setSaveStep(1);
+  };
+
+  const handleNextStep = () => {
+    if (userType === "homeowner") {
+      setSaveStep(2);
+    } else {
+      // Designer flow - save immediately
+      handleFinalSave();
+    }
+  };
+
+  const handleFinalSave = () => {
+    const leadData = {
+      name: userName,
+      email: userEmail,
+      userType,
+      moodboardItems: moodboardItems.map(item => item.id),
+      ...(userType === "homeowner" && {
+        sendToDesigner,
+        designerEmail: sendToDesigner ? designerEmail : null,
+        designerName: sendToDesigner ? designerName : null,
+        propertyType,
+        propertySize,
+        projectTimeline,
+        budgetRange,
+        primaryInterests,
+      })
+    };
+    
+    // TODO: Send to backend/CRM
+    console.log("Lead Data:", leadData);
+    
+    let message = "";
+    if (userType === "designer") {
+      message = `Welcome to our designer program! SmartHomeConfigurator access sent to ${userEmail}`;
+    } else if (sendToDesigner) {
+      message = `Moodboard sent to ${designerName} (${designerEmail}) and you'll receive a copy at ${userEmail}`;
+    } else {
+      message = `Thank you ${userName}! Your moodboard and consultation details have been sent to ${userEmail}`;
+    }
+    
+    alert(message);
+    setShowSaveDialog(false);
+    // Reset form
+    setSaveStep(1);
+    setUserName("");
+    setUserEmail("");
+    setUserType("");
+    setSendToDesigner(false);
+    setDesignerEmail("");
+    setDesignerName("");
+    setPropertyType("");
+    setPropertySize("");
+    setProjectTimeline("");
+    setBudgetRange("");
+    setPrimaryInterests([]);
+  };
+
+  const toggleInterest = (interest: string) => {
+    setPrimaryInterests(prev => 
+      prev.includes(interest) 
+        ? prev.filter(i => i !== interest)
+        : [...prev, interest]
+    );
   };
 
   return (
@@ -306,15 +382,25 @@ export default function Moodboard() {
         </section>
 
         {/* Save Dialog */}
-        <Dialog open={showSaveDialog} onOpenChange={setShowSaveDialog}>
+        <Dialog open={showSaveDialog} onOpenChange={(open) => {
+          setShowSaveDialog(open);
+          if (!open) setSaveStep(1);
+        }}>
           <DialogContent className="max-w-lg glass-heavy border-border/40" data-testid="dialog-save">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-light">Save Your Moodboard</DialogTitle>
+              <DialogTitle className="text-2xl font-light">
+                {saveStep === 1 ? "Save Your Moodboard" : "Tell Us About Your Project"}
+              </DialogTitle>
               <DialogDescription className="text-muted-foreground">
-                Share your details to save and receive a personalized link to your curated smart home vision.
+                {saveStep === 1 
+                  ? "Share your details to save and receive a personalized link to your curated smart home vision."
+                  : "Help us understand your property so we can provide tailored recommendations."}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-5 mt-4">
+              
+              {saveStep === 1 && (
+                <>
               {/* User Type Selection */}
               <div className="space-y-3">
                 <Label className="text-sm font-light text-foreground">I am a...</Label>
@@ -408,28 +494,205 @@ export default function Moodboard() {
                 </ul>
               </div>
 
-              {/* Action Buttons */}
+              {/* Action Buttons - Step 1 */}
               <div className="flex gap-3">
                 <Button variant="outline" onClick={() => setShowSaveDialog(false)} className="flex-1">
                   Cancel
                 </Button>
                 <Button 
-                  onClick={() => {
-                    // TODO: Implement save functionality with CRM integration
-                    const message = userType === "designer" 
-                      ? `Moodboard saved! Welcome to our designer program. Check ${userEmail} for SmartHomeConfigurator access.`
-                      : `Moodboard saved! Link and consultation details sent to ${userEmail}`;
-                    alert(message);
-                    setShowSaveDialog(false);
-                  }} 
+                  onClick={handleNextStep}
                   className="flex-1"
                   disabled={!userEmail || !userName || !userType}
-                  data-testid="button-confirm-save"
+                  data-testid="button-next-step"
                 >
-                  <Save className="w-4 h-4 mr-2" />
-                  Save Moodboard
+                  {userType === "designer" ? (
+                    <>
+                      <Save className="w-4 h-4 mr-2" />
+                      Save Moodboard
+                    </>
+                  ) : (
+                    "Next Step →"
+                  )}
                 </Button>
               </div>
+              </>
+              )}
+
+              {saveStep === 2 && userType === "homeowner" && (
+                <>
+                  {/* Send to Designer Option */}
+                  <div className="glass-premium rounded-xl p-4 border border-primary/20">
+                    <div className="flex items-start gap-3 mb-3">
+                      <input
+                        type="checkbox"
+                        id="send-to-designer"
+                        checked={sendToDesigner}
+                        onChange={(e) => setSendToDesigner(e.target.checked)}
+                        className="mt-1 w-4 h-4 rounded border-border bg-background"
+                        data-testid="checkbox-send-to-designer"
+                      />
+                      <div className="flex-1">
+                        <Label htmlFor="send-to-designer" className="cursor-pointer text-sm font-light text-foreground mb-1 block">
+                          Send this moodboard to my Interior Designer / Architect
+                        </Label>
+                        <p className="text-xs text-muted-foreground">
+                          We'll send the moodboard to your designer and copy you
+                        </p>
+                      </div>
+                    </div>
+                    
+                    {sendToDesigner && (
+                      <div className="space-y-3 mt-4 pt-4 border-t border-border/30">
+                        <div className="space-y-2">
+                          <Label htmlFor="designer-name" className="text-sm font-light text-foreground">Designer / Architect Name</Label>
+                          <Input
+                            id="designer-name"
+                            type="text"
+                            placeholder="Designer's full name"
+                            value={designerName}
+                            onChange={(e) => setDesignerName(e.target.value)}
+                            className="bg-background/50 border-border/50"
+                            data-testid="input-designer-name"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="designer-email" className="text-sm font-light text-foreground">Designer / Architect Email</Label>
+                          <Input
+                            id="designer-email"
+                            type="email"
+                            placeholder="designer@example.com"
+                            value={designerEmail}
+                            onChange={(e) => setDesignerEmail(e.target.value)}
+                            className="bg-background/50 border-border/50"
+                            data-testid="input-designer-email"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Property Questions - Now Optional */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-sm font-light text-foreground">Project Details (Optional)</Label>
+                      <Badge variant="outline" className="text-xs">Help us serve you better</Badge>
+                    </div>
+                    
+                    {/* Property Type */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-light text-muted-foreground">Property Type</Label>
+                      <RadioGroup value={propertyType} onValueChange={setPropertyType} className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <RadioGroupItem value="new-construction" id="new-construction" data-testid="radio-new-construction" />
+                          <Label htmlFor="new-construction" className="cursor-pointer font-light">New Construction</Label>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <RadioGroupItem value="renovation" id="renovation" data-testid="radio-renovation" />
+                          <Label htmlFor="renovation" className="cursor-pointer font-light">Renovation / Retrofit</Label>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <RadioGroupItem value="existing" id="existing" data-testid="radio-existing" />
+                          <Label htmlFor="existing" className="cursor-pointer font-light">Existing Property</Label>
+                        </div>
+                      </RadioGroup>
+                    </div>
+
+                    {/* Property Size */}
+                    <div className="space-y-2">
+                      <Label htmlFor="property-size" className="text-sm font-light text-muted-foreground">Approximate Property Size</Label>
+                      <Input
+                        id="property-size"
+                        type="text"
+                        placeholder="e.g., 5,000 sq ft or 10 BHK"
+                        value={propertySize}
+                        onChange={(e) => setPropertySize(e.target.value)}
+                        className="bg-background/50 border-border/50"
+                        data-testid="input-property-size"
+                      />
+                    </div>
+
+                    {/* Project Timeline */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-light text-muted-foreground">Project Timeline</Label>
+                      <RadioGroup value={projectTimeline} onValueChange={setProjectTimeline} className="grid grid-cols-2 gap-2">
+                        <div className="flex items-center gap-2">
+                          <RadioGroupItem value="immediate" id="immediate" data-testid="radio-immediate" />
+                          <Label htmlFor="immediate" className="cursor-pointer font-light text-sm">Within 3 months</Label>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <RadioGroupItem value="3-6-months" id="3-6-months" data-testid="radio-3-6-months" />
+                          <Label htmlFor="3-6-months" className="cursor-pointer font-light text-sm">3-6 months</Label>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <RadioGroupItem value="6-12-months" id="6-12-months" data-testid="radio-6-12-months" />
+                          <Label htmlFor="6-12-months" className="cursor-pointer font-light text-sm">6-12 months</Label>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <RadioGroupItem value="planning" id="planning" data-testid="radio-planning" />
+                          <Label htmlFor="planning" className="cursor-pointer font-light text-sm">Planning phase</Label>
+                        </div>
+                      </RadioGroup>
+                    </div>
+
+                    {/* Budget Range */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-light text-muted-foreground">Estimated Budget Range</Label>
+                      <RadioGroup value={budgetRange} onValueChange={setBudgetRange} className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <RadioGroupItem value="premium" id="premium" data-testid="radio-premium" />
+                          <Label htmlFor="premium" className="cursor-pointer font-light">₹25L - ₹50L</Label>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <RadioGroupItem value="luxury" id="luxury" data-testid="radio-luxury" />
+                          <Label htmlFor="luxury" className="cursor-pointer font-light">₹50L - ₹1Cr</Label>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <RadioGroupItem value="ultra-luxury" id="ultra-luxury" data-testid="radio-ultra-luxury" />
+                          <Label htmlFor="ultra-luxury" className="cursor-pointer font-light">₹1Cr+</Label>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <RadioGroupItem value="flexible" id="flexible" data-testid="radio-flexible" />
+                          <Label htmlFor="flexible" className="cursor-pointer font-light">Flexible / Not sure yet</Label>
+                        </div>
+                      </RadioGroup>
+                    </div>
+
+                    {/* Primary Interests */}
+                    <div className="space-y-3">
+                      <Label className="text-sm font-light text-muted-foreground">Primary Areas of Interest</Label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {["Lighting Control", "Audio Systems", "Home Theater", "Climate Control", "Security", "Shading", "Outdoor Integration", "Complete Automation"].map((interest) => (
+                          <Badge
+                            key={interest}
+                            variant={primaryInterests.includes(interest) ? "default" : "outline"}
+                            className="cursor-pointer justify-center py-2 hover-elevate"
+                            onClick={() => toggleInterest(interest)}
+                            data-testid={`badge-interest-${interest.toLowerCase().replace(/\s+/g, "-")}`}
+                          >
+                            {interest}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Action Buttons - Step 2 */}
+                  <div className="flex gap-3">
+                    <Button variant="outline" onClick={() => setSaveStep(1)} className="flex-1" data-testid="button-back">
+                      ← Back
+                    </Button>
+                    <Button 
+                      onClick={handleFinalSave}
+                      className="flex-1"
+                      disabled={sendToDesigner && (!designerEmail || !designerName)}
+                      data-testid="button-confirm-save"
+                    >
+                      <Save className="w-4 h-4 mr-2" />
+                      {sendToDesigner ? "Send to Designer" : "Email Moodboard"}
+                    </Button>
+                  </div>
+                </>
+              )}
             </div>
           </DialogContent>
         </Dialog>
