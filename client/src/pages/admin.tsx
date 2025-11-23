@@ -107,12 +107,26 @@ export default function Admin() {
   }
 
   const createMutation = useMutation({
-    mutationFn: (data: ProductFormData) => apiRequest("POST", "/api/products", data),
-    onSuccess: () => {
+    mutationFn: (data: ProductFormData & { continueAdding?: boolean }) => {
+      const { continueAdding, ...productData } = data;
+      return apiRequest("POST", "/api/products", productData);
+    },
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
-      toast({ title: "Product created successfully!" });
-      setShowCreateDialog(false);
-      resetForm();
+      const continueAdding = (variables as any).continueAdding;
+      
+      if (continueAdding) {
+        toast({ 
+          title: "Product created!", 
+          description: "Select images for your next product from the same brochure."
+        });
+        // Keep dialog open and preserve extracted images filter
+        resetForm(true);
+      } else {
+        toast({ title: "Product created successfully!" });
+        setShowCreateDialog(false);
+        resetForm();
+      }
     },
     onError: (error: any) => {
       toast({ 
@@ -205,7 +219,7 @@ export default function Admin() {
     }));
   };
 
-  const resetForm = () => {
+  const resetForm = (keepExtractedFilter = false) => {
     setFormData({
       name: "",
       brand: "",
@@ -223,10 +237,12 @@ export default function Admin() {
     setTagInput("");
     setSelectedProduct(null);
     setPdfFile(null);
-    setExtractedImagesFilter(null);
+    if (!keepExtractedFilter) {
+      setExtractedImagesFilter(null);
+    }
   };
 
-  const handleCreateProduct = () => {
+  const handleCreateProduct = (continueAdding = false) => {
     if (!formData.name || !formData.brand || !formData.category || formData.images.length === 0) {
       toast({ 
         title: "Missing required fields", 
@@ -243,7 +259,7 @@ export default function Admin() {
       });
       return;
     }
-    createMutation.mutate(formData);
+    createMutation.mutate({ ...formData, continueAdding } as any);
   };
 
   const handleUpdateProduct = () => {
@@ -465,9 +481,8 @@ export default function Admin() {
         // Refresh image library to show newly extracted images first
         await queryClient.refetchQueries({ queryKey: ['/api/product-images'] });
         
-        // Then auto-select extracted images and filter library to show only them
+        // Filter library to show only extracted images (but don't auto-select)
         if (extractedImages.length > 0) {
-          setSelectedImages(extractedImages);
           setExtractedImagesFilter(extractedImages);
         }
       }
@@ -612,21 +627,35 @@ export default function Admin() {
                     <Label className="text-sm font-light">Select Product Image</Label>
                     {extractedImagesFilter && extractedImagesFilter.length > 0 && (
                       <Badge variant="outline" className="text-xs">
-                        Showing {extractedImagesFilter.length} from PDF
+                        {extractedImagesFilter.length} from PDF
                       </Badge>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
                     {extractedImagesFilter && extractedImagesFilter.length > 0 && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setExtractedImagesFilter(null)}
-                        className="h-7 text-xs"
-                        data-testid="button-show-all-images"
-                      >
-                        Show All Images
-                      </Button>
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            // Select all images from the extracted batch
+                            setSelectedImages(extractedImagesFilter);
+                          }}
+                          className="h-7 text-xs"
+                          data-testid="button-select-all-pdf"
+                        >
+                          Select All from PDF
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setExtractedImagesFilter(null)}
+                          className="h-7 text-xs"
+                          data-testid="button-show-all-images"
+                        >
+                          Show All Images
+                        </Button>
+                      </>
                     )}
                     {Object.values(selectedForBgRemoval).some(v => v) && (
                       <Button
@@ -898,19 +927,38 @@ export default function Admin() {
                   )}
                 </div>
 
-                <div className="flex gap-3 pt-4">
-                  <Button 
-                    onClick={handleCreateProduct} 
-                    disabled={createMutation.isPending}
-                    className="flex-1"
-                    data-testid="button-save-product"
-                  >
-                    <Save className="w-4 h-4 mr-2" />
-                    {createMutation.isPending ? "Creating..." : "Create Product"}
-                  </Button>
-                  <Button variant="outline" onClick={() => setShowCreateDialog(false)} className="flex-1">
-                    Cancel
-                  </Button>
+                <div className="space-y-3 pt-4">
+                  {extractedImagesFilter && extractedImagesFilter.length > 0 && (
+                    <div className="text-xs text-muted-foreground bg-muted/30 p-3 rounded-md border border-border/40">
+                      💡 <strong>Multi-product brochure?</strong> Use "Save & Add Another" to create multiple products from the same PDF extraction.
+                    </div>
+                  )}
+                  <div className="flex gap-3">
+                    <Button 
+                      onClick={() => handleCreateProduct(false)} 
+                      disabled={createMutation.isPending}
+                      className="flex-1"
+                      data-testid="button-save-product"
+                    >
+                      <Save className="w-4 h-4 mr-2" />
+                      {createMutation.isPending ? "Creating..." : "Create Product"}
+                    </Button>
+                    {extractedImagesFilter && extractedImagesFilter.length > 0 && (
+                      <Button 
+                        onClick={() => handleCreateProduct(true)} 
+                        disabled={createMutation.isPending}
+                        variant="outline"
+                        className="flex-1"
+                        data-testid="button-save-and-add-another"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Save & Add Another
+                      </Button>
+                    )}
+                    <Button variant="ghost" onClick={() => setShowCreateDialog(false)}>
+                      Cancel
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>
