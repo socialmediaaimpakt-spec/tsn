@@ -453,6 +453,7 @@ export default function Admin() {
 
       setFormData(prevData => ({
         ...prevData,
+        name: (data as any).name || prevData.name,
         description: data.description || prevData.description,
         tags: data.tags && data.tags.length > 0 ? data.tags : prevData.tags
       }));
@@ -727,20 +728,25 @@ export default function Admin() {
                     placeholder="e.g., Seetouch Keypad"
                     data-testid="input-product-name"
                   />
+                  {autofillMethod === "pdf" && !formData.name && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      💡 AI will extract product name from the PDF brochure
+                    </p>
+                  )}
                 </div>
 
                 <div>
                   <Label htmlFor="brand">Brand *</Label>
-                  <Select value={formData.brand} onValueChange={(value) => setFormData({ ...formData, brand: value })}>
-                    <SelectTrigger data-testid="select-brand">
-                      <SelectValue placeholder="Select brand" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {productBrands.map((brand) => (
-                        <SelectItem key={brand} value={brand}>{brand}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Input
+                    id="brand"
+                    value={formData.brand}
+                    onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
+                    placeholder="e.g., Lutron, Crestron, Basalte"
+                    data-testid="input-brand"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Popular: Lutron, Crestron, Basalte, C SEED, Sonos
+                  </p>
                 </div>
 
                 <div>
@@ -932,16 +938,12 @@ export default function Admin() {
 
                 <div>
                   <Label htmlFor="edit-brand">Brand *</Label>
-                  <Select value={formData.brand} onValueChange={(value) => setFormData({ ...formData, brand: value })}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select brand" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {productBrands.map((brand) => (
-                        <SelectItem key={brand} value={brand}>{brand}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Input
+                    id="edit-brand"
+                    value={formData.brand}
+                    onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
+                    placeholder="e.g., Lutron, Crestron, Basalte"
+                  />
                 </div>
 
                 <div>

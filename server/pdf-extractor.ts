@@ -1,6 +1,7 @@
 import OpenAI from 'openai';
 
 interface ExtractedProductData {
+  name?: string;
   description: string;
   tags: string[];
   specs?: Record<string, string>;
@@ -64,13 +65,15 @@ Extract structured product information from manufacturer brochures and spec shee
 
 Return JSON with:
 {
+  "name": "Product Name" // Extract the main product name/model from the brochure,
   "description": "2-3 sentence product description highlighting key features and benefits",
   "tags": ["relevant", "keywords", "array"] // 5-10 technical and material tags,
   "specs": {"key": "value"} // optional technical specifications found in the document
 }
 
 Focus on:
-- Materials and finishes (aluminum, glass, matte black, etc.)
+- Product name/model (e.g., "Seetouch Keypad", "Palladiom Shades", "Eve Plus Display")
+- Materials and finishes (aluminum, glass, matte black, soft copper, etc.)
 - Key features (wireless, touchscreen, multi-zone, dimming, etc.)
 - Technical specs (dimensions, power, connectivity, compatibility)
 - Use cases and benefits
@@ -91,6 +94,7 @@ Be concise and accurate. Only include information explicitly stated in the docum
   
   // Return structured data without raw text to avoid leaking brochure content
   return {
+    name: result.name || '',
     description: result.description || '',
     tags: result.tags || [],
     specs: result.specs || {}
