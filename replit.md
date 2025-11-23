@@ -30,7 +30,7 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 - **AI-Powered Showcase**: An interactive portfolio gallery at `/showcase` with natural language search capabilities using OpenAI GPT-4o-mini.
 - **Photoroom Background Removal**: Integration for automatic background removal of product images.
 - **Asset Repository**: Separated `attached_assets/website/` for static site assets and `attached_assets/products/` for product library images.
-- **Moodboard Lead Capture & PDF Generation**: Complete lead qualification system capturing user details, project information, and homeowner qualification data. Automatically generates magazine-style PDFs with AURA branding using Puppeteer. All moodboard submissions are stored in PostgreSQL for AURA team review and follow-up.
+- **Moodboard Lead Capture System**: Complete lead qualification capturing designer/architect firms and homeowner prospects. Designer submissions include client/project details for firm CRM tracking. Homeowner submissions include property qualification fields. All data saved to PostgreSQL for AURA backend processing (PDF generation, email delivery, CRM integration with deduplication).
 
 ## External Dependencies
 
@@ -43,6 +43,13 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 - **Fonts**: Google Fonts (Inter, Poppins, DM Sans, Fira Code, Geist Mono).
 - **Development Tools**: Vite, TypeScript, ESBuild.
 
-## Email Integration
+## AURA Backend Integration
 
-**Note**: Email functionality for moodboard submissions is handled by the **AURA backend business intelligence platform**. The website saves moodboard data to PostgreSQL, and AURA pulls this data to send personalized emails with PDF attachments to prospects and designers. If email integration is needed directly in this application in the future, consider using Resend or SendGrid with SMTP credentials stored as secrets.
+The website captures moodboard submissions and saves them to PostgreSQL. The **AURA backend business intelligence platform** handles all downstream processing:
+
+- **CRM Integration**: Designers → Firms table (with deduplication), Homeowners → Leads table
+- **PDF Generation**: Creates magazine-style moodboard PDFs with AURA branding
+- **Email Delivery**: Sends personalized proposals with PDF attachments to prospects and designers
+- **Lead Management**: Updates CRM status, tracks follow-ups, manages sales pipeline
+
+Database table `moodboards` includes fields for AURA processing status (`aura_processed`, `aura_processed_at`) and CRM tracking (`crm_status`, `crm_notes`).
