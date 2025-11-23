@@ -204,6 +204,80 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
+  // AI autofill product details from image
+  app.post("/api/autofill-product", async (req, res) => {
+    try {
+      const { imageUrl } = req.body;
+
+      if (!imageUrl || typeof imageUrl !== "string") {
+        return res.status(400).json({ error: "Image URL is required" });
+      }
+
+      // Use OpenAI GPT-4o-mini with vision to analyze the product image
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert at identifying smart home products from luxury brands like Lutron, Crestron, Basalte, C SEED, Sonos, and Steinway Lyngdorf.
+
+Analyze the product image and provide:
+1. Product name (specific model if identifiable)
+2. Brand (must be one of: Lutron, Crestron, Basalte, C SEED, Sonos, Steinway Lyngdorf, or Other)
+3. Category (must be one of: Lighting Control, Home Theater, Audio Systems, Climate Control, Security & Access, Shading & Blinds, Networking, Complete Automation)
+4. Description (brief 2-3 sentence description highlighting key features)
+5. Tags (3-5 relevant keywords like "touch panel", "dimmer", "keypad", "wireless", "premium", etc.)
+6. Manufacturer URL (official brand website, e.g., https://www.lutron.com)
+7. Product URL (if you can identify the specific product page)
+
+Return ONLY a JSON object in this exact format (no markdown, no extra text):
+{
+  "name": "Product Model Name",
+  "brand": "Brand Name",
+  "category": "Category Name",
+  "description": "Product description",
+  "tags": ["tag1", "tag2", "tag3"],
+  "manufacturerUrl": "https://brand.com",
+  "specSheetUrl": "https://brand.com/products/model"
+}`
+          },
+          {
+            role: "user",
+            content: [
+              {
+                type: "image_url",
+                image_url: {
+                  url: imageUrl,
+                  detail: "high"
+                }
+              },
+              {
+                type: "text",
+                text: "Analyze this smart home product image and provide the details in the specified JSON format."
+              }
+            ]
+          }
+        ],
+        temperature: 0.3,
+        max_tokens: 800
+      });
+
+      const responseText = completion.choices[0]?.message?.content;
+      if (!responseText) {
+        return res.status(500).json({ error: "No response from AI" });
+      }
+
+      const result = JSON.parse(responseText);
+      res.json(result);
+    } catch (error: any) {
+      console.error("AI autofill error:", error);
+      res.status(500).json({ 
+        error: error.message || "Autofill failed",
+        details: error.toString()
+      });
+    }
+  });
+
   // Background removal endpoint
   app.post("/api/remove-background", async (req, res) => {
     try {

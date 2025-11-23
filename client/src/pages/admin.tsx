@@ -74,6 +74,7 @@ export default function Admin() {
   const [processingImage, setProcessingImage] = useState<string | null>(null);
   const [processedImages, setProcessedImages] = useState<Record<string, string>>({});
   const [showOriginal, setShowOriginal] = useState<Record<string, boolean>>({});
+  const [isAutofilling, setIsAutofilling] = useState(false);
 
   const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
@@ -82,6 +83,19 @@ export default function Admin() {
   const { data: availableImages = [] } = useQuery<string[]>({
     queryKey: ["/api/product-images"],
   });
+
+  // Get images that are already used in products
+  const usedImages = new Set<string>();
+  products.forEach(product => {
+    product.images?.forEach(imagePath => {
+      // Extract just the filename from the full path
+      const filename = imagePath.replace('/attached_assets/products/', '');
+      usedImages.add(filename);
+    });
+  });
+
+  // Filter available images to only show unused ones for create dialog
+  const unusedImages = availableImages.filter(image => !usedImages.has(image));
 
   const createMutation = useMutation({
     mutationFn: (data: ProductFormData) => apiRequest("POST", "/api/products", data),
@@ -309,6 +323,63 @@ export default function Admin() {
     img.src = imagePath;
   };
 
+  const handleAutofill = async () => {
+    if (!selectedImage) {
+      toast({
+        title: "No image selected",
+        description: "Please select an image first",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsAutofilling(true);
+    try {
+      const fullImageUrl = selectedImage.startsWith('http')
+        ? selectedImage
+        : `${window.location.origin}/attached_assets/products/${selectedImage}`;
+
+      const response = await apiRequest("POST", "/api/autofill-product", {
+        imageUrl: fullImageUrl
+      });
+
+      const data = await response.json() as {
+        name: string;
+        brand: string;
+        category: string;
+        description: string;
+        tags: string[];
+        manufacturerUrl?: string;
+        specSheetUrl?: string;
+      };
+
+      setFormData(prevData => ({
+        ...prevData,
+        name: data.name || prevData.name,
+        brand: data.brand || prevData.brand,
+        category: data.category || prevData.category,
+        description: data.description || prevData.description,
+        manufacturerUrl: data.manufacturerUrl || prevData.manufacturerUrl,
+        specSheetUrl: data.specSheetUrl || prevData.specSheetUrl,
+        tags: data.tags && data.tags.length > 0 ? data.tags : prevData.tags
+      }));
+
+      toast({
+        title: "Product details autofilled!",
+        description: "Review and adjust the suggested information before saving."
+      });
+    } catch (error: any) {
+      console.error("Autofill error:", error);
+      toast({
+        title: "Autofill failed",
+        description: error.message || "Could not analyze the image. Please fill in details manually.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsAutofilling(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <AmbientBackground />
@@ -413,11 +484,14 @@ export default function Admin() {
             </DialogHeader>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Image Gallery */}
+              {/* Image Gallery - Only show unused images */}
               <div>
                 <Label className="text-sm font-light mb-3 block">Select Product Image</Label>
-                <div className="grid grid-cols-3 gap-2 max-h-[500px] overflow-y-auto pr-2">
-                  {availableImages.map((image) => {
+                {unusedImages.length === 0 ? (
+                  <p className="text-sm text-muted-foreground py-4">No unused images available. All images are already assigned to products.</p>
+                ) : (
+                  <div className="grid grid-cols-3 gap-2 max-h-[500px] overflow-y-auto pr-2">
+                    {unusedImages.map((image) => {
                     const isProcessing = processingImage === image;
                     const hasProcessed = !!processedImages[image];
                     const showingOriginal = showOriginal[image];
@@ -475,11 +549,25 @@ export default function Admin() {
                       </div>
                     );
                   })}
-                </div>
+                  </div>
+                )}
               </div>
 
               {/* Form */}
               <div className="space-y-4">
+                {/* AI Autofill Button */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleAutofill}
+                  disabled={!selectedImage || isAutofilling}
+                  className="w-full"
+                  data-testid="button-autofill"
+                >
+                  <ImageIcon className="w-4 h-4 mr-2" />
+                  {isAutofilling ? "Analyzing image..." : "AI Autofill from Image"}
+                </Button>
+
                 <div>
                   <Label htmlFor="name">Product Name *</Label>
                   <Input
