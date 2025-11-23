@@ -30,6 +30,7 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 - **AI-Powered Showcase**: An interactive portfolio gallery at `/showcase` with natural language search capabilities using OpenAI GPT-4o-mini.
 - **Photoroom Background Removal**: Integration for automatic background removal of product images.
 - **Asset Repository**: Separated `attached_assets/website/` for static site assets and `attached_assets/products/` for product library images.
+- **Moodboard Lead Capture & PDF Generation**: Complete lead qualification system capturing user details, project information, and homeowner qualification data. Automatically generates magazine-style PDFs with AURA branding using Puppeteer. All moodboard submissions are stored in PostgreSQL for AURA team review and follow-up.
 
 ## External Dependencies
 
@@ -37,6 +38,11 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 - **UI Libraries**: Radix UI, shadcn/ui, Embla Carousel, cmdk, Lucide React.
 - **Form & Validation**: React Hook Form, Zod, @hookform/resolvers.
 - **AI/Image Processing**: OpenAI Vision API, Sharp (for image conversion), Photoroom API (for background removal).
+- **PDF Generation**: Puppeteer (for headless browser PDF rendering), html-pdf-node.
 - **Styling**: Tailwind CSS, PostCSS, class-variance-authority (CVA), clsx, tailwind-merge.
 - **Fonts**: Google Fonts (Inter, Poppins, DM Sans, Fira Code, Geist Mono).
 - **Development Tools**: Vite, TypeScript, ESBuild.
+
+## Email Integration
+
+**Note**: Email functionality for moodboard submissions is handled by the **AURA backend business intelligence platform**. The website saves moodboard data to PostgreSQL, and AURA pulls this data to send personalized emails with PDF attachments to prospects and designers. If email integration is needed directly in this application in the future, consider using Resend or SendGrid with SMTP credentials stored as secrets.

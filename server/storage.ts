@@ -7,10 +7,13 @@ import {
   type InsertPasswordReset,
   type Product,
   type InsertProduct,
+  type Moodboard,
+  type InsertMoodboard,
   users, 
   projects,
   passwordResets,
-  products
+  products,
+  moodboards
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -41,6 +44,13 @@ export interface IStorage {
   createProduct(product: InsertProduct): Promise<Product>;
   updateProduct(id: string, product: Partial<InsertProduct>): Promise<Product>;
   deleteProduct(id: string): Promise<void>;
+  
+  // Moodboard methods
+  getAllMoodboards(): Promise<Moodboard[]>;
+  getMoodboard(id: string): Promise<Moodboard | undefined>;
+  createMoodboard(moodboard: InsertMoodboard): Promise<Moodboard>;
+  updateMoodboard(id: string, moodboard: Partial<InsertMoodboard>): Promise<Moodboard>;
+  deleteMoodboard(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -156,6 +166,37 @@ export class DatabaseStorage implements IStorage {
 
   async deleteProduct(id: string): Promise<void> {
     await db.delete(products).where(eq(products.id, id));
+  }
+
+  // Moodboard methods
+  async getAllMoodboards(): Promise<Moodboard[]> {
+    return await db.select().from(moodboards).orderBy(desc(moodboards.createdAt));
+  }
+
+  async getMoodboard(id: string): Promise<Moodboard | undefined> {
+    const [moodboard] = await db.select().from(moodboards).where(eq(moodboards.id, id));
+    return moodboard || undefined;
+  }
+
+  async createMoodboard(insertMoodboard: InsertMoodboard): Promise<Moodboard> {
+    const [moodboard] = await db
+      .insert(moodboards)
+      .values(insertMoodboard)
+      .returning();
+    return moodboard;
+  }
+
+  async updateMoodboard(id: string, updateData: Partial<InsertMoodboard>): Promise<Moodboard> {
+    const [moodboard] = await db
+      .update(moodboards)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(moodboards.id, id))
+      .returning();
+    return moodboard;
+  }
+
+  async deleteMoodboard(id: string): Promise<void> {
+    await db.delete(moodboards).where(eq(moodboards.id, id));
   }
 }
 

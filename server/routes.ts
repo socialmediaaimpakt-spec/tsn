@@ -3,13 +3,14 @@ import { createServer, type Server } from "http";
 import express from "express";
 import path from "path";
 import { storage } from "./storage";
-import { insertProductSchema } from "@shared/schema";
+import { insertProductSchema, insertMoodboardSchema } from "@shared/schema";
 import OpenAI from "openai";
 import { removeBackground } from "./photoroom";
 import fetch from "node-fetch";
 import sharp from "sharp";
 import { scrapeProductPage } from "./scraper";
 import { extractProductDataFromPDF } from "./pdf-extractor";
+import { generateMoodboardPDF } from "./pdf-generator";
 import multer from "multer";
 
 const openai = new OpenAI({
@@ -474,6 +475,60 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       });
     }
   });
+
+  // Moodboard lead capture endpoint (public for prospect submissions)
+  // Note: This is intentionally public to allow website visitors to submit moodboards
+  // PII data is captured for lead generation purposes
+  // AURA backend accesses the database directly for lead management
+  app.post("/api/moodboards", async (req, res) => {
+    try {
+      const validatedData = insertMoodboardSchema.parse(req.body);
+
+      // Create moodboard in database
+      const moodboard = await storage.createMoodboard(validatedData);
+
+      // Generate PDF asynchronously (don't wait for it)
+      if (validatedData.productData) {
+        try {
+          const products = JSON.parse(validatedData.productData);
+          const pdfFilename = await generateMoodboardPDF({
+            products,
+            userName: validatedData.userName,
+            userEmail: validatedData.userEmail,
+            clientName: validatedData.clientName || undefined,
+            projectName: validatedData.projectName || undefined,
+            projectLocation: validatedData.projectLocation || undefined,
+          });
+
+          // Update moodboard with PDF info
+          // Path is stored but not publicly accessible - AURA backend serves these via auth
+          await storage.updateMoodboard(moodboard.id, {
+            pdfGenerated: true,
+            pdfUrl: `/private/moodboard-pdfs/${pdfFilename}`,
+          } as any);
+
+          console.log(`PDF generated for moodboard ${moodboard.id}: ${pdfFilename}`);
+        } catch (pdfError) {
+          console.error("PDF generation failed:", pdfError);
+          // Don't fail the request if PDF generation fails
+        }
+      }
+
+      // Only return success confirmation, not the full moodboard with PII
+      res.json({ 
+        success: true, 
+        id: moodboard.id,
+        message: "Moodboard saved successfully. Our AURA team will review your submission." 
+      });
+    } catch (error: any) {
+      console.error("Error creating moodboard:", error);
+      res.status(500).json({ error: error.message || "Failed to create moodboard" });
+    }
+  });
+
+  // Note: GET/PATCH/DELETE endpoints are intentionally not exposed
+  // AURA backend business intelligence platform accesses the database directly
+  // to manage leads, update status, add notes, and send emails with PDF attachments
 
   const httpServer = createServer(app);
   return httpServer;

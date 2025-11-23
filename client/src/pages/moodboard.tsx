@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import type { Product } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
 import GlassNavbar from "@/components/GlassNavbar";
 import Footer from "@/components/Footer";
 import AmbientBackground from "@/components/AmbientBackground";
@@ -13,6 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Search, Plus, Trash2, Save, Share2, Sparkles, X, Download, Building2, Home, Eye } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 // MoodboardItem type for tracking selected finishes
 interface MoodboardItem extends Product {
@@ -34,6 +36,7 @@ const productCategories = [
 ];
 
 export default function Moodboard() {
+  const { toast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState("All Products");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -66,6 +69,54 @@ export default function Moodboard() {
   // Fetch products from database
   const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
+  });
+
+  // Create moodboard mutation
+  const createMoodboard = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest("POST", "/api/moodboards", data);
+    },
+    onSuccess: (data) => {
+      const effectiveClientName = userType === "homeowner" ? userName : clientName;
+      let message = "";
+      if (userType === "designer") {
+        message = `Your client's moodboard for ${projectName || "this project"} has been saved. Our AURA team will review and reach out within 24 hours with a comprehensive proposal.`;
+      } else if (sendToDesigner) {
+        message = `Your moodboard has been sent to ${designerName} at ${designerEmail}. You'll receive a copy at ${userEmail}. Our AURA team will coordinate with your designer.`;
+      } else {
+        message = `Your moodboard and consultation details have been received. Our AURA team will review your ${effectiveClientName ? effectiveClientName + "'s " : ""}project and reach out within 24 hours.`;
+      }
+      
+      setSuccessMessage(message);
+      setShowSaveDialog(false);
+      setShowSuccessDialog(true);
+      
+      // Reset form
+      setSaveStep(1);
+      setUserName("");
+      setUserEmail("");
+      setUserType("");
+      setSendToDesigner(false);
+      setDesignerEmail("");
+      setDesignerName("");
+      setClientName("");
+      setProjectName("");
+      setProjectLocation("");
+      setProjectDetails("");
+      setPropertyType("");
+      setPropertySize("");
+      setProjectTimeline("");
+      setBudgetRange("");
+      setPrimaryInterests([]);
+      setMoodboardItems([]);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to save moodboard. Please try again.",
+        variant: "destructive",
+      });
+    },
   });
 
   // Get all unique tags for the selected category
@@ -142,67 +193,35 @@ export default function Moodboard() {
   };
 
   const handleFinalSave = () => {
-    // For homeowners, clientName is their own name (derived dynamically)
     const effectiveClientName = userType === "homeowner" ? userName : clientName;
     
-    const leadData = {
-      name: userName,
-      email: userEmail,
+    const moodboardData = {
+      userName,
+      userEmail,
       userType,
-      clientName: effectiveClientName,
-      projectName,
-      projectLocation,
-      projectDetails,
-      moodboardItems: moodboardItems.map(item => ({
-        productId: item.id,
-        selectedImageIndex: item.selectedImageIndex,
-        moodboardItemId: item.moodboardItemId
-      })),
-      ...(userType === "homeowner" && {
-        sendToDesigner,
-        designerEmail: sendToDesigner ? designerEmail : null,
-        designerName: sendToDesigner ? designerName : null,
-        propertyType,
-        propertySize,
-        projectTimeline,
-        budgetRange,
-        primaryInterests,
-      })
+      clientName: effectiveClientName || null,
+      projectName: projectName || null,
+      projectLocation: projectLocation || null,
+      projectDetails: projectDetails || null,
+      propertyType: userType === "homeowner" ? propertyType || null : null,
+      propertySize: userType === "homeowner" ? propertySize || null : null,
+      projectTimeline: userType === "homeowner" ? projectTimeline || null : null,
+      budgetRange: userType === "homeowner" ? budgetRange || null : null,
+      primaryInterests: userType === "homeowner" ? primaryInterests : [],
+      sendToDesigner: userType === "homeowner" ? sendToDesigner : false,
+      designerEmail: sendToDesigner ? designerEmail || null : null,
+      designerName: sendToDesigner ? designerName || null : null,
+      productIds: moodboardItems.map(item => item.id),
+      productData: JSON.stringify(moodboardItems.map(item => ({
+        ...item,
+        images: item.images,
+        selectedImageIndex: item.selectedImageIndex
+      }))),
+      status: "new",
+      notes: null,
     };
     
-    // TODO: Send to backend/CRM
-    console.log("Lead Data:", leadData);
-    
-    let message = "";
-    if (userType === "designer") {
-      message = `Your client's moodboard for ${projectName} has been saved and sent to ${userEmail}. Our AURA team will review and reach out within 24 hours.`;
-    } else if (sendToDesigner) {
-      message = `Your moodboard has been sent to ${designerName} at ${designerEmail}. You'll receive a copy at ${userEmail}. Our AURA team will coordinate with your designer.`;
-    } else {
-      message = `Your moodboard and consultation details have been sent to ${userEmail}. Our AURA team will review your project and reach out within 24 hours.`;
-    }
-    
-    setSuccessMessage(message);
-    setShowSaveDialog(false);
-    setShowSuccessDialog(true);
-    // Reset form
-    setSaveStep(1);
-    setUserName("");
-    setUserEmail("");
-    setUserType("");
-    setSendToDesigner(false);
-    setDesignerEmail("");
-    setDesignerName("");
-    setClientName("");
-    setProjectName("");
-    setProjectLocation("");
-    setProjectDetails("");
-    setPropertyType("");
-    setPropertySize("");
-    setProjectTimeline("");
-    setBudgetRange("");
-    setPrimaryInterests([]);
-    setMoodboardItems([]);
+    createMoodboard.mutate(moodboardData);
   };
 
   const toggleInterest = (interest: string) => {
@@ -897,11 +916,11 @@ export default function Moodboard() {
                     <Button 
                       onClick={handleFinalSave}
                       className="flex-1"
-                      disabled={sendToDesigner && (!designerEmail || !designerName)}
+                      disabled={createMoodboard.isPending || (sendToDesigner && (!designerEmail || !designerName))}
                       data-testid="button-confirm-save"
                     >
                       <Save className="w-4 h-4 mr-2" />
-                      {sendToDesigner ? "Send to Designer" : "Email Moodboard"}
+                      {createMoodboard.isPending ? "Saving..." : (sendToDesigner ? "Send to Designer" : "Save Moodboard")}
                     </Button>
                   </div>
                 </>
