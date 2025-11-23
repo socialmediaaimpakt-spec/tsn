@@ -344,34 +344,24 @@ export default function Admin() {
       });
 
       const data = await response.json() as {
-        name: string;
-        brand: string;
-        category: string;
         description: string;
         tags: string[];
-        manufacturerUrl?: string;
-        specSheetUrl?: string;
       };
 
       setFormData(prevData => ({
         ...prevData,
-        name: data.name || prevData.name,
-        brand: data.brand || prevData.brand,
-        category: data.category || prevData.category,
         description: data.description || prevData.description,
-        manufacturerUrl: data.manufacturerUrl || prevData.manufacturerUrl,
-        specSheetUrl: data.specSheetUrl || prevData.specSheetUrl,
         tags: data.tags && data.tags.length > 0 ? data.tags : prevData.tags
       }));
 
       toast({
-        title: "Product details autofilled!",
-        description: "Review and adjust the suggested information before saving."
+        title: "AI analysis complete!",
+        description: "Visual details and tags added. Review the description and adjust as needed."
       });
     } catch (error: any) {
       console.error("Autofill error:", error);
       toast({
-        title: "Autofill failed",
+        title: "AI analysis failed",
         description: error.message || "Could not analyze the image. Please fill in details manually.",
         variant: "destructive"
       });
@@ -555,7 +545,7 @@ export default function Admin() {
 
               {/* Form */}
               <div className="space-y-4">
-                {/* AI Autofill Button */}
+                {/* AI Visual Analysis Button */}
                 <Button
                   type="button"
                   variant="outline"
@@ -565,7 +555,7 @@ export default function Admin() {
                   data-testid="button-autofill"
                 >
                   <ImageIcon className="w-4 h-4 mr-2" />
-                  {isAutofilling ? "Analyzing image..." : "AI Autofill from Image"}
+                  {isAutofilling ? "Analyzing image..." : "AI: Analyze Visual Details"}
                 </Button>
 
                 <div>

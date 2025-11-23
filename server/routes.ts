@@ -9,8 +9,7 @@ import { removeBackground } from "./photoroom";
 import fetch from "node-fetch";
 
 const openai = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+  apiKey: process.env.OPENAI_API_KEY,
 });
 
 // Helper function to recursively scan directory for image files
@@ -237,26 +236,29 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         messages: [
           {
             role: "system",
-            content: `You are an expert at identifying smart home products from luxury brands like Lutron, Crestron, Basalte, C SEED, Sonos, and Steinway Lyngdorf.
+            content: `You are an expert at analyzing smart home product images and identifying technical details.
 
-Analyze the product image and provide:
-1. Product name (specific model if identifiable)
-2. Brand (must be one of: Lutron, Crestron, Basalte, C SEED, Sonos, Steinway Lyngdorf, or Other)
-3. Category (must be one of: Lighting Control, Home Theater, Audio Systems, Climate Control, Security & Access, Shading & Blinds, Networking, Complete Automation)
-4. Description (brief 2-3 sentence description highlighting key features)
-5. Tags (3-5 relevant keywords like "touch panel", "dimmer", "keypad", "wireless", "premium", etc.)
-6. Manufacturer URL (official brand website, e.g., https://www.lutron.com)
-7. Product URL (if you can identify the specific product page)
+Focus on VISUAL ANALYSIS ONLY. Examine the image carefully and provide:
+1. A detailed description (2-3 sentences) highlighting:
+   - Materials (e.g., copper finish, brushed aluminum, glass, matte black)
+   - Physical characteristics (e.g., touchscreen, 5-inch display, keypad with 6 buttons)
+   - Visible features (e.g., dimming controls, LED indicators, wireless antenna)
+   - Form factor (e.g., wall-mounted, tabletop, in-wall)
+   
+2. Relevant technical tags (5-7 keywords) based on what you SEE:
+   - Materials: "copper", "aluminum", "glass", "metal"
+   - Interface type: "touchscreen", "keypad", "button", "slider"
+   - Size indicators: "compact", "large", "5-inch", "wall-plate"
+   - Features: "wireless", "LED", "dimmer", "multi-zone"
+   - Finish: "brushed", "matte", "gloss", "premium"
+
+Do NOT guess the brand, product name, or category - the user will provide those.
+Focus ONLY on describing what you can physically see in the image.
 
 Return ONLY a JSON object in this exact format (no markdown, no extra text):
 {
-  "name": "Product Model Name",
-  "brand": "Brand Name",
-  "category": "Category Name",
-  "description": "Product description",
-  "tags": ["tag1", "tag2", "tag3"],
-  "manufacturerUrl": "https://brand.com",
-  "specSheetUrl": "https://brand.com/products/model"
+  "description": "Detailed visual description based on the image",
+  "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"]
 }`
           },
           {
