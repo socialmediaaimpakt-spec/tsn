@@ -101,7 +101,8 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
 
   app.patch("/api/products/:id", async (req, res) => {
     try {
-      const product = await storage.updateProduct(req.params.id, req.body);
+      const validatedData = insertProductSchema.partial().parse(req.body);
+      const product = await storage.updateProduct(req.params.id, validatedData);
       res.json(product);
     } catch (error: any) {
       console.error("Error updating product:", error);

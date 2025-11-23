@@ -175,8 +175,16 @@ export default function Admin() {
   const handleCreateProduct = () => {
     if (!formData.name || !formData.brand || !formData.category || !formData.image) {
       toast({ 
-        title: "Missing fields", 
-        description: "Please fill in all required fields",
+        title: "Missing required fields", 
+        description: "Please provide name, brand, category, and select an image",
+        variant: "destructive" 
+      });
+      return;
+    }
+    if (!formData.description) {
+      toast({ 
+        title: "Missing description", 
+        description: "Please add a product description",
         variant: "destructive" 
       });
       return;
@@ -186,6 +194,22 @@ export default function Admin() {
 
   const handleUpdateProduct = () => {
     if (!selectedProduct) return;
+    if (!formData.name || !formData.brand || !formData.category || !formData.image) {
+      toast({ 
+        title: "Missing required fields", 
+        description: "Please provide name, brand, category, and select an image",
+        variant: "destructive" 
+      });
+      return;
+    }
+    if (!formData.description) {
+      toast({ 
+        title: "Missing description", 
+        description: "Please add a product description",
+        variant: "destructive" 
+      });
+      return;
+    }
     updateMutation.mutate({ id: selectedProduct.id, updates: formData });
   };
 
@@ -389,7 +413,7 @@ export default function Admin() {
                 </div>
 
                 <div>
-                  <Label htmlFor="description">Description</Label>
+                  <Label htmlFor="description">Description *</Label>
                   <Textarea
                     id="description"
                     value={formData.description}
@@ -523,7 +547,7 @@ export default function Admin() {
                 </div>
 
                 <div>
-                  <Label htmlFor="edit-description">Description</Label>
+                  <Label htmlFor="edit-description">Description *</Label>
                   <Textarea
                     id="edit-description"
                     value={formData.description}
