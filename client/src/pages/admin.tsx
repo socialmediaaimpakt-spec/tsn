@@ -1,0 +1,585 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import type { Product } from "@shared/schema";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Edit, Trash2, Image as ImageIcon, Save, X } from "lucide-react";
+import GlassNavbar from "@/components/GlassNavbar";
+import AmbientBackground from "@/components/AmbientBackground";
+
+const productCategories = [
+  "Lighting Control",
+  "Home Theater",
+  "Audio Systems",
+  "Climate Control",
+  "Security & Access",
+  "Shading & Blinds",
+  "Networking",
+  "Complete Automation"
+];
+
+const productBrands = [
+  "Lutron",
+  "Crestron",
+  "Basalte",
+  "C SEED",
+  "Sonos",
+  "Steinway Lyngdorf",
+  "Other"
+];
+
+// Hardcoded list of available images in attached_assets
+const availableImages = [
+  "27_BASALTE_EVEPLUS_01072024_LR_2051 (met scherm)_1763799683921.jpg",
+  "62c7025dde67722dd38d5433_Frame 175883_1_1763806464548.png",
+  "AURA-WHITE_1763791815463.png",
+  "AURA_NEW_WAVES-3D-RING-IMAGE-3_1763791815463.jpg",
+  "basalte-home-hero-big_1763801678336.jpg",
+  "C SEED N1_30_1763798811502.jpg",
+  "C SEED N1_31_1763798811503.jpg",
+  "CANVAS_1763815364382.png",
+  "fibonacci-scene-big_1763801486005.jpg",
+  "final_composite_glow_clean_1763808587976.png",
+  "lutron-3672936_luxury_portfolio_brochure-images-109_1763798644206.jpg",
+  "image_1763796109259.png",
+  "image_1763796389861.png",
+  "image_1763796572148.png",
+  "image_1763797036818.png",
+  "image_1763797158810.png",
+  "image_1763797195308.png",
+  "image_1763797367335.png",
+  "image_1763797407305.png",
+  "image_1763797738358.png",
+  "image_1763797792872.png",
+  "image_1763797896477.png",
+  "image_1763798019256.png",
+  "image_1763798112095.png",
+  "image_1763798259331.png",
+  "image_1763799786443.png",
+  "image_1763803106403.png",
+  "image_1763803696644.png",
+  "image_1763805642927.png",
+  "image_1763805912181.png",
+  "image_1763807573659.png",
+  "image_1763808525190.png",
+  "image_1763888839562.png",
+  "image_1763889143481.png",
+  "image_1763891515174.png",
+  "image_1763891579342.png"
+];
+
+interface ProductFormData {
+  name: string;
+  brand: string;
+  category: string;
+  description: string;
+  image: string;
+  tags: string[];
+  featured: boolean;
+}
+
+export default function Admin() {
+  const { toast } = useToast();
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedImage, setSelectedImage] = useState("");
+  const [formData, setFormData] = useState<ProductFormData>({
+    name: "",
+    brand: "",
+    category: "",
+    description: "",
+    image: "",
+    tags: [],
+    featured: false
+  });
+  const [tagInput, setTagInput] = useState("");
+
+  const { data: products = [], isLoading } = useQuery<Product[]>({
+    queryKey: ["/api/products"],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data: ProductFormData) => apiRequest("POST", "/api/products", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      toast({ title: "Product created successfully!" });
+      setShowCreateDialog(false);
+      resetForm();
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Error creating product", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (data: { id: string; updates: Partial<ProductFormData> }) => 
+      apiRequest("PATCH", `/api/products/${data.id}`, data.updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      toast({ title: "Product updated successfully!" });
+      setShowEditDialog(false);
+      resetForm();
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Error updating product", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/products/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      toast({ title: "Product deleted successfully!" });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Error deleting product", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const resetForm = () => {
+    setFormData({
+      name: "",
+      brand: "",
+      category: "",
+      description: "",
+      image: "",
+      tags: [],
+      featured: false
+    });
+    setSelectedImage("");
+    setTagInput("");
+    setSelectedProduct(null);
+  };
+
+  const handleCreateProduct = () => {
+    if (!formData.name || !formData.brand || !formData.category || !formData.image) {
+      toast({ 
+        title: "Missing fields", 
+        description: "Please fill in all required fields",
+        variant: "destructive" 
+      });
+      return;
+    }
+    createMutation.mutate(formData);
+  };
+
+  const handleUpdateProduct = () => {
+    if (!selectedProduct) return;
+    updateMutation.mutate({ id: selectedProduct.id, updates: formData });
+  };
+
+  const handleEditClick = (product: Product) => {
+    setSelectedProduct(product);
+    setFormData({
+      name: product.name,
+      brand: product.brand,
+      category: product.category,
+      description: product.description,
+      image: product.image,
+      tags: product.tags,
+      featured: product.featured
+    });
+    setSelectedImage(product.image);
+    setShowEditDialog(true);
+  };
+
+  const handleAddTag = () => {
+    if (tagInput.trim() && !formData.tags.includes(tagInput.trim())) {
+      setFormData({ ...formData, tags: [...formData.tags, tagInput.trim()] });
+      setTagInput("");
+    }
+  };
+
+  const handleRemoveTag = (tag: string) => {
+    setFormData({ ...formData, tags: formData.tags.filter(t => t !== tag) });
+  };
+
+  const handleSelectImage = (image: string) => {
+    setSelectedImage(image);
+    setFormData({ ...formData, image: `/attached_assets/${image}` });
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <AmbientBackground />
+      <div className="relative z-10">
+        <GlassNavbar />
+
+        <div className="pt-32 pb-16 px-6">
+          <div className="max-w-7xl mx-auto">
+            {/* Header */}
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h1 className="text-4xl font-light mb-2 text-foreground">Product Management</h1>
+                <p className="text-muted-foreground">Manage your moodboard product catalog</p>
+              </div>
+              <Button onClick={() => setShowCreateDialog(true)} data-testid="button-create-product">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Product
+              </Button>
+            </div>
+
+            {/* Product Grid */}
+            {isLoading ? (
+              <div className="text-center py-12 text-muted-foreground">Loading products...</div>
+            ) : products.length === 0 ? (
+              <Card className="glass-premium border-border/40 p-12 text-center">
+                <ImageIcon className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+                <p className="text-muted-foreground mb-4">No products yet. Create your first product to get started.</p>
+                <Button onClick={() => setShowCreateDialog(true)}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create First Product
+                </Button>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {products.map((product) => (
+                  <Card key={product.id} className="glass-premium border-border/40 overflow-hidden hover-elevate">
+                    <div className="aspect-video relative bg-card">
+                      <img 
+                        src={product.image} 
+                        alt={product.name}
+                        className="w-full h-full object-cover"
+                      />
+                      {product.featured && (
+                        <Badge className="absolute top-3 right-3 bg-primary/90">Featured</Badge>
+                      )}
+                    </div>
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <CardTitle className="text-lg font-light mb-1 truncate">{product.name}</CardTitle>
+                          <CardDescription className="text-sm">{product.brand} · {product.category}</CardDescription>
+                        </div>
+                        <div className="flex gap-1">
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            onClick={() => handleEditClick(product)}
+                            data-testid={`button-edit-${product.id}`}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            onClick={() => deleteMutation.mutate(product.id)}
+                            data-testid={`button-delete-${product.id}`}
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{product.description}</p>
+                      {product.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {product.tags.slice(0, 3).map((tag, idx) => (
+                            <Badge key={idx} variant="outline" className="text-xs">{tag}</Badge>
+                          ))}
+                          {product.tags.length > 3 && (
+                            <Badge variant="outline" className="text-xs">+{product.tags.length - 3}</Badge>
+                          )}
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Create Product Dialog */}
+        <Dialog open={showCreateDialog} onOpenChange={(open) => {
+          setShowCreateDialog(open);
+          if (!open) resetForm();
+        }}>
+          <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto glass-heavy border-border/40" data-testid="dialog-create-product">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-light">Create New Product</DialogTitle>
+              <DialogDescription>Select an image and fill in the product details</DialogDescription>
+            </DialogHeader>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Image Gallery */}
+              <div>
+                <Label className="text-sm font-light mb-3 block">Select Product Image</Label>
+                <div className="grid grid-cols-3 gap-2 max-h-[500px] overflow-y-auto pr-2">
+                  {availableImages.map((image) => (
+                    <button
+                      key={image}
+                      onClick={() => handleSelectImage(image)}
+                      className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
+                        selectedImage === image ? 'border-primary' : 'border-border/40'
+                      }`}
+                      data-testid={`button-select-image-${image}`}
+                    >
+                      <img 
+                        src={`/attached_assets/${image}`} 
+                        alt={image}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Form */}
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="name">Product Name *</Label>
+                  <Input
+                    id="name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder="e.g., Seetouch Keypad"
+                    data-testid="input-product-name"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="brand">Brand *</Label>
+                  <Select value={formData.brand} onValueChange={(value) => setFormData({ ...formData, brand: value })}>
+                    <SelectTrigger data-testid="select-brand">
+                      <SelectValue placeholder="Select brand" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {productBrands.map((brand) => (
+                        <SelectItem key={brand} value={brand}>{brand}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="category">Category *</Label>
+                  <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
+                    <SelectTrigger data-testid="select-category">
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {productCategories.map((category) => (
+                        <SelectItem key={category} value={category}>{category}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    placeholder="Brief description of the product"
+                    rows={3}
+                    data-testid="input-description"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="tags">Tags (optional)</Label>
+                  <div className="flex gap-2 mb-2">
+                    <Input
+                      id="tags"
+                      value={tagInput}
+                      onChange={(e) => setTagInput(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
+                      placeholder="Add tags..."
+                      data-testid="input-tags"
+                    />
+                    <Button type="button" onClick={handleAddTag} variant="outline" size="icon">
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  {formData.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {formData.tags.map((tag) => (
+                        <Badge key={tag} variant="outline">
+                          {tag}
+                          <button onClick={() => handleRemoveTag(tag)} className="ml-1">
+                            <X className="w-3 h-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex gap-3 pt-4">
+                  <Button 
+                    onClick={handleCreateProduct} 
+                    disabled={createMutation.isPending}
+                    className="flex-1"
+                    data-testid="button-save-product"
+                  >
+                    <Save className="w-4 h-4 mr-2" />
+                    {createMutation.isPending ? "Creating..." : "Create Product"}
+                  </Button>
+                  <Button variant="outline" onClick={() => setShowCreateDialog(false)} className="flex-1">
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Product Dialog */}
+        <Dialog open={showEditDialog} onOpenChange={(open) => {
+          setShowEditDialog(open);
+          if (!open) resetForm();
+        }}>
+          <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto glass-heavy border-border/40" data-testid="dialog-edit-product">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-light">Edit Product</DialogTitle>
+              <DialogDescription>Update product details</DialogDescription>
+            </DialogHeader>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Image Gallery */}
+              <div>
+                <Label className="text-sm font-light mb-3 block">Product Image</Label>
+                <div className="grid grid-cols-3 gap-2 max-h-[500px] overflow-y-auto pr-2">
+                  {availableImages.map((image) => (
+                    <button
+                      key={image}
+                      onClick={() => handleSelectImage(image)}
+                      className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
+                        selectedImage === image ? 'border-primary' : 'border-border/40'
+                      }`}
+                    >
+                      <img 
+                        src={`/attached_assets/${image}`} 
+                        alt={image}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Form */}
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="edit-name">Product Name *</Label>
+                  <Input
+                    id="edit-name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder="e.g., Seetouch Keypad"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-brand">Brand *</Label>
+                  <Select value={formData.brand} onValueChange={(value) => setFormData({ ...formData, brand: value })}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select brand" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {productBrands.map((brand) => (
+                        <SelectItem key={brand} value={brand}>{brand}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-category">Category *</Label>
+                  <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {productCategories.map((category) => (
+                        <SelectItem key={category} value={category}>{category}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-description">Description</Label>
+                  <Textarea
+                    id="edit-description"
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    placeholder="Brief description of the product"
+                    rows={3}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-tags">Tags (optional)</Label>
+                  <div className="flex gap-2 mb-2">
+                    <Input
+                      id="edit-tags"
+                      value={tagInput}
+                      onChange={(e) => setTagInput(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
+                      placeholder="Add tags..."
+                    />
+                    <Button type="button" onClick={handleAddTag} variant="outline" size="icon">
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  {formData.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {formData.tags.map((tag) => (
+                        <Badge key={tag} variant="outline">
+                          {tag}
+                          <button onClick={() => handleRemoveTag(tag)} className="ml-1">
+                            <X className="w-3 h-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex gap-3 pt-4">
+                  <Button 
+                    onClick={handleUpdateProduct} 
+                    disabled={updateMutation.isPending}
+                    className="flex-1"
+                    data-testid="button-update-product"
+                  >
+                    <Save className="w-4 h-4 mr-2" />
+                    {updateMutation.isPending ? "Updating..." : "Update Product"}
+                  </Button>
+                  <Button variant="outline" onClick={() => setShowEditDialog(false)} className="flex-1">
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  );
+}
