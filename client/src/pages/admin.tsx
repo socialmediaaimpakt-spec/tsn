@@ -78,6 +78,7 @@ export default function Admin() {
   const [isAutofilling, setIsAutofilling] = useState(false);
   const [autofillMethod, setAutofillMethod] = useState<"visual" | "webscrape" | "pdf">("pdf");
   const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [extractedImagesFilter, setExtractedImagesFilter] = useState<string[] | null>(null);
 
   const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
@@ -98,7 +99,12 @@ export default function Admin() {
   });
 
   // Filter available images to only show unused ones for create dialog
-  const unusedImages = availableImages.filter(image => !usedImages.has(image));
+  let unusedImages = availableImages.filter(image => !usedImages.has(image));
+  
+  // If we have an extracted images filter active, show only those images
+  if (extractedImagesFilter && extractedImagesFilter.length > 0) {
+    unusedImages = unusedImages.filter(image => extractedImagesFilter.includes(image));
+  }
 
   const createMutation = useMutation({
     mutationFn: (data: ProductFormData) => apiRequest("POST", "/api/products", data),
@@ -217,6 +223,7 @@ export default function Admin() {
     setTagInput("");
     setSelectedProduct(null);
     setPdfFile(null);
+    setExtractedImagesFilter(null);
   };
 
   const handleCreateProduct = () => {
@@ -455,9 +462,10 @@ export default function Admin() {
             : "Product data extracted from brochure."
         });
         
-        // Auto-select extracted images
+        // Auto-select extracted images and filter library to show only them
         if (extractedImages.length > 0) {
           setSelectedImages(extractedImages);
+          setExtractedImagesFilter(extractedImages);
         }
         
         // Refresh image library to show newly extracted images
@@ -600,21 +608,41 @@ export default function Admin() {
               {/* Image Gallery - Only show unused images */}
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <Label className="text-sm font-light">Select Product Image</Label>
-                  {Object.values(selectedForBgRemoval).some(v => v) && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        const imagesToProcess = Object.keys(selectedForBgRemoval).filter(img => selectedForBgRemoval[img]);
-                        imagesToProcess.forEach(img => handleRemoveBackground(img));
-                      }}
-                      className="h-7 text-xs"
-                      data-testid="button-process-selected"
-                    >
-                      Process Selected ({Object.values(selectedForBgRemoval).filter(v => v).length})
-                    </Button>
-                  )}
+                  <div className="flex items-center gap-2">
+                    <Label className="text-sm font-light">Select Product Image</Label>
+                    {extractedImagesFilter && extractedImagesFilter.length > 0 && (
+                      <Badge variant="outline" className="text-xs">
+                        Showing {extractedImagesFilter.length} from PDF
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {extractedImagesFilter && extractedImagesFilter.length > 0 && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setExtractedImagesFilter(null)}
+                        className="h-7 text-xs"
+                        data-testid="button-show-all-images"
+                      >
+                        Show All Images
+                      </Button>
+                    )}
+                    {Object.values(selectedForBgRemoval).some(v => v) && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          const imagesToProcess = Object.keys(selectedForBgRemoval).filter(img => selectedForBgRemoval[img]);
+                          imagesToProcess.forEach(img => handleRemoveBackground(img));
+                        }}
+                        className="h-7 text-xs"
+                        data-testid="button-process-selected"
+                      >
+                        Process Selected ({Object.values(selectedForBgRemoval).filter(v => v).length})
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 {unusedImages.length === 0 ? (
                   <p className="text-sm text-muted-foreground py-4">No unused images available. All images are already assigned to products.</p>
