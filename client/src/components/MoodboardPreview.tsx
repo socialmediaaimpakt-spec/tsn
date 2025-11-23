@@ -17,7 +17,7 @@ export default function MoodboardPreview({ products, userName, userEmail }: Mood
   };
 
   return (
-    <div className="w-full aspect-[8.5/11] bg-gradient-to-br from-[#0A1120] via-[#0D1528] to-[#0A1120] p-12 relative overflow-hidden">
+    <div className="w-full min-h-[1100px] bg-gradient-to-br from-[#0A1120] via-[#0D1528] to-[#0A1120] p-12 relative overflow-hidden">
       {/* Background Elements */}
       <div className="absolute inset-0 opacity-30">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl"></div>
@@ -50,7 +50,7 @@ export default function MoodboardPreview({ products, userName, userEmail }: Mood
         </div>
 
         {/* Product Grid */}
-        <div className="flex-1 grid grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-3 gap-4 mb-8 min-h-[800px]">
           {products.slice(0, 9).map((product, index) => (
             <div 
               key={product.id}
