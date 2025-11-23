@@ -75,7 +75,8 @@ export default function Admin() {
   const [processedImages, setProcessedImages] = useState<Record<string, string>>({});
   const [showOriginal, setShowOriginal] = useState<Record<string, boolean>>({});
   const [isAutofilling, setIsAutofilling] = useState(false);
-  const [autofillMethod, setAutofillMethod] = useState<"visual" | "webscrape">("webscrape");
+  const [autofillMethod, setAutofillMethod] = useState<"visual" | "webscrape" | "pdf">("pdf");
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
 
   const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
@@ -335,12 +336,22 @@ export default function Admin() {
         });
         return;
       }
-    } else {
+    } else if (autofillMethod === "webscrape") {
       // Web scraping method
       if (!formData.manufacturerUrl) {
         toast({
           title: "Manufacturer URL required",
           description: "Please enter a manufacturer URL for web scraping",
+          variant: "destructive"
+        });
+        return;
+      }
+    } else if (autofillMethod === "pdf") {
+      // PDF brochure method
+      if (!pdfFile) {
+        toast({
+          title: "PDF file required",
+          description: "Please upload a product brochure PDF",
           variant: "destructive"
         });
         return;
@@ -371,7 +382,7 @@ export default function Admin() {
           title: "Visual analysis complete!",
           description: "Image analyzed. Review the description and adjust as needed."
         });
-      } else {
+      } else if (autofillMethod === "webscrape") {
         // Web scraping method
         const response = await apiRequest("POST", "/api/scrape-product", {
           url: formData.manufacturerUrl,
@@ -384,6 +395,31 @@ export default function Admin() {
           title: "Web scraping complete!",
           description: "Product data extracted from manufacturer website."
         });
+      } else {
+        // PDF brochure method
+        const formDataUpload = new FormData();
+        formDataUpload.append('pdf', pdfFile!);
+        // Add context to help AI extraction
+        if (formData.name) formDataUpload.append('name', formData.name);
+        if (formData.brand) formDataUpload.append('brand', formData.brand);
+        if (formData.category) formDataUpload.append('category', formData.category);
+
+        const response = await fetch('/api/extract-from-pdf', {
+          method: 'POST',
+          body: formDataUpload
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'PDF extraction failed');
+        }
+
+        data = await response.json();
+
+        toast({
+          title: "PDF extraction complete!",
+          description: "Product data extracted from brochure."
+        });
       }
 
       setFormData(prevData => ({
@@ -394,7 +430,8 @@ export default function Admin() {
 
     } catch (error: any) {
       console.error("Autofill error:", error);
-      const methodName = autofillMethod === "visual" ? "Visual analysis" : "Web scraping";
+      const methodName = autofillMethod === "visual" ? "Visual analysis" : 
+                         autofillMethod === "webscrape" ? "Web scraping" : "PDF extraction";
       toast({
         title: `${methodName} failed`,
         description: error.message || "Could not extract product data. Please fill in details manually.",
@@ -585,22 +622,44 @@ export default function Admin() {
                   <Label htmlFor="autofill-method">Data Extraction Method</Label>
                   <Select 
                     value={autofillMethod} 
-                    onValueChange={(value: "visual" | "webscrape") => setAutofillMethod(value)}
+                    onValueChange={(value: "visual" | "webscrape" | "pdf") => setAutofillMethod(value)}
                   >
                     <SelectTrigger data-testid="select-autofill-method">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="webscrape">Web Scrape (from manufacturer URL)</SelectItem>
+                      <SelectItem value="pdf">PDF Brochure (recommended)</SelectItem>
                       <SelectItem value="visual">Visual Analysis (from image)</SelectItem>
+                      <SelectItem value="webscrape">Web Scrape (experimental)</SelectItem>
                     </SelectContent>
                   </Select>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {autofillMethod === "webscrape" 
-                      ? "Extract product data from manufacturer website" 
-                      : "Analyze product image for visual details"}
+                    {autofillMethod === "pdf" 
+                      ? "Upload manufacturer brochure PDF for accurate product details" 
+                      : autofillMethod === "visual"
+                      ? "Analyze product image for visual details"
+                      : "Extract from manufacturer website (may be blocked)"}
                   </p>
                 </div>
+
+                {/* PDF Upload (only show when PDF method selected) */}
+                {autofillMethod === "pdf" && (
+                  <div>
+                    <Label htmlFor="pdf-upload">Product Brochure PDF</Label>
+                    <Input
+                      id="pdf-upload"
+                      type="file"
+                      accept=".pdf"
+                      onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
+                      data-testid="input-pdf-upload"
+                    />
+                    {pdfFile && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Selected: {pdfFile.name} ({(pdfFile.size / 1024).toFixed(0)} KB)
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* AI Autofill Button */}
                 <Button
@@ -608,15 +667,18 @@ export default function Admin() {
                   variant="outline"
                   onClick={handleAutofill}
                   disabled={(autofillMethod === "visual" && !selectedImage) || 
-                            (autofillMethod === "webscrape" && !formData.manufacturerUrl) || 
+                            (autofillMethod === "webscrape" && !formData.manufacturerUrl) ||
+                            (autofillMethod === "pdf" && !pdfFile) ||
                             isAutofilling}
                   className="w-full"
                   data-testid="button-autofill"
                 >
                   <ImageIcon className="w-4 h-4 mr-2" />
                   {isAutofilling 
-                    ? (autofillMethod === "webscrape" ? "Scraping..." : "Analyzing...") 
-                    : (autofillMethod === "webscrape" ? "AI: Extract from Website" : "AI: Analyze Visual Details")}
+                    ? (autofillMethod === "pdf" ? "Extracting from PDF..." : 
+                       autofillMethod === "webscrape" ? "Scraping..." : "Analyzing...") 
+                    : (autofillMethod === "pdf" ? "AI: Extract from PDF Brochure" :
+                       autofillMethod === "webscrape" ? "AI: Extract from Website" : "AI: Analyze Visual Details")}
                 </Button>
 
                 <div>

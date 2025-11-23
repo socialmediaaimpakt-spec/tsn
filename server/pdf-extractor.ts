@@ -1,8 +1,5 @@
 import OpenAI from 'openai';
 
-// pdf-parse is a CommonJS module
-const pdfParse = require('pdf-parse');
-
 interface ExtractedProductData {
   description: string;
   tags: string[];
@@ -14,6 +11,8 @@ interface ExtractedProductData {
  * Extract text from PDF buffer
  */
 async function extractTextFromPDF(pdfBuffer: Buffer): Promise<string> {
+  // Dynamic import for CommonJS module
+  const pdfParse = (await import('pdf-parse')).default;
   const data = await pdfParse(pdfBuffer);
   return data.text;
 }
