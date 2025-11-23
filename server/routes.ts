@@ -213,6 +213,24 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         return res.status(400).json({ error: "Image URL is required" });
       }
 
+      // Fetch the image and convert to base64
+      let base64Image: string;
+      try {
+        const imageResponse = await fetch(imageUrl);
+        if (!imageResponse.ok) {
+          return res.status(400).json({ error: "Failed to fetch image" });
+        }
+        const imageBuffer = await imageResponse.buffer();
+        base64Image = imageBuffer.toString("base64");
+      } catch (fetchError: any) {
+        console.error("Image fetch error:", fetchError);
+        return res.status(400).json({ error: "Could not load image" });
+      }
+
+      // Determine image type from URL
+      const imageType = imageUrl.toLowerCase().endsWith('.png') ? 'png' : 'jpeg';
+      const dataUrl = `data:image/${imageType};base64,${base64Image}`;
+
       // Use OpenAI GPT-4o-mini with vision to analyze the product image
       const completion = await openai.chat.completions.create({
         model: "gpt-4o-mini",
@@ -247,8 +265,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
               {
                 type: "image_url",
                 image_url: {
-                  url: imageUrl,
-                  detail: "high"
+                  url: dataUrl
                 }
               },
               {
