@@ -7,6 +7,7 @@ import { insertProductSchema } from "@shared/schema";
 import OpenAI from "openai";
 import { removeBackground } from "./photoroom";
 import fetch from "node-fetch";
+import sharp from "sharp";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -214,21 +215,58 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
 
       // Fetch the image and convert to base64
       let base64Image: string;
+      let mimeType: string;
       try {
         const imageResponse = await fetch(imageUrl);
         if (!imageResponse.ok) {
           return res.status(400).json({ error: "Failed to fetch image" });
         }
-        const imageBuffer = await imageResponse.buffer();
+        
+        // Get actual MIME type from response headers
+        const contentType = imageResponse.headers.get('content-type');
+        const originalMimeType = contentType || 'image/jpeg';
+        
+        // OpenAI supports: png, jpeg, gif, webp (NOT avif)
+        const supportedFormats = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+        
+        let imageBuffer = await imageResponse.buffer();
+        
+        // Convert unsupported formats (like AVIF) to JPEG
+        if (!supportedFormats.includes(originalMimeType)) {
+          console.log(`Converting ${originalMimeType} to JPEG for OpenAI compatibility`);
+          try {
+            // Convert to JPEG with Sharp
+            const convertedBuffer = await sharp(imageBuffer)
+              .jpeg({ quality: 90, force: true })
+              .toBuffer();
+            
+            // Validate conversion succeeded
+            const metadata = await sharp(convertedBuffer).metadata();
+            if (metadata.format !== 'jpeg') {
+              throw new Error(`Conversion failed: output format is ${metadata.format}, not jpeg`);
+            }
+            
+            imageBuffer = convertedBuffer;
+            mimeType = 'image/jpeg';
+            console.log(`Successfully converted ${originalMimeType} to JPEG`);
+          } catch (conversionError: any) {
+            console.error("Sharp conversion error:", conversionError);
+            return res.status(400).json({ 
+              error: "Image format conversion failed",
+              details: `Could not convert ${originalMimeType} to supported format: ${conversionError.message}`
+            });
+          }
+        } else {
+          mimeType = originalMimeType;
+        }
+        
         base64Image = imageBuffer.toString("base64");
       } catch (fetchError: any) {
         console.error("Image fetch error:", fetchError);
         return res.status(400).json({ error: "Could not load image" });
       }
 
-      // Determine image type from URL
-      const imageType = imageUrl.toLowerCase().endsWith('.png') ? 'png' : 'jpeg';
-      const dataUrl = `data:image/${imageType};base64,${base64Image}`;
+      const dataUrl = `data:${mimeType};base64,${base64Image}`;
 
       // Use OpenAI GPT-4o-mini with vision to analyze the product image
       const completion = await openai.chat.completions.create({
