@@ -8,7 +8,29 @@ Trescent Lifestyles is a luxury smart home website showcasing **Architectural In
 
 ## Recent Changes (November 23, 2025)
 
-### Latest Updates (Session 5 - Adaptive Moodboard Layout)
+### Latest Updates (Session 6 - Asset Repository Reorganization)
+- **Directory Structure**: Separated website assets from product library for better organization
+  - `attached_assets/website/` - Static website assets (hero carousel images, logos, brand materials)
+  - `attached_assets/products/` - Product library images for admin management and moodboard
+- **Admin Product Repository**: Admin panel now exclusively shows product library images
+  - New `/api/product-images` endpoint dynamically lists files from products directory
+  - Image gallery displays only product images, not website assets
+  - Background removal (Photoroom API) integrated for product images
+  - Before/after toggle to view original vs processed images
+- **Hero Carousel Updates**: Updated all imports to reference website directory
+  - 5 hero images moved to website directory with updated import paths
+  - No mixing of static assets with product catalog
+- **Database Migration**: All existing product records updated to use new paths
+  - Product images now stored with `/attached_assets/products/` prefix
+  - SQL migration updated 4 existing products successfully
+  - Moodboard and preview components work correctly with new paths
+- **Photoroom Background Removal**: Complete integration for automatic background removal
+  - $0.02 per image processing via Photoroom API
+  - Per-image processing state with user feedback toasts
+  - Session persistence for processed images
+  - Toggle between original and processed versions
+
+### Earlier Updates (Session 5 - Adaptive Moodboard Layout)
 - **Adaptive Layout System**: Moodboard automatically adjusts layout based on image orientations
   - First product displayed as "hero" with larger size (2x2 or 3x3 grid span)
   - Landscape images span wider (2-3 columns) for full-width display
