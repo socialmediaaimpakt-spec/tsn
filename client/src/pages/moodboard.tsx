@@ -200,7 +200,7 @@ export default function Moodboard() {
                     <p className="text-xs text-muted-foreground">{moodboardItems.length} items selected</p>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setShowPreview(true)} data-testid="button-preview-board">
+                    <Button variant="outline" size="sm" onClick={() => setShowPreview(true)} data-testid="button-preview-moodboard">
                       <Eye className="w-3 h-3 mr-1" />
                       Preview
                     </Button>
