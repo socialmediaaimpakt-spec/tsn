@@ -439,13 +439,17 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
-  // Background removal endpoint
+  // Background removal endpoint - now saves directly to file
   app.post("/api/remove-background", async (req, res) => {
     try {
-      const { imageUrl } = req.body;
+      const { imageUrl, originalFilename } = req.body;
 
       if (!imageUrl || typeof imageUrl !== "string") {
         return res.status(400).json({ error: "Image URL is required" });
+      }
+
+      if (!originalFilename || typeof originalFilename !== "string") {
+        return res.status(400).json({ error: "Original filename is required" });
       }
 
       // Fetch the image from the URL
@@ -462,11 +466,18 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         channels: "rgba",
       });
 
-      // Convert buffer to base64 for easy transport
-      const base64Image = processedImageBuffer.toString("base64");
-      const dataUrl = `data:image/png;base64,${base64Image}`;
+      // Save directly to file with _nobg suffix
+      const ext = path.extname(originalFilename);
+      const basename = path.basename(originalFilename, ext);
+      const newFilename = `${basename}_nobg.png`; // Always save as PNG for transparency
+      const filepath = path.join(process.cwd(), "attached_assets", "products", newFilename);
 
-      res.json({ processedImage: dataUrl });
+      await fs.promises.writeFile(filepath, processedImageBuffer);
+
+      res.json({ 
+        filename: newFilename,
+        processedImageUrl: `/attached_assets/products/${newFilename}`
+      });
     } catch (error: any) {
       console.error("Background removal error:", error);
       res.status(500).json({ 

@@ -187,19 +187,24 @@ export default function Admin() {
         : `${window.location.origin}/attached_assets/products/${imageUrl}`;
       
       const response = await apiRequest("POST", "/api/remove-background", {
-        imageUrl: fullImageUrl
+        imageUrl: fullImageUrl,
+        originalFilename: imageUrl
       });
       
-      const data = await response.json() as { processedImage: string };
+      const data = await response.json() as { filename: string; processedImageUrl: string };
       
+      // Store the new filename (server saved it directly)
       setProcessedImages(prev => ({
         ...prev,
-        [imageUrl]: data.processedImage
+        [imageUrl]: data.processedImageUrl
       }));
+      
+      // Invalidate the images query to refresh the list
+      queryClient.invalidateQueries({ queryKey: ["/api/product-images"] });
       
       toast({ 
         title: "Background removed!", 
-        description: "Toggle between original and processed using the eye icon."
+        description: "Image saved. Click to select it for your product."
       });
     } catch (error: any) {
       toast({ 
@@ -314,35 +319,11 @@ export default function Admin() {
   };
 
   const handleSelectImage = async (image: string) => {
-    // Check if this image has been processed (background removed)
+    // Check if we should use the processed version instead
     const hasProcessedVersion = processedImages[image];
-    let imagePath = `/attached_assets/products/${image}`;
-    
-    // If we have a processed version, save it to the server first
-    if (hasProcessedVersion) {
-      try {
-        const response = await apiRequest("POST", "/api/save-processed-image", {
-          originalFilename: image,
-          dataUri: processedImages[image]
-        });
-        const data = await response.json() as { filename: string };
-        imagePath = `/attached_assets/products/${data.filename}`;
-        
-        // Remove the original image from processed images since we've saved the new one
-        setProcessedImages(prev => {
-          const newProcessed = { ...prev };
-          delete newProcessed[image];
-          return newProcessed;
-        });
-      } catch (error: any) {
-        toast({
-          title: "Error saving processed image",
-          description: error.message,
-          variant: "destructive"
-        });
-        return;
-      }
-    }
+    const imagePath = hasProcessedVersion 
+      ? processedImages[image]  // Use the processed version path
+      : `/attached_assets/products/${image}`;
     
     // Toggle image selection (multi-select)
     setSelectedImages(prev => {
