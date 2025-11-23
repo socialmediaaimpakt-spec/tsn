@@ -81,7 +81,9 @@ interface ProductFormData {
   brand: string;
   category: string;
   description: string;
-  image: string;
+  images: string[];
+  orientation?: string;
+  aspectRatio?: string;
   tags: string[];
   featured: boolean;
 }
@@ -97,7 +99,9 @@ export default function Admin() {
     brand: "",
     category: "",
     description: "",
-    image: "",
+    images: [],
+    orientation: "square",
+    aspectRatio: "1.0",
     tags: [],
     featured: false
   });
@@ -163,7 +167,9 @@ export default function Admin() {
       brand: "",
       category: "",
       description: "",
-      image: "",
+      images: [],
+      orientation: "square",
+      aspectRatio: "1.0",
       tags: [],
       featured: false
     });
@@ -173,7 +179,7 @@ export default function Admin() {
   };
 
   const handleCreateProduct = () => {
-    if (!formData.name || !formData.brand || !formData.category || !formData.image) {
+    if (!formData.name || !formData.brand || !formData.category || formData.images.length === 0) {
       toast({ 
         title: "Missing required fields", 
         description: "Please provide name, brand, category, and select an image",
@@ -194,7 +200,7 @@ export default function Admin() {
 
   const handleUpdateProduct = () => {
     if (!selectedProduct) return;
-    if (!formData.name || !formData.brand || !formData.category || !formData.image) {
+    if (!formData.name || !formData.brand || !formData.category || formData.images.length === 0) {
       toast({ 
         title: "Missing required fields", 
         description: "Please provide name, brand, category, and select an image",
@@ -220,11 +226,13 @@ export default function Admin() {
       brand: product.brand,
       category: product.category,
       description: product.description,
-      image: product.image,
+      images: product.images || [],
+      orientation: product.orientation || "square",
+      aspectRatio: product.aspectRatio || "1.0",
       tags: product.tags,
       featured: product.featured
     });
-    setSelectedImage(product.image);
+    setSelectedImage(product.images?.[0] || "");
     setShowEditDialog(true);
   };
 
@@ -239,9 +247,41 @@ export default function Admin() {
     setFormData({ ...formData, tags: formData.tags.filter(t => t !== tag) });
   };
 
-  const handleSelectImage = (image: string) => {
+  const handleSelectImage = async (image: string) => {
     setSelectedImage(image);
-    setFormData({ ...formData, image: `/attached_assets/${image}` });
+    const imagePath = `/attached_assets/${image}`;
+    
+    // Compute aspect ratio and orientation
+    const img = new Image();
+    img.onload = () => {
+      const ratio = img.width / img.height;
+      const aspectRatio = ratio.toFixed(2);
+      let orientation = 'square';
+      
+      if (ratio > 1.2) {
+        orientation = 'landscape';
+      } else if (ratio < 0.8) {
+        orientation = 'portrait';
+      }
+      
+      // Use functional update to avoid stale closure
+      setFormData(prevData => ({ 
+        ...prevData, 
+        images: [imagePath],
+        orientation,
+        aspectRatio
+      }));
+    };
+    img.onerror = () => {
+      // Fallback to defaults using functional update
+      setFormData(prevData => ({ 
+        ...prevData, 
+        images: [imagePath],
+        orientation: 'square',
+        aspectRatio: '1.0'
+      }));
+    };
+    img.src = imagePath;
   };
 
   return (
@@ -282,7 +322,7 @@ export default function Admin() {
                   <Card key={product.id} className="glass-premium border-border/40 overflow-hidden hover-elevate">
                     <div className="aspect-video relative bg-card">
                       <img 
-                        src={product.image} 
+                        src={product.images?.[0] || ""} 
                         alt={product.name}
                         className="w-full h-full object-cover"
                       />
