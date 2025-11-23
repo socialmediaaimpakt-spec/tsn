@@ -74,6 +74,7 @@ export default function Admin() {
   const [processingImage, setProcessingImage] = useState<string | null>(null);
   const [processedImages, setProcessedImages] = useState<Record<string, string>>({});
   const [showOriginal, setShowOriginal] = useState<Record<string, boolean>>({});
+  const [selectedForBgRemoval, setSelectedForBgRemoval] = useState<Record<string, boolean>>({});
   const [isAutofilling, setIsAutofilling] = useState(false);
   const [autofillMethod, setAutofillMethod] = useState<"visual" | "webscrape" | "pdf">("pdf");
   const [pdfFile, setPdfFile] = useState<File | null>(null);
@@ -586,7 +587,23 @@ export default function Admin() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Image Gallery - Only show unused images */}
               <div>
-                <Label className="text-sm font-light mb-3 block">Select Product Image</Label>
+                <div className="flex items-center justify-between mb-3">
+                  <Label className="text-sm font-light">Select Product Image</Label>
+                  {Object.values(selectedForBgRemoval).some(v => v) && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const imagesToProcess = Object.keys(selectedForBgRemoval).filter(img => selectedForBgRemoval[img]);
+                        imagesToProcess.forEach(img => handleRemoveBackground(img));
+                      }}
+                      className="h-7 text-xs"
+                      data-testid="button-process-selected"
+                    >
+                      Process Selected ({Object.values(selectedForBgRemoval).filter(v => v).length})
+                    </Button>
+                  )}
+                </div>
                 {unusedImages.length === 0 ? (
                   <p className="text-sm text-muted-foreground py-4">No unused images available. All images are already assigned to products.</p>
                 ) : (
@@ -614,17 +631,30 @@ export default function Admin() {
                             className="w-full h-full object-cover"
                           />
                         </button>
+                        
+                        {/* Checkbox for BG Removal Selection */}
                         {!hasProcessed && !isProcessing && (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            className="absolute bottom-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity text-xs h-6 px-2"
-                            onClick={() => handleRemoveBackground(image)}
-                            data-testid={`button-remove-bg-${image}`}
+                          <div 
+                            className="absolute bottom-1 left-1 bg-black/60 backdrop-blur-sm px-2 py-1 rounded flex items-center gap-1.5 text-white text-xs cursor-pointer hover:bg-black/75 transition-colors"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedForBgRemoval(prev => ({
+                                ...prev,
+                                [image]: !prev[image]
+                              }));
+                            }}
                           >
-                            Remove BG
-                          </Button>
+                            <input
+                              type="checkbox"
+                              checked={selectedForBgRemoval[image] || false}
+                              onChange={() => {}}
+                              className="w-3 h-3 cursor-pointer"
+                              data-testid={`checkbox-bg-removal-${image}`}
+                            />
+                            <span>Remove BG</span>
+                          </div>
                         )}
+                        
                         {isProcessing && (
                           <Badge variant="secondary" className="absolute top-1 right-1 text-xs">
                             Processing...
@@ -861,7 +891,23 @@ export default function Admin() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Image Gallery */}
               <div>
-                <Label className="text-sm font-light mb-3 block">Product Image</Label>
+                <div className="flex items-center justify-between mb-3">
+                  <Label className="text-sm font-light">Product Image</Label>
+                  {Object.values(selectedForBgRemoval).some(v => v) && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const imagesToProcess = Object.keys(selectedForBgRemoval).filter(img => selectedForBgRemoval[img]);
+                        imagesToProcess.forEach(img => handleRemoveBackground(img));
+                      }}
+                      className="h-7 text-xs"
+                      data-testid="button-edit-process-selected"
+                    >
+                      Process Selected ({Object.values(selectedForBgRemoval).filter(v => v).length})
+                    </Button>
+                  )}
+                </div>
                 <div className="grid grid-cols-3 gap-2 max-h-[500px] overflow-y-auto pr-2">
                   {availableImages.map((image) => {
                     const isProcessing = processingImage === image;
@@ -886,17 +932,30 @@ export default function Admin() {
                             className="w-full h-full object-cover"
                           />
                         </button>
+                        
+                        {/* Checkbox for BG Removal Selection */}
                         {!hasProcessed && !isProcessing && (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            className="absolute bottom-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity text-xs h-6 px-2"
-                            onClick={() => handleRemoveBackground(image)}
-                            data-testid={`button-edit-remove-bg-${image}`}
+                          <div 
+                            className="absolute bottom-1 left-1 bg-black/60 backdrop-blur-sm px-2 py-1 rounded flex items-center gap-1.5 text-white text-xs cursor-pointer hover:bg-black/75 transition-colors"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedForBgRemoval(prev => ({
+                                ...prev,
+                                [image]: !prev[image]
+                              }));
+                            }}
                           >
-                            Remove BG
-                          </Button>
+                            <input
+                              type="checkbox"
+                              checked={selectedForBgRemoval[image] || false}
+                              onChange={() => {}}
+                              className="w-3 h-3 cursor-pointer"
+                              data-testid={`checkbox-edit-bg-removal-${image}`}
+                            />
+                            <span>Remove BG</span>
+                          </div>
                         )}
+                        
                         {isProcessing && (
                           <Badge variant="secondary" className="absolute top-1 right-1 text-xs">
                             Processing...
