@@ -81,7 +81,7 @@ export default function MoodboardPreview({ products, userName, userEmail }: Mood
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between pt-6 border-t border-primary/20">
+        <div className="flex items-center justify-between pt-6 pb-4 border-t border-primary/20 mb-6">
           <div>
             <p className="text-xs text-muted-foreground mb-1">Curated by</p>
             <div className="flex items-center gap-2">
@@ -100,10 +100,10 @@ export default function MoodboardPreview({ products, userName, userEmail }: Mood
             <p className="text-xs text-primary">+91 98765 43210</p>
           </div>
         </div>
-
-        {/* Electric Accent Line */}
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50"></div>
       </div>
+
+      {/* Electric Accent Line */}
+      <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50"></div>
     </div>
   );
 }
