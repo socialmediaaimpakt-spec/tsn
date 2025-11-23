@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import express from "express";
 import path from "path";
+import fs from "fs";
 import { storage } from "./storage";
 import { insertProductSchema, insertMoodboardSchema } from "@shared/schema";
 import OpenAI from "openai";
@@ -470,6 +471,45 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       console.error("Background removal error:", error);
       res.status(500).json({ 
         error: error.message || "Background removal failed",
+        details: error.toString()
+      });
+    }
+  });
+
+  app.post("/api/save-processed-image", async (req, res) => {
+    try {
+      const { originalFilename, dataUri } = req.body;
+
+      if (!originalFilename || typeof originalFilename !== "string") {
+        return res.status(400).json({ error: "Original filename is required" });
+      }
+
+      if (!dataUri || typeof dataUri !== "string" || !dataUri.startsWith("data:")) {
+        return res.status(400).json({ error: "Valid data URI is required" });
+      }
+
+      // Extract base64 data from data URI
+      const base64Data = dataUri.split(",")[1];
+      if (!base64Data) {
+        return res.status(400).json({ error: "Invalid data URI format" });
+      }
+
+      const buffer = Buffer.from(base64Data, "base64");
+
+      // Generate new filename with "_nobg" suffix
+      const ext = path.extname(originalFilename);
+      const basename = path.basename(originalFilename, ext);
+      const newFilename = `${basename}_nobg${ext}`;
+      const filepath = path.join(process.cwd(), "attached_assets", "products", newFilename);
+
+      // Save the processed image
+      await fs.promises.writeFile(filepath, buffer);
+
+      res.json({ filename: newFilename });
+    } catch (error: any) {
+      console.error("Save processed image error:", error);
+      res.status(500).json({ 
+        error: error.message || "Failed to save processed image",
         details: error.toString()
       });
     }

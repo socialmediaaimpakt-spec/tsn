@@ -314,7 +314,35 @@ export default function Admin() {
   };
 
   const handleSelectImage = async (image: string) => {
-    const imagePath = `/attached_assets/products/${image}`;
+    // Check if this image has been processed (background removed)
+    const hasProcessedVersion = processedImages[image];
+    let imagePath = `/attached_assets/products/${image}`;
+    
+    // If we have a processed version, save it to the server first
+    if (hasProcessedVersion) {
+      try {
+        const response = await apiRequest("POST", "/api/save-processed-image", {
+          originalFilename: image,
+          dataUri: processedImages[image]
+        });
+        const data = await response.json() as { filename: string };
+        imagePath = `/attached_assets/products/${data.filename}`;
+        
+        // Remove the original image from processed images since we've saved the new one
+        setProcessedImages(prev => {
+          const newProcessed = { ...prev };
+          delete newProcessed[image];
+          return newProcessed;
+        });
+      } catch (error: any) {
+        toast({
+          title: "Error saving processed image",
+          description: error.message,
+          variant: "destructive"
+        });
+        return;
+      }
+    }
     
     // Toggle image selection (multi-select)
     setSelectedImages(prev => {
