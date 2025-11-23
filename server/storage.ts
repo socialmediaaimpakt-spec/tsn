@@ -5,9 +5,12 @@ import {
   type InsertProject,
   type PasswordReset,
   type InsertPasswordReset,
+  type Product,
+  type InsertProduct,
   users, 
   projects,
-  passwordResets
+  passwordResets,
+  products
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -31,6 +34,13 @@ export interface IStorage {
   createPasswordReset(reset: InsertPasswordReset): Promise<PasswordReset>;
   getPasswordReset(token: string): Promise<PasswordReset | undefined>;
   deletePasswordReset(token: string): Promise<void>;
+  
+  // Product methods
+  getAllProducts(): Promise<Product[]>;
+  getProduct(id: string): Promise<Product | undefined>;
+  createProduct(product: InsertProduct): Promise<Product>;
+  updateProduct(id: string, product: Partial<InsertProduct>): Promise<Product>;
+  deleteProduct(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -115,6 +125,37 @@ export class DatabaseStorage implements IStorage {
 
   async deletePasswordReset(token: string): Promise<void> {
     await db.delete(passwordResets).where(eq(passwordResets.token, token));
+  }
+
+  // Product methods
+  async getAllProducts(): Promise<Product[]> {
+    return await db.select().from(products).orderBy(desc(products.createdAt));
+  }
+
+  async getProduct(id: string): Promise<Product | undefined> {
+    const [product] = await db.select().from(products).where(eq(products.id, id));
+    return product || undefined;
+  }
+
+  async createProduct(insertProduct: InsertProduct): Promise<Product> {
+    const [product] = await db
+      .insert(products)
+      .values(insertProduct)
+      .returning();
+    return product;
+  }
+
+  async updateProduct(id: string, updateData: Partial<InsertProduct>): Promise<Product> {
+    const [product] = await db
+      .update(products)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(products.id, id))
+      .returning();
+    return product;
+  }
+
+  async deleteProduct(id: string): Promise<void> {
+    await db.delete(products).where(eq(products.id, id));
   }
 }
 

@@ -67,3 +67,26 @@ export const insertPasswordResetSchema = createInsertSchema(passwordResets).omit
 
 export type InsertPasswordReset = z.infer<typeof insertPasswordResetSchema>;
 export type PasswordReset = typeof passwordResets.$inferSelect;
+
+// Products for Moodboard
+export const products = pgTable("products", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  brand: text("brand").notNull(),
+  category: text("category").notNull(),
+  description: text("description").notNull(),
+  image: text("image").notNull(),
+  tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
+  featured: boolean("featured").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertProductSchema = createInsertSchema(products).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertProduct = z.infer<typeof insertProductSchema>;
+export type Product = typeof products.$inferSelect;
