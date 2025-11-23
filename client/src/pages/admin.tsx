@@ -377,6 +377,60 @@ export default function Admin() {
     }
   };
 
+  const handleSelectAllFromPDF = () => {
+    if (!extractedImagesFilter || extractedImagesFilter.length === 0) return;
+    
+    // Add all extracted images with proper paths
+    const imagePaths = extractedImagesFilter.map(img => `/attached_assets/products/${img}`);
+    
+    // Update selected images
+    setSelectedImages(extractedImagesFilter);
+    
+    // Update formData with all image paths
+    setFormData(prevData => ({
+      ...prevData,
+      images: imagePaths
+    }));
+    
+    // Compute orientation from first image
+    if (extractedImagesFilter.length > 0) {
+      const firstImage = extractedImagesFilter[0];
+      const imagePath = `/attached_assets/products/${firstImage}`;
+      
+      const img = new Image();
+      img.onload = () => {
+        const ratio = img.width / img.height;
+        const aspectRatio = ratio.toFixed(2);
+        let orientation = 'square';
+        
+        if (ratio > 1.2) {
+          orientation = 'landscape';
+        } else if (ratio < 0.8) {
+          orientation = 'portrait';
+        }
+        
+        setFormData(prevData => ({
+          ...prevData,
+          orientation,
+          aspectRatio
+        }));
+      };
+      img.onerror = () => {
+        setFormData(prevData => ({
+          ...prevData,
+          orientation: 'square',
+          aspectRatio: '1.0'
+        }));
+      };
+      img.src = imagePath;
+    }
+    
+    toast({
+      title: "All images selected",
+      description: `${extractedImagesFilter.length} images from PDF selected.`
+    });
+  };
+
   const handleAutofill = async () => {
     // Validate required inputs based on method
     if (autofillMethod === "visual") {
@@ -637,10 +691,7 @@ export default function Admin() {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => {
-                            // Select all images from the extracted batch
-                            setSelectedImages(extractedImagesFilter);
-                          }}
+                          onClick={handleSelectAllFromPDF}
                           className="h-7 text-xs"
                           data-testid="button-select-all-pdf"
                         >
