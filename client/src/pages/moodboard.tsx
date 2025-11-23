@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Search, Plus, Trash2, Save, Share2, Sparkles, X, Download } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Search, Plus, Trash2, Save, Share2, Sparkles, X, Download, Building2, Home } from "lucide-react";
 
 // Sample product data for mockup
 const productCategories = [
@@ -101,6 +103,8 @@ export default function Moodboard() {
   const [moodboardItems, setMoodboardItems] = useState<typeof sampleProducts>([]);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [userEmail, setUserEmail] = useState("");
+  const [userName, setUserName] = useState("");
+  const [userType, setUserType] = useState<"designer" | "homeowner" | "">("");
 
   const filteredProducts = sampleProducts.filter((product) => {
     const matchesCategory = selectedCategory === "All Products" || product.category === selectedCategory;
@@ -303,22 +307,89 @@ export default function Moodboard() {
 
         {/* Save Dialog */}
         <Dialog open={showSaveDialog} onOpenChange={setShowSaveDialog}>
-          <DialogContent className="max-w-md glass-heavy border-border/40" data-testid="dialog-save">
+          <DialogContent className="max-w-lg glass-heavy border-border/40" data-testid="dialog-save">
             <DialogHeader>
               <DialogTitle className="text-2xl font-light">Save Your Moodboard</DialogTitle>
               <DialogDescription className="text-muted-foreground">
-                Enter your email to save and receive a shareable link to your curated smart home vision.
+                Share your details to save and receive a personalized link to your curated smart home vision.
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 mt-4">
-              <Input
-                type="email"
-                placeholder="your.email@example.com"
-                value={userEmail}
-                onChange={(e) => setUserEmail(e.target.value)}
-                className="bg-background/50 border-border/50"
-                data-testid="input-email"
-              />
+            <div className="space-y-5 mt-4">
+              {/* User Type Selection */}
+              <div className="space-y-3">
+                <Label className="text-sm font-light text-foreground">I am a...</Label>
+                <RadioGroup value={userType} onValueChange={(value) => setUserType(value as "designer" | "homeowner")} className="space-y-3">
+                  <div 
+                    className={`glass-premium rounded-xl p-4 border cursor-pointer transition-all ${
+                      userType === "designer" ? "border-primary/60 bg-primary/5" : "border-border/40 hover:border-primary/30"
+                    }`}
+                    onClick={() => setUserType("designer")}
+                  >
+                    <div className="flex items-start gap-3">
+                      <RadioGroupItem value="designer" id="designer" className="mt-1" data-testid="radio-designer" />
+                      <div className="flex-1">
+                        <Label htmlFor="designer" className="cursor-pointer flex items-center gap-2 text-base font-light text-foreground mb-1">
+                          <Building2 className="w-4 h-4 text-primary" />
+                          Interior Designer / Architect
+                        </Label>
+                        <p className="text-sm text-muted-foreground">
+                          Get early access to SmartHomeConfigurator and exclusive designer resources
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div 
+                    className={`glass-premium rounded-xl p-4 border cursor-pointer transition-all ${
+                      userType === "homeowner" ? "border-primary/60 bg-primary/5" : "border-border/40 hover:border-primary/30"
+                    }`}
+                    onClick={() => setUserType("homeowner")}
+                  >
+                    <div className="flex items-start gap-3">
+                      <RadioGroupItem value="homeowner" id="homeowner" className="mt-1" data-testid="radio-homeowner" />
+                      <div className="flex-1">
+                        <Label htmlFor="homeowner" className="cursor-pointer flex items-center gap-2 text-base font-light text-foreground mb-1">
+                          <Home className="w-4 h-4 text-primary" />
+                          Homeowner
+                        </Label>
+                        <p className="text-sm text-muted-foreground">
+                          Receive personalized consultation and product recommendations
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </RadioGroup>
+              </div>
+
+              {/* Name Input */}
+              <div className="space-y-2">
+                <Label htmlFor="name" className="text-sm font-light text-foreground">Name</Label>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="Your full name"
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
+                  className="bg-background/50 border-border/50"
+                  data-testid="input-name"
+                />
+              </div>
+
+              {/* Email Input */}
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-sm font-light text-foreground">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="your.email@example.com"
+                  value={userEmail}
+                  onChange={(e) => setUserEmail(e.target.value)}
+                  className="bg-background/50 border-border/50"
+                  data-testid="input-email"
+                />
+              </div>
+
+              {/* Benefits Box */}
               <div className="glass-premium rounded-xl p-4 border border-primary/20">
                 <p className="text-sm text-foreground mb-2">What you'll receive:</p>
                 <ul className="text-sm text-muted-foreground space-y-1">
@@ -332,22 +403,27 @@ export default function Moodboard() {
                   </li>
                   <li className="flex items-center gap-2">
                     <div className="w-1 h-1 rounded-full bg-primary"></div>
-                    Consultation booking link
+                    {userType === "designer" ? "SmartHomeConfigurator early access" : "Personalized consultation booking"}
                   </li>
                 </ul>
               </div>
+
+              {/* Action Buttons */}
               <div className="flex gap-3">
                 <Button variant="outline" onClick={() => setShowSaveDialog(false)} className="flex-1">
                   Cancel
                 </Button>
                 <Button 
                   onClick={() => {
-                    // TODO: Implement save functionality
-                    alert(`Moodboard saved! Link sent to ${userEmail}`);
+                    // TODO: Implement save functionality with CRM integration
+                    const message = userType === "designer" 
+                      ? `Moodboard saved! Welcome to our designer program. Check ${userEmail} for SmartHomeConfigurator access.`
+                      : `Moodboard saved! Link and consultation details sent to ${userEmail}`;
+                    alert(message);
                     setShowSaveDialog(false);
                   }} 
                   className="flex-1"
-                  disabled={!userEmail}
+                  disabled={!userEmail || !userName || !userType}
                   data-testid="button-confirm-save"
                 >
                   <Save className="w-4 h-4 mr-2" />
