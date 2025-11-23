@@ -1,5 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import express from "express";
+import path from "path";
 import { storage } from "./storage";
 import { insertProductSchema } from "@shared/schema";
 import OpenAI from "openai";
@@ -10,6 +12,8 @@ const openai = new OpenAI({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Serve static files from attached_assets
+  app.use('/attached_assets', express.static(path.join(process.cwd(), 'attached_assets')));
   // AI-powered showcase search
   app.post("/api/showcase/search", async (req, res) => {
     try {
