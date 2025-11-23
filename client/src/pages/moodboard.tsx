@@ -252,46 +252,45 @@ export default function Moodboard() {
           </div>
         </section>
 
-        {/* Moodboard Section */}
+        {/* Moodboard Section - Compact */}
         {moodboardItems.length > 0 && (
-          <section className="pb-12 px-6">
+          <section className="pb-8 px-6">
             <div className="max-w-7xl mx-auto">
-              <div className="glass-heavy rounded-3xl p-8 border border-primary/30">
-                <div className="flex items-center justify-between mb-6">
+              <div className="glass-heavy rounded-2xl p-5 border border-primary/30">
+                <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h2 className="text-2xl font-light text-foreground mb-2">Your Moodboard</h2>
-                    <p className="text-sm text-muted-foreground">{moodboardItems.length} items selected</p>
+                    <h2 className="text-xl font-light text-foreground">Your Moodboard</h2>
+                    <p className="text-xs text-muted-foreground">{moodboardItems.length} items selected</p>
                   </div>
-                  <div className="flex gap-3">
-                    <Button variant="outline" onClick={() => setMoodboardItems([])} data-testid="button-clear-board">
-                      <Trash2 className="w-4 h-4 mr-2" />
-                      Clear All
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setMoodboardItems([])} data-testid="button-clear-board">
+                      <Trash2 className="w-3 h-3 mr-1" />
+                      Clear
                     </Button>
-                    <Button onClick={handleSave} data-testid="button-save-board">
-                      <Save className="w-4 h-4 mr-2" />
+                    <Button size="sm" onClick={handleSave} data-testid="button-save-board">
+                      <Save className="w-3 h-3 mr-1" />
                       Save & Share
                     </Button>
                   </div>
                 </div>
                 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
                   {moodboardItems.map((item) => (
                     <div key={item.id} className="relative group">
                       <Card className="overflow-hidden border-primary/20 hover-elevate transition-all">
                         <CardContent className="p-0">
-                          <div className="relative h-40">
+                          <div className="relative h-24">
                             <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                             <button
                               onClick={() => removeFromMoodboard(item.id)}
-                              className="absolute top-2 right-2 w-8 h-8 rounded-full bg-destructive/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                              className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                               data-testid={`button-remove-${item.id}`}
                             >
-                              <X className="w-4 h-4 text-white" />
+                              <X className="w-3 h-3 text-white" />
                             </button>
                           </div>
-                          <div className="p-3">
-                            <p className="text-sm font-light text-foreground line-clamp-1">{item.name}</p>
-                            <Badge variant="outline" className="text-xs mt-1 border-primary/20">{item.brand}</Badge>
+                          <div className="p-2">
+                            <p className="text-xs font-light text-foreground line-clamp-1">{item.name}</p>
                           </div>
                         </CardContent>
                       </Card>
