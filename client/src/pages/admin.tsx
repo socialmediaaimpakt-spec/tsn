@@ -36,45 +36,8 @@ const productBrands = [
   "Other"
 ];
 
-// Hardcoded list of available images in attached_assets
-const availableImages = [
-  "27_BASALTE_EVEPLUS_01072024_LR_2051 (met scherm)_1763799683921.jpg",
-  "62c7025dde67722dd38d5433_Frame 175883_1_1763806464548.png",
-  "AURA-WHITE_1763791815463.png",
-  "AURA_NEW_WAVES-3D-RING-IMAGE-3_1763791815463.jpg",
-  "basalte-home-hero-big_1763801678336.jpg",
-  "C SEED N1_30_1763798811502.jpg",
-  "C SEED N1_31_1763798811503.jpg",
-  "CANVAS_1763815364382.png",
-  "fibonacci-scene-big_1763801486005.jpg",
-  "final_composite_glow_clean_1763808587976.png",
-  "lutron-3672936_luxury_portfolio_brochure-images-109_1763798644206.jpg",
-  "image_1763796109259.png",
-  "image_1763796389861.png",
-  "image_1763796572148.png",
-  "image_1763797036818.png",
-  "image_1763797158810.png",
-  "image_1763797195308.png",
-  "image_1763797367335.png",
-  "image_1763797407305.png",
-  "image_1763797738358.png",
-  "image_1763797792872.png",
-  "image_1763797896477.png",
-  "image_1763798019256.png",
-  "image_1763798112095.png",
-  "image_1763798259331.png",
-  "image_1763799786443.png",
-  "image_1763803106403.png",
-  "image_1763803696644.png",
-  "image_1763805642927.png",
-  "image_1763805912181.png",
-  "image_1763807573659.png",
-  "image_1763808525190.png",
-  "image_1763888839562.png",
-  "image_1763889143481.png",
-  "image_1763891515174.png",
-  "image_1763891579342.png"
-];
+// Product images are stored in attached_assets/products/
+// Fetch dynamically from API
 
 interface ProductFormData {
   name: string;
@@ -114,6 +77,10 @@ export default function Admin() {
 
   const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
+  });
+
+  const { data: availableImages = [] } = useQuery<string[]>({
+    queryKey: ["/api/product-images"],
   });
 
   const createMutation = useMutation({
@@ -180,7 +147,7 @@ export default function Admin() {
     try {
       const fullImageUrl = imageUrl.startsWith('http') 
         ? imageUrl 
-        : `${window.location.origin}/attached_assets/${imageUrl}`;
+        : `${window.location.origin}/attached_assets/products/${imageUrl}`;
       
       const response = await apiRequest("POST", "/api/remove-background", {
         imageUrl: fullImageUrl
@@ -307,7 +274,7 @@ export default function Admin() {
 
   const handleSelectImage = async (image: string) => {
     setSelectedImage(image);
-    const imagePath = `/attached_assets/${image}`;
+    const imagePath = `/attached_assets/products/${image}`;
     
     // Compute aspect ratio and orientation
     const img = new Image();
@@ -456,7 +423,7 @@ export default function Admin() {
                     const showingOriginal = showOriginal[image];
                     const currentSrc = (hasProcessed && !showingOriginal) 
                       ? processedImages[image] 
-                      : `/attached_assets/${image}`;
+                      : `/attached_assets/products/${image}`;
                     
                     return (
                       <div key={image} className="relative group">
@@ -658,7 +625,7 @@ export default function Admin() {
                     const showingOriginal = showOriginal[image];
                     const currentSrc = (hasProcessed && !showingOriginal) 
                       ? processedImages[image] 
-                      : `/attached_assets/${image}`;
+                      : `/attached_assets/products/${image}`;
                     
                     return (
                       <div key={image} className="relative group">

@@ -126,6 +126,31 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
+  // List available product images
+  app.get("/api/product-images", async (req, res) => {
+    try {
+      const fs = await import("fs/promises");
+      const productsDir = path.join(process.cwd(), "attached_assets", "products");
+      
+      // Ensure directory exists
+      try {
+        await fs.access(productsDir);
+      } catch {
+        return res.json([]);
+      }
+      
+      const files = await fs.readdir(productsDir);
+      const imageFiles = files.filter((file) => 
+        /\.(jpg|jpeg|png|gif|webp|avif)$/i.test(file)
+      );
+      
+      res.json(imageFiles);
+    } catch (error: any) {
+      console.error("Error listing product images:", error);
+      res.status(500).json({ error: error.message || "Failed to list images" });
+    }
+  });
+
   // Background removal endpoint
   app.post("/api/remove-background", async (req, res) => {
     try {
