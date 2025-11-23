@@ -9,9 +9,24 @@ import { removeBackground } from "./photoroom";
 import fetch from "node-fetch";
 import sharp from "sharp";
 import { scrapeProductPage } from "./scraper";
+import { extractProductDataFromPDF } from "./pdf-extractor";
+import multer from "multer";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
+});
+
+// Configure multer for memory storage (no disk writes)
+const upload = multer({ 
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf') {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PDF files are allowed'));
+    }
+  }
 });
 
 // Helper function to recursively scan directory for image files
@@ -374,6 +389,46 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         statusCode = 400;
       } else if (message.includes('Could not extract')) {
         statusCode = 422;
+      }
+      
+      res.status(statusCode).json({ 
+        error: message,
+        details: error.toString()
+      });
+    }
+  });
+
+  // PDF brochure extraction endpoint
+  app.post("/api/extract-from-pdf", upload.single('pdf'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "PDF file is required" });
+      }
+
+      // Parse optional product context from request body
+      const productContext = {
+        name: req.body.name,
+        brand: req.body.brand,
+        category: req.body.category
+      };
+
+      // Extract product data from PDF
+      const extractedData = await extractProductDataFromPDF(
+        req.file.buffer,
+        productContext
+      );
+
+      res.json(extractedData);
+    } catch (error: any) {
+      console.error("PDF extraction error:", error);
+      
+      let statusCode = 500;
+      let message = error.message || "PDF extraction failed";
+      
+      if (message.includes('Could not extract meaningful text')) {
+        statusCode = 422;
+      } else if (message.includes('OPENAI_API_KEY')) {
+        statusCode = 500;
       }
       
       res.status(statusCode).json({ 
