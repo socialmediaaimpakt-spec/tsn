@@ -58,7 +58,7 @@ export default function Admin() {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [selectedImage, setSelectedImage] = useState("");
+  const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [formData, setFormData] = useState<ProductFormData>({
     name: "",
     brand: "",
@@ -212,9 +212,10 @@ export default function Admin() {
       tags: [],
       featured: false
     });
-    setSelectedImage("");
+    setSelectedImages([]);
     setTagInput("");
     setSelectedProduct(null);
+    setPdfFile(null);
   };
 
   const handleCreateProduct = () => {
