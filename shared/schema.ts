@@ -76,6 +76,8 @@ export const products = pgTable("products", {
   category: text("category").notNull(),
   description: text("description").notNull(),
   images: text("images").array().notNull().default(sql`'{}'::text[]`),
+  orientation: text("orientation"),
+  aspectRatio: text("aspect_ratio"),
   sku: text("sku"),
   manufacturerUrl: text("manufacturer_url"),
   specSheetUrl: text("spec_sheet_url"),

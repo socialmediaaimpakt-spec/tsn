@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import type { Product } from "@shared/schema";
+import { resolveMoodboardLayout } from "@/lib/moodboardLayout";
 
 interface MoodboardPreviewProps {
   products: Product[];
@@ -8,6 +9,8 @@ interface MoodboardPreviewProps {
 }
 
 export default function MoodboardPreview({ products, userName, userEmail }: MoodboardPreviewProps) {
+  const layoutSlots = resolveMoodboardLayout(products);
+  
   const formatDate = () => {
     return new Date().toLocaleDateString('en-US', { 
       month: 'long', 
@@ -50,14 +53,14 @@ export default function MoodboardPreview({ products, userName, userEmail }: Mood
         </div>
 
         {/* Product Grid */}
-        <div className="grid grid-cols-3 gap-4 mb-8 min-h-[800px]">
-          {products.slice(0, 9).map((product, index) => (
+        <div className="grid grid-cols-3 gap-4 mb-8 min-h-[800px] grid-flow-dense">
+          {layoutSlots.map(({ product, gridColumn, gridRow }) => (
             <div 
               key={product.id}
               className="glass-premium rounded-xl overflow-hidden border border-primary/20 flex flex-col"
               style={{
-                gridColumn: index === 0 ? 'span 2' : 'span 1',
-                gridRow: index === 0 ? 'span 2' : 'span 1'
+                gridColumn,
+                gridRow
               }}
             >
               <div className="relative flex-1 min-h-0 bg-background/10">
