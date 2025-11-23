@@ -243,21 +243,40 @@ export async function scrapeProductPage(
     throw new Error('Scraping disallowed by robots.txt');
   }
 
-  // Fetch the page
+  // Fetch the page with realistic browser headers
   let html: string;
   try {
     const response = await axios.get(url, {
       timeout,
       headers: {
-        'User-Agent': 'TrescentBot/1.0 (Smart Home Product Aggregator)',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.5'
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Accept-Encoding': 'gzip, deflate, br',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+        'Sec-Ch-Ua': '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"',
+        'Sec-Ch-Ua-Mobile': '?0',
+        'Sec-Ch-Ua-Platform': '"macOS"',
+        'Sec-Fetch-Dest': 'document',
+        'Sec-Fetch-Mode': 'navigate',
+        'Sec-Fetch-Site': 'none',
+        'Sec-Fetch-User': '?1',
+        'Upgrade-Insecure-Requests': '1'
       },
       maxContentLength: 5 * 1024 * 1024, // 5MB limit
       validateStatus: (status) => status === 200
     });
     html = response.data;
   } catch (error: any) {
+    // Provide more specific error messages
+    if (error.response?.status === 403) {
+      throw new Error(`Website blocks automated requests (403 Forbidden). This manufacturer uses anti-bot protection. Please enter product details manually.`);
+    } else if (error.response?.status === 429) {
+      throw new Error(`Rate limited (429). Too many requests to this website. Please try again later.`);
+    } else if (error.code === 'ECONNABORTED') {
+      throw new Error(`Request timeout. The website took too long to respond.`);
+    }
     throw new Error(`Failed to fetch page: ${error.message}`);
   }
 
