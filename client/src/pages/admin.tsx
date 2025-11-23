@@ -290,12 +290,30 @@ export default function Admin() {
 
   const handleEditClick = (product: Product) => {
     setSelectedProduct(product);
+    
+    // Clean up duplicate images (if both original and _nobg version exist, keep only _nobg)
+    const cleanedImages = (product.images || []).filter((img, index, arr) => {
+      const filename = img.split('/').pop() || '';
+      const withoutExt = filename.replace(/\.[^/.]+$/, '');
+      const nobgFilename = withoutExt.replace(/_nobg$/, '') + '_nobg';
+      
+      // If this is an original image and a _nobg version exists, skip it
+      if (!filename.includes('_nobg')) {
+        const hasNobgVersion = arr.some(other => {
+          const otherFilename = other.split('/').pop() || '';
+          return otherFilename.startsWith(nobgFilename);
+        });
+        if (hasNobgVersion) return false;
+      }
+      return true;
+    });
+    
     setFormData({
       name: product.name,
       brand: product.brand,
       category: product.category,
       description: product.description,
-      images: product.images || [],
+      images: cleanedImages,
       orientation: product.orientation || "square",
       aspectRatio: product.aspectRatio || "1.0",
       manufacturerUrl: product.manufacturerUrl || "",
@@ -303,7 +321,7 @@ export default function Admin() {
       tags: product.tags,
       featured: product.featured
     });
-    setSelectedImages(product.images?.map(img => img.replace('/attached_assets/products/', '')) || []);
+    setSelectedImages(cleanedImages.map(img => img.replace('/attached_assets/products/', '')));
     setShowEditDialog(true);
   };
 
@@ -341,12 +359,29 @@ export default function Admin() {
       const currentImagePaths = prevData.images || [];
       let newImages: string[];
       
-      if (currentImagePaths.some(path => path.endsWith(image))) {
-        // Remove image
-        newImages = currentImagePaths.filter(path => !path.endsWith(image));
+      // If selecting a processed version, remove BOTH the original and processed from the list first
+      if (hasProcessedVersion) {
+        const originalPath = `/attached_assets/products/${image}`;
+        const processedFilename = imagePath.split('/').pop();
+        
+        newImages = currentImagePaths.filter(path => 
+          !path.endsWith(image) && // Remove original
+          !path.endsWith(processedFilename!) // Remove processed if already there
+        );
+        
+        // Then add the processed version
+        if (!currentImagePaths.some(path => path === imagePath)) {
+          newImages = [...newImages, imagePath];
+        }
       } else {
-        // Add image
-        newImages = [...currentImagePaths, imagePath];
+        // Normal toggle behavior for non-processed images
+        if (currentImagePaths.some(path => path.endsWith(image))) {
+          // Remove image
+          newImages = currentImagePaths.filter(path => !path.endsWith(image));
+        } else {
+          // Add image
+          newImages = [...currentImagePaths, imagePath];
+        }
       }
       
       return {
