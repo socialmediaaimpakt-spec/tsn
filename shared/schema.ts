@@ -130,17 +130,13 @@ export const moodboards = pgTable("moodboards", {
   productIds: text("product_ids").array().notNull().default(sql`'{}'::text[]`),
   productData: text("product_data"), // JSON string of full product data with selected images
   
-  // PDF Generation
-  pdfGenerated: boolean("pdf_generated").default(false),
-  pdfUrl: text("pdf_url"),
+  // AURA Processing Status (PDF/Email handled by AURA backend)
+  auraProcessed: boolean("aura_processed").default(false),
+  auraProcessedAt: timestamp("aura_processed_at"),
   
-  // Email Status
-  emailSent: boolean("email_sent").default(false),
-  emailSentAt: timestamp("email_sent_at"),
-  
-  // Lead Status
-  status: text("status").default("new").notNull(), // "new", "contacted", "qualified", "lost"
-  notes: text("notes"),
+  // CRM Status (managed by AURA)
+  crmStatus: text("crm_status").default("new").notNull(), // "new", "contacted", "qualified", "lost"
+  crmNotes: text("crm_notes"),
   
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -150,10 +146,8 @@ export const insertMoodboardSchema = createInsertSchema(moodboards).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
-  pdfGenerated: true,
-  pdfUrl: true,
-  emailSent: true,
-  emailSentAt: true,
+  auraProcessed: true,
+  auraProcessedAt: true,
 });
 
 export type InsertMoodboard = z.infer<typeof insertMoodboardSchema>;
