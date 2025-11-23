@@ -11,10 +11,14 @@ interface ExtractedProductData {
  * Extract text from PDF buffer
  */
 async function extractTextFromPDF(pdfBuffer: Buffer): Promise<string> {
-  // Dynamic import for CommonJS module
-  const pdfParse = (await import('pdf-parse')).default;
-  const data = await pdfParse(pdfBuffer);
-  return data.text;
+  // Dynamic import for ESM module - pdf-parse v2+ uses named exports
+  const { PDFParse } = await import('pdf-parse');
+  
+  // Create parser instance with buffer data
+  const parser = new PDFParse({ data: pdfBuffer });
+  const result = await parser.getText();
+  
+  return result.text;
 }
 
 /**
@@ -85,10 +89,10 @@ Be concise and accurate. Only include information explicitly stated in the docum
 
   const result = JSON.parse(completion.choices[0].message.content || '{}');
   
+  // Return structured data without raw text to avoid leaking brochure content
   return {
     description: result.description || '',
     tags: result.tags || [],
-    specs: result.specs || {},
-    rawText: truncatedText // Include raw text for debugging
+    specs: result.specs || {}
   };
 }

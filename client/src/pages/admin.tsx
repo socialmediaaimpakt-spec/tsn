@@ -428,6 +428,14 @@ export default function Admin() {
         tags: data.tags && data.tags.length > 0 ? data.tags : prevData.tags
       }));
 
+      // Clear PDF file after successful extraction
+      if (autofillMethod === "pdf") {
+        setPdfFile(null);
+        // Reset file input
+        const fileInput = document.getElementById('pdf-upload') as HTMLInputElement;
+        if (fileInput) fileInput.value = '';
+      }
+
     } catch (error: any) {
       console.error("Autofill error:", error);
       const methodName = autofillMethod === "visual" ? "Visual analysis" : 
