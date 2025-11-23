@@ -736,20 +736,24 @@ export default function Admin() {
                         </Button>
                       </>
                     )}
-                    {Object.values(selectedForBgRemoval).some(v => v) && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          const imagesToProcess = Object.keys(selectedForBgRemoval).filter(img => selectedForBgRemoval[img]);
-                          imagesToProcess.forEach(img => handleRemoveBackground(img));
-                        }}
-                        className="h-7 text-xs"
-                        data-testid="button-process-selected"
-                      >
-                        Process Selected ({Object.values(selectedForBgRemoval).filter(v => v).length})
-                      </Button>
+                    {processingImage && (
+                      <Badge variant="secondary" className="text-xs">
+                        Processing...
+                      </Badge>
                     )}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const imagesToProcess = Object.keys(selectedForBgRemoval).filter(img => selectedForBgRemoval[img]);
+                        imagesToProcess.forEach(img => handleRemoveBackground(img));
+                      }}
+                      disabled={!Object.values(selectedForBgRemoval).some(v => v) || !!processingImage}
+                      className="h-7 text-xs"
+                      data-testid="button-process-selected"
+                    >
+                      Remove BG ({Object.values(selectedForBgRemoval).filter(v => v).length})
+                    </Button>
                   </div>
                 </div>
                 {unusedImages.length === 0 ? (
@@ -1060,7 +1064,12 @@ export default function Admin() {
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <Label className="text-sm font-light">Product Image</Label>
-                  {Object.values(selectedForBgRemoval).some(v => v) && (
+                  <div className="flex items-center gap-2">
+                    {processingImage && (
+                      <Badge variant="secondary" className="text-xs">
+                        Processing...
+                      </Badge>
+                    )}
                     <Button
                       size="sm"
                       variant="outline"
@@ -1068,12 +1077,13 @@ export default function Admin() {
                         const imagesToProcess = Object.keys(selectedForBgRemoval).filter(img => selectedForBgRemoval[img]);
                         imagesToProcess.forEach(img => handleRemoveBackground(img));
                       }}
+                      disabled={!Object.values(selectedForBgRemoval).some(v => v) || !!processingImage}
                       className="h-7 text-xs"
                       data-testid="button-edit-process-selected"
                     >
-                      Process Selected ({Object.values(selectedForBgRemoval).filter(v => v).length})
+                      Remove BG ({Object.values(selectedForBgRemoval).filter(v => v).length})
                     </Button>
-                  )}
+                  </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 max-h-[500px] overflow-y-auto pr-2">
                   {availableImages.map((image) => {
