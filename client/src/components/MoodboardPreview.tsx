@@ -60,11 +60,11 @@ export default function MoodboardPreview({ products, userName, userEmail }: Mood
                 gridRow: index === 0 ? 'span 2' : 'span 1'
               }}
             >
-              <div className="relative flex-1 min-h-0">
+              <div className="relative flex-1 min-h-0 bg-background/10">
                 <img 
                   src={product.images[0]} 
                   alt={product.name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain p-3"
                 />
                 <div className="absolute top-2 right-2">
                   <Badge className="bg-primary/90 backdrop-blur-sm border-primary/30 text-xs">

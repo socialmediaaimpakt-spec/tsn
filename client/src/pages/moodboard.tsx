@@ -193,8 +193,8 @@ export default function Moodboard() {
                     <div key={item.id} className="relative group">
                       <Card className="overflow-hidden border-primary/20 hover-elevate transition-all">
                         <CardContent className="p-0">
-                          <div className="relative h-24">
-                            <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
+                          <div className="relative h-24 bg-background/30">
+                            <img src={item.images[0]} alt={item.name} className="w-full h-full object-contain p-2" />
                             <button
                               onClick={() => removeFromMoodboard(item.id)}
                               className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
@@ -277,11 +277,11 @@ export default function Moodboard() {
               {filteredProducts.map((product) => (
                 <Card key={product.id} className="overflow-hidden border-border/40 hover-elevate transition-all group" data-testid={`card-product-${product.id}`}>
                   <CardContent className="p-0">
-                    <div className="relative h-48 overflow-hidden">
+                    <div className="relative h-48 overflow-hidden bg-background/30">
                       <img 
                         src={product.images[0]} 
                         alt={product.name} 
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                        className="w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105" 
                       />
                       <div className="absolute top-3 right-3">
                         <Badge className="bg-primary/90 backdrop-blur-sm border-primary/30">
@@ -326,15 +326,15 @@ export default function Moodboard() {
 
         {/* Moodboard Preview Dialog */}
         <Dialog open={showPreview} onOpenChange={setShowPreview}>
-          <DialogContent className="max-w-4xl max-h-[95vh] overflow-y-auto glass-heavy border-border/40 p-8" data-testid="dialog-preview">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-light mb-2">Your Moodboard Preview</DialogTitle>
-              <DialogDescription className="text-muted-foreground mb-4">
+          <DialogContent className="max-w-4xl max-h-[90vh] glass-heavy border-border/40 p-6" data-testid="dialog-preview">
+            <DialogHeader className="pb-3">
+              <DialogTitle className="text-xl font-light">Your Moodboard Preview</DialogTitle>
+              <DialogDescription className="text-sm text-muted-foreground">
                 This is how your curated moodboard will look when shared or exported.
               </DialogDescription>
             </DialogHeader>
             
-            <div className="bg-white rounded-lg overflow-hidden shadow-2xl">
+            <div className="bg-white rounded-lg overflow-auto shadow-2xl max-h-[calc(90vh-180px)]">
               <MoodboardPreview 
                 products={moodboardItems} 
                 userName={userName || undefined}
@@ -342,7 +342,7 @@ export default function Moodboard() {
               />
             </div>
 
-            <div className="flex gap-3 mt-6">
+            <div className="flex gap-3 mt-4">
               <Button variant="outline" onClick={() => setShowPreview(false)} className="flex-1">
                 Close
               </Button>
