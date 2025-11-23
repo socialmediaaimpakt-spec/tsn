@@ -8,7 +8,18 @@ Trescent Lifestyles is a luxury smart home website showcasing **Architectural In
 
 ## Recent Changes (November 22, 2025)
 
-### Latest Updates (Session 2)
+### Latest Updates (Session 3 - AI-Powered Showcase)
+- **AI-Powered Showcase Page**: Created interactive portfolio gallery at `/showcase`
+  - Natural language search using OpenAI GPT-4o-mini integration
+  - 8 filterable project categories (Lighting, Home Theater, Audio, Climate, Security, etc.)
+  - Glass morphism project cards with hover effects
+  - Modal lightbox for full project details
+  - Sample portfolio: 8 prestigious projects (Lutron, Steinway Lyngdorf, C SEED, Crestron, Basalte, Sonos)
+  - AI understands queries like "luxury home theaters" or "complete automation for large estates"
+- **Navigation**: Added "Showcase" link to main navbar
+- **OpenAI Integration**: Set up Replit AI Integrations for cost-efficient AI features (billed to credits, no API key needed)
+
+### Earlier Updates (Session 2)
 - **Header Enhancement**: Changed "Trescent" to "TRESCENT" in all caps for bolder brand presence
 - **Navigation**: Logo and "Intelligence" link now route to homepage
 - **About Page Optimizations**:
