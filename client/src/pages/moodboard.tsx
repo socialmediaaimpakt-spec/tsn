@@ -77,14 +77,13 @@ export default function Moodboard() {
       return await apiRequest("POST", "/api/moodboards", data);
     },
     onSuccess: (data) => {
-      const effectiveClientName = userType === "homeowner" ? userName : clientName;
       let message = "";
       if (userType === "designer") {
-        message = `Your client's moodboard for ${projectName || "this project"} has been saved. Our AURA team will review and reach out within 24 hours with a comprehensive proposal.`;
+        message = `Perfect! Your client's moodboard for ${projectName || "this project"} has been saved. Our AURA team will generate a magazine-style PDF proposal and email it to both you and ${clientName || "your client"} within 24 hours.`;
       } else if (sendToDesigner) {
-        message = `Your moodboard has been sent to ${designerName} at ${designerEmail}. You'll receive a copy at ${userEmail}. Our AURA team will coordinate with your designer.`;
+        message = `Thank you! Your moodboard has been saved and will be shared with ${designerName} at ${designerEmail}. Our AURA team will send you both a professional PDF proposal and coordinate next steps.`;
       } else {
-        message = `Your moodboard and consultation details have been received. Our AURA team will review your ${effectiveClientName ? effectiveClientName + "'s " : ""}project and reach out within 24 hours.`;
+        message = `Thank you! Your moodboard and project details have been received. Our AURA team will create a personalized PDF proposal and email it to ${userEmail} within 24 hours.`;
       }
       
       setSuccessMessage(message);
