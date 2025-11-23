@@ -8,6 +8,7 @@ import OpenAI from "openai";
 import { removeBackground } from "./photoroom";
 import fetch from "node-fetch";
 import sharp from "sharp";
+import { scrapeProductPage } from "./scraper";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -330,6 +331,53 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       console.error("AI autofill error:", error);
       res.status(500).json({ 
         error: error.message || "Autofill failed",
+        details: error.toString()
+      });
+    }
+  });
+
+  // Web scraping endpoint for product data extraction
+  app.post("/api/scrape-product", async (req, res) => {
+    try {
+      const { url, useAI } = req.body;
+
+      if (!url || typeof url !== "string") {
+        return res.status(400).json({ error: "URL is required" });
+      }
+
+      // Validate URL format
+      try {
+        new URL(url);
+      } catch {
+        return res.status(400).json({ error: "Invalid URL format" });
+      }
+
+      // Scrape the product page
+      const scrapedData = await scrapeProductPage(url, { 
+        useAI: useAI === true,
+        timeout: 15000 
+      });
+
+      res.json(scrapedData);
+    } catch (error: any) {
+      console.error("Scraping error:", error);
+      
+      // Provide helpful error messages
+      let statusCode = 500;
+      let message = error.message || "Scraping failed";
+      
+      if (message.includes('not in allowlist')) {
+        statusCode = 403;
+      } else if (message.includes('robots.txt')) {
+        statusCode = 403;
+      } else if (message.includes('Failed to fetch')) {
+        statusCode = 400;
+      } else if (message.includes('Could not extract')) {
+        statusCode = 422;
+      }
+      
+      res.status(statusCode).json({ 
+        error: message,
         details: error.toString()
       });
     }
