@@ -43,6 +43,46 @@ Trescent Lifestyles is a luxury smart home website showcasing **Architectural In
 - Celebrity clients: Shah Rukh Khan, Ranbir Kapoor, Alia Bhatt, Akshay Kumar, Shahid Kapoor, Shilpa Shetty, Twinkle Khanna
 - Corporate clients: Orbit, Lupin Pharma, ISPAT, Kamala Group, Zee, Emami
 
+## Color Scheme Documentation
+
+### Fractalized Navy & Electric Blue Palette
+
+**Primary Blues:**
+- **Electric Cyan/Blue (Primary)**: `HSL(200, 100%, 60%)` - `#00C8FF`
+  - Used for: Brand accents, interactive elements, gradients, glows
+  - Appears as the vibrant cyan-blue in "Trescent 2.0" text and button highlights
+
+**Navy Background Layers:**
+- **Deep Navy (Background)**: `HSL(220, 45%, 8%)` - `#0A1120` (light mode) / `HSL(220, 25%, 3%)` - `#050911` (dark mode)
+  - The darkest base layer
+- **Card Navy**: `HSL(220, 40%, 10%)` - `#0D1528` (light) / `HSL(220, 20%, 5%)` - `#070B11` (dark)
+  - Glass morphism cards and elevated surfaces
+- **Border Navy**: `HSL(220, 35%, 15%)` - `#131F33` (light) / `HSL(220, 15%, 12%)` - `#0F1419` (dark)
+  - Subtle borders and dividers
+
+**Accent & Supporting Colors:**
+- **Dark Accent Blue**: `HSL(200, 95%, 25%)` - `#013240` (light) / `HSL(195, 95%, 16%)` - `#012029` (dark)
+  - Darker blue for hover states and backgrounds
+- **Text Foreground**: `HSL(210, 30%, 96%)` - `#EFF3F7` (light) / `HSL(200, 15%, 95%)` - `#EEEFF1` (dark)
+  - Off-white with subtle blue tint for main text
+- **Muted Text**: `HSL(220, 20%, 60%)` - `#8A97AD` (light) / `HSL(220, 12%, 70%)` - `#ADB2BA` (dark)
+  - Gray-blue for secondary text and descriptions
+
+**Special Effects:**
+- **Gradient Formula**: `from-primary via-cyan-300 to-primary`
+  - Creates the signature electric shimmer on "Trescent 2.0" and "20 YEARS"
+  - Blends electric cyan with lighter cyan in the middle
+- **Glow Effect**: `rgba(0, 200, 255, 0.15)` to `rgba(0, 200, 255, 0.25)`
+  - Soft cyan glow around interactive elements
+  - Electric blue aura effect
+
+**Glass Morphism:**
+- Semi-transparent white overlays: `rgba(255, 255, 255, 0.03)` to `0.05`
+- Backdrop blur: 24px-32px for premium depth
+- Subtle white borders: `rgba(255, 255, 255, 0.1)` to `0.12`
+
+This palette creates a futuristic, crypto-tech aesthetic with deep navy foundations and electric cyan accents, perfectly suited for luxury smart home technology.
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
