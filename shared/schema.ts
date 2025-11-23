@@ -68,13 +68,14 @@ export const insertPasswordResetSchema = createInsertSchema(passwordResets).omit
 export type InsertPasswordReset = z.infer<typeof insertPasswordResetSchema>;
 export type PasswordReset = typeof passwordResets.$inferSelect;
 
-// Products for Moodboard
+// Products for Moodboard (Base Product Info)
 export const products = pgTable("products", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   brand: text("brand").notNull(),
   category: text("category").notNull(),
   description: text("description").notNull(),
+  // Legacy fields - kept for backward compatibility with existing products
   images: text("images").array().notNull().default(sql`'{}'::text[]`),
   orientation: text("orientation"),
   aspectRatio: text("aspect_ratio"),
@@ -87,9 +88,36 @@ export const products = pgTable("products", {
   priceTier: text("price_tier"),
   tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
   featured: boolean("featured").default(false).notNull(),
+  // New field to indicate if product has multiple finish variants
+  hasVariants: boolean("has_variants").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+// Product Variants (Finishes) - e.g., "Soft Copper", "Black", "White"
+export const productVariants = pgTable("product_variants", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: varchar("product_id").notNull().references(() => products.id, { onDelete: 'cascade' }),
+  finishName: text("finish_name").notNull(), // e.g., "Soft Copper", "Black", "White"
+  images: text("images").array().notNull().default(sql`'{}'::text[]`),
+  orientation: text("orientation"),
+  aspectRatio: text("aspect_ratio"),
+  sku: text("sku"), // Variant-specific SKU if different
+  isDefault: boolean("is_default").default(false).notNull(), // Which variant to show first
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Relations
+export const productsRelations = relations(products, ({ many }) => ({
+  variants: many(productVariants),
+}));
+
+export const productVariantsRelations = relations(productVariants, ({ one }) => ({
+  product: one(products, {
+    fields: [productVariants.productId],
+    references: [products.id],
+  }),
+}));
 
 export const insertProductSchema = createInsertSchema(products).omit({
   id: true,
@@ -97,8 +125,15 @@ export const insertProductSchema = createInsertSchema(products).omit({
   updatedAt: true,
 });
 
+export const insertProductVariantSchema = createInsertSchema(productVariants).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type Product = typeof products.$inferSelect;
+export type InsertProductVariant = z.infer<typeof insertProductVariantSchema>;
+export type ProductVariant = typeof productVariants.$inferSelect;
 
 // Moodboards for client presentations
 export const moodboards = pgTable("moodboards", {

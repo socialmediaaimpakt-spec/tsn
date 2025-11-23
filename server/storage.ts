@@ -7,12 +7,15 @@ import {
   type InsertPasswordReset,
   type Product,
   type InsertProduct,
+  type ProductVariant,
+  type InsertProductVariant,
   type Moodboard,
   type InsertMoodboard,
   users, 
   projects,
   passwordResets,
   products,
+  productVariants,
   moodboards
 } from "@shared/schema";
 import { db } from "./db";
@@ -44,6 +47,14 @@ export interface IStorage {
   createProduct(product: InsertProduct): Promise<Product>;
   updateProduct(id: string, product: Partial<InsertProduct>): Promise<Product>;
   deleteProduct(id: string): Promise<void>;
+  
+  // Product Variant methods
+  getProductVariants(productId: string): Promise<ProductVariant[]>;
+  getProductVariant(id: string): Promise<ProductVariant | undefined>;
+  createProductVariant(variant: InsertProductVariant): Promise<ProductVariant>;
+  updateProductVariant(id: string, variant: Partial<InsertProductVariant>): Promise<ProductVariant>;
+  deleteProductVariant(id: string): Promise<void>;
+  deleteProductVariants(productId: string): Promise<void>;
   
   // Moodboard methods
   getAllMoodboards(): Promise<Moodboard[]>;
@@ -166,6 +177,45 @@ export class DatabaseStorage implements IStorage {
 
   async deleteProduct(id: string): Promise<void> {
     await db.delete(products).where(eq(products.id, id));
+  }
+
+  // Product Variant methods
+  async getProductVariants(productId: string): Promise<ProductVariant[]> {
+    return await db
+      .select()
+      .from(productVariants)
+      .where(eq(productVariants.productId, productId))
+      .orderBy(desc(productVariants.isDefault), desc(productVariants.createdAt));
+  }
+
+  async getProductVariant(id: string): Promise<ProductVariant | undefined> {
+    const [variant] = await db.select().from(productVariants).where(eq(productVariants.id, id));
+    return variant || undefined;
+  }
+
+  async createProductVariant(insertVariant: InsertProductVariant): Promise<ProductVariant> {
+    const [variant] = await db
+      .insert(productVariants)
+      .values(insertVariant)
+      .returning();
+    return variant;
+  }
+
+  async updateProductVariant(id: string, updateData: Partial<InsertProductVariant>): Promise<ProductVariant> {
+    const [variant] = await db
+      .update(productVariants)
+      .set(updateData)
+      .where(eq(productVariants.id, id))
+      .returning();
+    return variant;
+  }
+
+  async deleteProductVariant(id: string): Promise<void> {
+    await db.delete(productVariants).where(eq(productVariants.id, id));
+  }
+
+  async deleteProductVariants(productId: string): Promise<void> {
+    await db.delete(productVariants).where(eq(productVariants.productId, productId));
   }
 
   // Moodboard methods

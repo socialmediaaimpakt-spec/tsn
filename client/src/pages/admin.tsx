@@ -51,6 +51,16 @@ interface ProductFormData {
   specSheetUrl?: string;
   tags: string[];
   featured: boolean;
+  hasVariants: boolean;
+}
+
+interface VariantFormData {
+  id?: string;
+  finishName: string;
+  images: string[];
+  orientation?: string;
+  aspectRatio?: string;
+  isDefault: boolean;
 }
 
 export default function Admin() {
@@ -68,7 +78,8 @@ export default function Admin() {
     orientation: "square",
     aspectRatio: "1.0",
     tags: [],
-    featured: false
+    featured: false,
+    hasVariants: false
   });
   const [tagInput, setTagInput] = useState("");
   const [processingImage, setProcessingImage] = useState<string | null>(null);
@@ -79,6 +90,7 @@ export default function Admin() {
   const [autofillMethod, setAutofillMethod] = useState<"visual" | "webscrape" | "pdf">("pdf");
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [extractedImagesFilter, setExtractedImagesFilter] = useState<string[] | null>(null);
+  const [variants, setVariants] = useState<VariantFormData[]>([]);
 
   const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
@@ -236,7 +248,8 @@ export default function Admin() {
       manufacturerUrl: "",
       specSheetUrl: "",
       tags: [],
-      featured: false
+      featured: false,
+      hasVariants: false
     });
     setSelectedImages([]);
     setTagInput("");
@@ -319,7 +332,8 @@ export default function Admin() {
       manufacturerUrl: product.manufacturerUrl || "",
       specSheetUrl: product.specSheetUrl || "",
       tags: product.tags,
-      featured: product.featured
+      featured: product.featured,
+      hasVariants: product.hasVariants || false
     });
     setSelectedImages(cleanedImages.map(img => img.replace('/attached_assets/products/', '')));
     setShowEditDialog(true);
