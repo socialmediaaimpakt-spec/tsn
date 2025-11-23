@@ -40,6 +40,8 @@ export default function Moodboard() {
   const [moodboardItems, setMoodboardItems] = useState<MoodboardItem[]>([]);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
   const [saveStep, setSaveStep] = useState<1 | 2>(1);
   const [userEmail, setUserEmail] = useState("");
   const [userName, setUserName] = useState("");
@@ -173,15 +175,16 @@ export default function Moodboard() {
     
     let message = "";
     if (userType === "designer") {
-      message = `Welcome to our designer program! SmartHomeConfigurator access sent to ${userEmail}`;
+      message = `Your client's moodboard for ${projectName} has been saved and sent to ${userEmail}. Our AURA team will review and reach out within 24 hours.`;
     } else if (sendToDesigner) {
-      message = `Moodboard sent to ${designerName} (${designerEmail}) and you'll receive a copy at ${userEmail}`;
+      message = `Your moodboard has been sent to ${designerName} at ${designerEmail}. You'll receive a copy at ${userEmail}. Our AURA team will coordinate with your designer.`;
     } else {
-      message = `Thank you ${userName}! Your moodboard and consultation details have been sent to ${userEmail}`;
+      message = `Your moodboard and consultation details have been sent to ${userEmail}. Our AURA team will review your project and reach out within 24 hours.`;
     }
     
-    alert(message);
+    setSuccessMessage(message);
     setShowSaveDialog(false);
+    setShowSuccessDialog(true);
     // Reset form
     setSaveStep(1);
     setUserName("");
@@ -190,11 +193,16 @@ export default function Moodboard() {
     setSendToDesigner(false);
     setDesignerEmail("");
     setDesignerName("");
+    setClientName("");
+    setProjectName("");
+    setProjectLocation("");
+    setProjectDetails("");
     setPropertyType("");
     setPropertySize("");
     setProjectTimeline("");
     setBudgetRange("");
     setPrimaryInterests([]);
+    setMoodboardItems([]);
   };
 
   const toggleInterest = (interest: string) => {
@@ -898,6 +906,40 @@ export default function Moodboard() {
                   </div>
                 </>
               )}
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* AURA Success Dialog */}
+        <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+          <DialogContent className="glass-premium border-primary/20 max-w-lg">
+            <div className="text-center space-y-6 py-4">
+              {/* AURA Branding */}
+              <div className="flex flex-col items-center gap-3">
+                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary/20 via-cyan-400/20 to-primary/20 flex items-center justify-center shimmer-border">
+                  <Sparkles className="w-10 h-10 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-2xl font-light text-foreground mb-1">Thank you, {userName}!</h3>
+                  <p className="text-xs font-light text-muted-foreground tracking-wider uppercase">
+                    Powered by AURA
+                  </p>
+                </div>
+              </div>
+
+              {/* Success Message */}
+              <p className="text-base font-light text-muted-foreground leading-relaxed px-4">
+                {successMessage}
+              </p>
+
+              {/* Action Button */}
+              <Button 
+                onClick={() => setShowSuccessDialog(false)} 
+                className="min-w-[160px]"
+                data-testid="button-close-success"
+              >
+                Done
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
