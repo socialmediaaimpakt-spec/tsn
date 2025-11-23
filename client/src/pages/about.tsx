@@ -63,9 +63,17 @@ export default function About() {
         {/* Hero Section */}
         <section className="pt-24 pb-20 px-6">
           <div className="max-w-5xl mx-auto text-center">
-            <p className="text-xs text-muted-foreground mb-4 uppercase tracking-[0.2em] font-light">
-              EST. 2006 — 20 YEARS OF EXCELLENCE
-            </p>
+            <div className="mb-6">
+              <p className="text-xs text-muted-foreground mb-2 uppercase tracking-[0.2em] font-light">
+                EST. 2006
+              </p>
+              <p className="text-2xl md:text-3xl font-light uppercase tracking-[0.15em]">
+                <span className="bg-gradient-to-r from-primary via-cyan-300 to-primary bg-clip-text text-transparent">
+                  20 YEARS
+                </span>{" "}
+                <span className="text-foreground">OF EXCELLENCE</span>
+              </p>
+            </div>
             <h1 className="text-5xl md:text-7xl font-light mb-8 text-foreground leading-[1.1] tracking-tight" data-testid="text-about-title">
               Welcome to <span className="bg-gradient-to-r from-primary via-cyan-300 to-primary bg-clip-text text-transparent">Trescent 2.0</span>
             </h1>
