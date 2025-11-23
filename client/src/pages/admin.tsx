@@ -108,6 +108,8 @@ export default function Admin() {
     featured: false
   });
   const [tagInput, setTagInput] = useState("");
+  const [processingImage, setProcessingImage] = useState(false);
+  const [processedImages, setProcessedImages] = useState<Record<string, string>>({});
 
   const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
@@ -162,6 +164,39 @@ export default function Admin() {
       });
     }
   });
+
+  const handleRemoveBackground = async (imageUrl: string) => {
+    if (processingImage) return;
+    
+    setProcessingImage(true);
+    try {
+      const fullImageUrl = imageUrl.startsWith('http') 
+        ? imageUrl 
+        : `${window.location.origin}/attached_assets/${imageUrl}`;
+      
+      const response = await apiRequest("POST", "/api/remove-background", {
+        imageUrl: fullImageUrl
+      }) as unknown as { processedImage: string };
+      
+      setProcessedImages(prev => ({
+        ...prev,
+        [imageUrl]: response.processedImage
+      }));
+      
+      toast({ 
+        title: "Background removed!", 
+        description: "Image processed successfully. You can now use the processed version."
+      });
+    } catch (error: any) {
+      toast({ 
+        title: "Background removal failed", 
+        description: error.message || "Please try again",
+        variant: "destructive" 
+      });
+    } finally {
+      setProcessingImage(false);
+    }
+  };
 
   const resetForm = () => {
     setFormData({
@@ -399,20 +434,38 @@ export default function Admin() {
                 <Label className="text-sm font-light mb-3 block">Select Product Image</Label>
                 <div className="grid grid-cols-3 gap-2 max-h-[500px] overflow-y-auto pr-2">
                   {availableImages.map((image) => (
-                    <button
-                      key={image}
-                      onClick={() => handleSelectImage(image)}
-                      className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
-                        selectedImage === image ? 'border-primary' : 'border-border/40'
-                      }`}
-                      data-testid={`button-select-image-${image}`}
-                    >
-                      <img 
-                        src={`/attached_assets/${image}`} 
-                        alt={image}
-                        className="w-full h-full object-cover"
-                      />
-                    </button>
+                    <div key={image} className="relative group">
+                      <button
+                        onClick={() => handleSelectImage(image)}
+                        className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
+                          selectedImage === image ? 'border-primary' : 'border-border/40'
+                        }`}
+                        data-testid={`button-select-image-${image}`}
+                      >
+                        <img 
+                          src={processedImages[image] || `/attached_assets/${image}`} 
+                          alt={image}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                      {!processedImages[image] && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="absolute bottom-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity text-xs h-6 px-2"
+                          onClick={() => handleRemoveBackground(image)}
+                          disabled={processingImage}
+                          data-testid={`button-remove-bg-${image}`}
+                        >
+                          {processingImage ? "..." : "Remove BG"}
+                        </Button>
+                      )}
+                      {processedImages[image] && (
+                        <Badge variant="secondary" className="absolute top-1 right-1 text-xs">
+                          Processed
+                        </Badge>
+                      )}
+                    </div>
                   ))}
                 </div>
               </div>

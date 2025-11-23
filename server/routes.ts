@@ -5,6 +5,8 @@ import path from "path";
 import { storage } from "./storage";
 import { insertProductSchema } from "@shared/schema";
 import OpenAI from "openai";
+import { removeBackground } from "./photoroom";
+import fetch from "node-fetch";
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -121,6 +123,43 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     } catch (error: any) {
       console.error("Error deleting product:", error);
       res.status(500).json({ error: error.message || "Failed to delete product" });
+    }
+  });
+
+  // Background removal endpoint
+  app.post("/api/remove-background", async (req, res) => {
+    try {
+      const { imageUrl } = req.body;
+
+      if (!imageUrl || typeof imageUrl !== "string") {
+        return res.status(400).json({ error: "Image URL is required" });
+      }
+
+      // Fetch the image from the URL
+      const imageResponse = await fetch(imageUrl);
+      if (!imageResponse.ok) {
+        return res.status(400).json({ error: "Failed to fetch image from URL" });
+      }
+
+      const imageBuffer = await imageResponse.buffer();
+
+      // Remove background using Photoroom API
+      const processedImageBuffer = await removeBackground(imageBuffer, {
+        format: "png",
+        channels: "rgba",
+      });
+
+      // Convert buffer to base64 for easy transport
+      const base64Image = processedImageBuffer.toString("base64");
+      const dataUrl = `data:image/png;base64,${base64Image}`;
+
+      res.json({ processedImage: dataUrl });
+    } catch (error: any) {
+      console.error("Background removal error:", error);
+      res.status(500).json({ 
+        error: error.message || "Background removal failed",
+        details: error.toString()
+      });
     }
   });
 
