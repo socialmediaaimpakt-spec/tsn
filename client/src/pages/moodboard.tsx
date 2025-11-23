@@ -122,6 +122,14 @@ export default function Moodboard() {
     setSaveStep(1);
   };
 
+  const handleUserTypeChange = (type: "designer" | "homeowner") => {
+    setUserType(type);
+    // Clear clientName when switching to homeowner to prevent stale data
+    if (type === "homeowner") {
+      setClientName("");
+    }
+  };
+
   const handleNextStep = () => {
     if (userType === "homeowner") {
       setSaveStep(2);
@@ -132,11 +140,14 @@ export default function Moodboard() {
   };
 
   const handleFinalSave = () => {
+    // For homeowners, clientName is their own name (derived dynamically)
+    const effectiveClientName = userType === "homeowner" ? userName : clientName;
+    
     const leadData = {
       name: userName,
       email: userEmail,
       userType,
-      clientName,
+      clientName: effectiveClientName,
       projectName,
       projectLocation,
       projectDetails,
@@ -464,7 +475,7 @@ export default function Moodboard() {
                 products={moodboardItems} 
                 userName={userName || undefined}
                 userEmail={userEmail || undefined}
-                clientName={clientName || undefined}
+                clientName={(userType === "homeowner" ? userName : clientName) || undefined}
                 projectName={projectName || undefined}
                 projectLocation={projectLocation || undefined}
               />
@@ -505,59 +516,15 @@ export default function Moodboard() {
               
               {saveStep === 1 && (
                 <>
-              {/* Client/Project Personalization */}
-              <div className="space-y-4 p-4 glass-card rounded-lg border border-primary/20">
-                <div className="flex items-center gap-2 mb-2">
-                  <Sparkles className="w-4 h-4 text-primary" />
-                  <Label className="text-sm font-medium text-foreground">Personalize Your Moodboard</Label>
-                </div>
-                
-                <div>
-                  <Label htmlFor="client-name" className="text-xs text-muted-foreground">Client Name *</Label>
-                  <Input
-                    id="client-name"
-                    value={clientName}
-                    onChange={(e) => setClientName(e.target.value)}
-                    placeholder="e.g., Mr. & Mrs. Smith"
-                    className="mt-1"
-                    data-testid="input-client-name"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="project-name" className="text-xs text-muted-foreground">Project Name *</Label>
-                  <Input
-                    id="project-name"
-                    value={projectName}
-                    onChange={(e) => setProjectName(e.target.value)}
-                    placeholder="e.g., Mumbai Penthouse"
-                    className="mt-1"
-                    data-testid="input-project-name"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="project-location" className="text-xs text-muted-foreground">Location</Label>
-                  <Input
-                    id="project-location"
-                    value={projectLocation}
-                    onChange={(e) => setProjectLocation(e.target.value)}
-                    placeholder="e.g., Worli, Mumbai"
-                    className="mt-1"
-                    data-testid="input-project-location"
-                  />
-                </div>
-              </div>
-              
-              {/* User Type Selection */}
+              {/* User Type Selection - FIRST */}
               <div className="space-y-3">
                 <Label className="text-sm font-light text-foreground">I am a...</Label>
-                <RadioGroup value={userType} onValueChange={(value) => setUserType(value as "designer" | "homeowner")} className="space-y-3">
+                <RadioGroup value={userType} onValueChange={(value) => handleUserTypeChange(value as "designer" | "homeowner")} className="space-y-3">
                   <div 
                     className={`glass-premium rounded-xl p-4 border cursor-pointer transition-all ${
                       userType === "designer" ? "border-primary/60 bg-primary/5" : "border-border/40 hover:border-primary/30"
                     }`}
-                    onClick={() => setUserType("designer")}
+                    onClick={() => handleUserTypeChange("designer")}
                   >
                     <div className="flex items-start gap-3">
                       <RadioGroupItem value="designer" id="designer" className="mt-1" data-testid="radio-designer" />
@@ -577,7 +544,7 @@ export default function Moodboard() {
                     className={`glass-premium rounded-xl p-4 border cursor-pointer transition-all ${
                       userType === "homeowner" ? "border-primary/60 bg-primary/5" : "border-border/40 hover:border-primary/30"
                     }`}
-                    onClick={() => setUserType("homeowner")}
+                    onClick={() => handleUserTypeChange("homeowner")}
                   >
                     <div className="flex items-start gap-3">
                       <RadioGroupItem value="homeowner" id="homeowner" className="mt-1" data-testid="radio-homeowner" />
@@ -595,9 +562,93 @@ export default function Moodboard() {
                 </RadioGroup>
               </div>
 
+              {/* Conditional Personalization - Designer */}
+              {userType === "designer" && (
+                <div className="space-y-4 p-4 glass-card rounded-lg border border-primary/20">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Sparkles className="w-4 h-4 text-primary" />
+                    <Label className="text-sm font-medium text-foreground">Tell us about your client's project</Label>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="client-name" className="text-xs text-muted-foreground">Client Name *</Label>
+                    <Input
+                      id="client-name"
+                      value={clientName}
+                      onChange={(e) => setClientName(e.target.value)}
+                      placeholder="e.g., Mr. & Mrs. Sharma"
+                      className="mt-1"
+                      data-testid="input-client-name"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="project-name" className="text-xs text-muted-foreground">Project Name *</Label>
+                    <Input
+                      id="project-name"
+                      value={projectName}
+                      onChange={(e) => setProjectName(e.target.value)}
+                      placeholder="e.g., Bandra Penthouse"
+                      className="mt-1"
+                      data-testid="input-project-name"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="project-location" className="text-xs text-muted-foreground">Project Location</Label>
+                    <Input
+                      id="project-location"
+                      value={projectLocation}
+                      onChange={(e) => setProjectLocation(e.target.value)}
+                      placeholder="e.g., Bandra West, Mumbai"
+                      className="mt-1"
+                      data-testid="input-project-location"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Conditional Personalization - Homeowner */}
+              {userType === "homeowner" && (
+                <div className="space-y-4 p-4 glass-card rounded-lg border border-primary/20">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Home className="w-4 h-4 text-primary" />
+                    <Label className="text-sm font-medium text-foreground">Tell us about your property</Label>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="property-name" className="text-xs text-muted-foreground">Property / Project Name *</Label>
+                    <Input
+                      id="property-name"
+                      value={projectName}
+                      onChange={(e) => setProjectName(e.target.value)}
+                      placeholder="e.g., South Mumbai Residence"
+                      className="mt-1"
+                      data-testid="input-property-name"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="property-location" className="text-xs text-muted-foreground">Property Location</Label>
+                    <Input
+                      id="property-location"
+                      value={projectLocation}
+                      onChange={(e) => setProjectLocation(e.target.value)}
+                      placeholder="e.g., Worli, Mumbai"
+                      className="mt-1"
+                      data-testid="input-property-location"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Your Contact Information */}
+              <div className="space-y-4">
+                <Label className="text-sm font-medium text-foreground">Your Contact Information</Label>
+                
               {/* Name Input */}
               <div className="space-y-2">
-                <Label htmlFor="name" className="text-sm font-light text-foreground">Name</Label>
+                <Label htmlFor="name" className="text-xs text-muted-foreground">Your Name *</Label>
                 <Input
                   id="name"
                   type="text"
@@ -611,7 +662,7 @@ export default function Moodboard() {
 
               {/* Email Input */}
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-light text-foreground">Email</Label>
+                <Label htmlFor="email" className="text-xs text-muted-foreground">Your Email *</Label>
                 <Input
                   id="email"
                   type="email"
@@ -621,6 +672,7 @@ export default function Moodboard() {
                   className="bg-background/50 border-border/50"
                   data-testid="input-email"
                 />
+              </div>
               </div>
 
               {/* Benefits Box */}
@@ -650,7 +702,12 @@ export default function Moodboard() {
                 <Button 
                   onClick={handleNextStep}
                   className="flex-1"
-                  disabled={!userEmail || !userName || !userType || !clientName || !projectName}
+                  disabled={
+                    !userEmail || 
+                    !userName || 
+                    !userType ||
+                    (userType === "designer" && (!clientName || !projectName))
+                  }
                   data-testid="button-next-step"
                 >
                   {userType === "designer" ? (
