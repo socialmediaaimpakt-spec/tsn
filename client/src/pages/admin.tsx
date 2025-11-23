@@ -84,6 +84,8 @@ interface ProductFormData {
   images: string[];
   orientation?: string;
   aspectRatio?: string;
+  manufacturerUrl?: string;
+  specSheetUrl?: string;
   tags: string[];
   featured: boolean;
 }
@@ -170,6 +172,8 @@ export default function Admin() {
       images: [],
       orientation: "square",
       aspectRatio: "1.0",
+      manufacturerUrl: "",
+      specSheetUrl: "",
       tags: [],
       featured: false
     });
@@ -229,6 +233,8 @@ export default function Admin() {
       images: product.images || [],
       orientation: product.orientation || "square",
       aspectRatio: product.aspectRatio || "1.0",
+      manufacturerUrl: product.manufacturerUrl || "",
+      specSheetUrl: product.specSheetUrl || "",
       tags: product.tags,
       featured: product.featured
     });
@@ -465,6 +471,30 @@ export default function Admin() {
                 </div>
 
                 <div>
+                  <Label htmlFor="manufacturerUrl">Brand Website</Label>
+                  <Input
+                    id="manufacturerUrl"
+                    type="url"
+                    value={formData.manufacturerUrl || ""}
+                    onChange={(e) => setFormData({ ...formData, manufacturerUrl: e.target.value })}
+                    placeholder="https://www.lutron.com"
+                    data-testid="input-manufacturer-url"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="specSheetUrl">Product Link</Label>
+                  <Input
+                    id="specSheetUrl"
+                    type="url"
+                    value={formData.specSheetUrl || ""}
+                    onChange={(e) => setFormData({ ...formData, specSheetUrl: e.target.value })}
+                    placeholder="https://www.lutron.com/products/seetouch"
+                    data-testid="input-spec-sheet-url"
+                  />
+                </div>
+
+                <div>
                   <Label htmlFor="tags">Tags (optional)</Label>
                   <div className="flex gap-2 mb-2">
                     <Input
@@ -594,6 +624,28 @@ export default function Admin() {
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     placeholder="Brief description of the product"
                     rows={3}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-manufacturerUrl">Brand Website</Label>
+                  <Input
+                    id="edit-manufacturerUrl"
+                    type="url"
+                    value={formData.manufacturerUrl || ""}
+                    onChange={(e) => setFormData({ ...formData, manufacturerUrl: e.target.value })}
+                    placeholder="https://www.lutron.com"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-specSheetUrl">Product Link</Label>
+                  <Input
+                    id="edit-specSheetUrl"
+                    type="url"
+                    value={formData.specSheetUrl || ""}
+                    onChange={(e) => setFormData({ ...formData, specSheetUrl: e.target.value })}
+                    placeholder="https://www.lutron.com/products/seetouch"
                   />
                 </div>
 

@@ -341,101 +341,46 @@ export default function Moodboard() {
               <p className="text-muted-foreground">Click the + icon to add products to your moodboard</p>
             </div>
             
-            {selectedCategory === "All Products" ? (
-              // Show products grouped by category
-              <div className="space-y-12">
-                {productsByCategory.map(({ category, products: categoryProducts }) => (
-                  <div key={category}>
-                    <div className="mb-6">
-                      <h3 className="text-2xl font-light text-foreground mb-1">{category}</h3>
-                      <div className="h-px bg-gradient-to-r from-primary/50 via-primary/20 to-transparent"></div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {filteredProducts.map((product) => (
+                <Card key={product.id} className="overflow-hidden border-border/40 hover-elevate transition-all group" data-testid={`card-product-${product.id}`}>
+                  <CardContent className="p-0">
+                    <div className="relative h-48 overflow-hidden bg-background/30">
+                      <img 
+                        src={product.images[0]} 
+                        alt={product.name} 
+                        className="w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105" 
+                      />
+                      <div className="absolute top-3 right-3">
+                        <Badge className="bg-primary/90 backdrop-blur-sm border-primary/30">
+                          {product.brand}
+                        </Badge>
+                      </div>
+                      <button
+                        onClick={() => addToMoodboard(product)}
+                        className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        data-testid={`button-add-${product.id}`}
+                      >
+                        <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center glow-primary">
+                          <Plus className="w-8 h-8 text-white" />
+                        </div>
+                      </button>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                      {categoryProducts.map((product) => (
-                        <Card key={product.id} className="overflow-hidden border-border/40 hover-elevate transition-all group" data-testid={`card-product-${product.id}`}>
-                          <CardContent className="p-0">
-                            <div className="relative h-48 overflow-hidden bg-background/30">
-                              <img 
-                                src={product.images[0]} 
-                                alt={product.name} 
-                                className="w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105" 
-                              />
-                              <div className="absolute top-3 right-3">
-                                <Badge className="bg-primary/90 backdrop-blur-sm border-primary/30">
-                                  {product.brand}
-                                </Badge>
-                              </div>
-                              <button
-                                onClick={() => addToMoodboard(product)}
-                                className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                                data-testid={`button-add-${product.id}`}
-                              >
-                                <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center glow-primary">
-                                  <Plus className="w-8 h-8 text-white" />
-                                </div>
-                              </button>
-                            </div>
-                            <div className="p-4">
-                              <h3 className="text-base font-light mb-1 text-foreground">{product.name}</h3>
-                              <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{product.description}</p>
-                              <div className="flex flex-wrap gap-1">
-                                {product.tags.map((tag) => (
-                                  <Badge key={tag} variant="outline" className="text-xs border-primary/20">
-                                    {tag}
-                                  </Badge>
-                                ))}
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              // Show filtered products for specific category
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {filteredProducts.map((product) => (
-                  <Card key={product.id} className="overflow-hidden border-border/40 hover-elevate transition-all group" data-testid={`card-product-${product.id}`}>
-                    <CardContent className="p-0">
-                      <div className="relative h-48 overflow-hidden bg-background/30">
-                        <img 
-                          src={product.images[0]} 
-                          alt={product.name} 
-                          className="w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105" 
-                        />
-                        <div className="absolute top-3 right-3">
-                          <Badge className="bg-primary/90 backdrop-blur-sm border-primary/30">
-                            {product.brand}
+                    <div className="p-4">
+                      <h3 className="text-base font-light mb-1 text-foreground">{product.name}</h3>
+                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{product.description}</p>
+                      <div className="flex flex-wrap gap-1">
+                        {product.tags.map((tag) => (
+                          <Badge key={tag} variant="outline" className="text-xs border-primary/20">
+                            {tag}
                           </Badge>
-                        </div>
-                        <button
-                          onClick={() => addToMoodboard(product)}
-                          className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                          data-testid={`button-add-${product.id}`}
-                        >
-                          <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center glow-primary">
-                            <Plus className="w-8 h-8 text-white" />
-                          </div>
-                        </button>
+                        ))}
                       </div>
-                      <div className="p-4">
-                        <h3 className="text-base font-light mb-1 text-foreground">{product.name}</h3>
-                        <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{product.description}</p>
-                        <div className="flex flex-wrap gap-1">
-                          {product.tags.map((tag) => (
-                            <Badge key={tag} variant="outline" className="text-xs border-primary/20">
-                              {tag}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
 
             {filteredProducts.length === 0 && (
               <div className="text-center py-20">
