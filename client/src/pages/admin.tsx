@@ -75,6 +75,7 @@ export default function Admin() {
   const [processedImages, setProcessedImages] = useState<Record<string, string>>({});
   const [showOriginal, setShowOriginal] = useState<Record<string, boolean>>({});
   const [isAutofilling, setIsAutofilling] = useState(false);
+  const [autofillMethod, setAutofillMethod] = useState<"visual" | "webscrape">("webscrape");
 
   const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
@@ -324,29 +325,66 @@ export default function Admin() {
   };
 
   const handleAutofill = async () => {
-    if (!selectedImage) {
-      toast({
-        title: "No image selected",
-        description: "Please select an image first",
-        variant: "destructive"
-      });
-      return;
+    // Validate required inputs based on method
+    if (autofillMethod === "visual") {
+      if (!selectedImage) {
+        toast({
+          title: "No image selected",
+          description: "Please select an image first for visual analysis",
+          variant: "destructive"
+        });
+        return;
+      }
+    } else {
+      // Web scraping method
+      if (!formData.manufacturerUrl) {
+        toast({
+          title: "Manufacturer URL required",
+          description: "Please enter a manufacturer URL for web scraping",
+          variant: "destructive"
+        });
+        return;
+      }
     }
 
     setIsAutofilling(true);
     try {
-      const fullImageUrl = selectedImage.startsWith('http')
-        ? selectedImage
-        : `${window.location.origin}/attached_assets/products/${selectedImage}`;
-
-      const response = await apiRequest("POST", "/api/autofill-product", {
-        imageUrl: fullImageUrl
-      });
-
-      const data = await response.json() as {
+      let data: {
         description: string;
         tags: string[];
+        specs?: Record<string, string>;
       };
+
+      if (autofillMethod === "visual") {
+        // Visual analysis method
+        const fullImageUrl = selectedImage.startsWith('http')
+          ? selectedImage
+          : `${window.location.origin}/attached_assets/products/${selectedImage}`;
+
+        const response = await apiRequest("POST", "/api/autofill-product", {
+          imageUrl: fullImageUrl
+        });
+
+        data = await response.json();
+
+        toast({
+          title: "Visual analysis complete!",
+          description: "Image analyzed. Review the description and adjust as needed."
+        });
+      } else {
+        // Web scraping method
+        const response = await apiRequest("POST", "/api/scrape-product", {
+          url: formData.manufacturerUrl,
+          useAI: true // Use AI to enhance extraction when needed
+        });
+
+        data = await response.json();
+
+        toast({
+          title: "Web scraping complete!",
+          description: "Product data extracted from manufacturer website."
+        });
+      }
 
       setFormData(prevData => ({
         ...prevData,
@@ -354,15 +392,12 @@ export default function Admin() {
         tags: data.tags && data.tags.length > 0 ? data.tags : prevData.tags
       }));
 
-      toast({
-        title: "AI analysis complete!",
-        description: "Visual details and tags added. Review the description and adjust as needed."
-      });
     } catch (error: any) {
       console.error("Autofill error:", error);
+      const methodName = autofillMethod === "visual" ? "Visual analysis" : "Web scraping";
       toast({
-        title: "AI analysis failed",
-        description: error.message || "Could not analyze the image. Please fill in details manually.",
+        title: `${methodName} failed`,
+        description: error.message || "Could not extract product data. Please fill in details manually.",
         variant: "destructive"
       });
     } finally {
@@ -545,17 +580,43 @@ export default function Admin() {
 
               {/* Form */}
               <div className="space-y-4">
-                {/* AI Visual Analysis Button */}
+                {/* Autofill Method Selector */}
+                <div>
+                  <Label htmlFor="autofill-method">Data Extraction Method</Label>
+                  <Select 
+                    value={autofillMethod} 
+                    onValueChange={(value: "visual" | "webscrape") => setAutofillMethod(value)}
+                  >
+                    <SelectTrigger data-testid="select-autofill-method">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="webscrape">Web Scrape (from manufacturer URL)</SelectItem>
+                      <SelectItem value="visual">Visual Analysis (from image)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {autofillMethod === "webscrape" 
+                      ? "Extract product data from manufacturer website" 
+                      : "Analyze product image for visual details"}
+                  </p>
+                </div>
+
+                {/* AI Autofill Button */}
                 <Button
                   type="button"
                   variant="outline"
                   onClick={handleAutofill}
-                  disabled={!selectedImage || isAutofilling}
+                  disabled={(autofillMethod === "visual" && !selectedImage) || 
+                            (autofillMethod === "webscrape" && !formData.manufacturerUrl) || 
+                            isAutofilling}
                   className="w-full"
                   data-testid="button-autofill"
                 >
                   <ImageIcon className="w-4 h-4 mr-2" />
-                  {isAutofilling ? "Analyzing image..." : "AI: Analyze Visual Details"}
+                  {isAutofilling 
+                    ? (autofillMethod === "webscrape" ? "Scraping..." : "Analyzing...") 
+                    : (autofillMethod === "webscrape" ? "AI: Extract from Website" : "AI: Analyze Visual Details")}
                 </Button>
 
                 <div>
