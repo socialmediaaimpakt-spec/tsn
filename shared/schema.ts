@@ -103,11 +103,45 @@ export type Product = typeof products.$inferSelect;
 // Moodboards for client presentations
 export const moodboards = pgTable("moodboards", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clientName: text("client_name").notNull(),
-  projectName: text("project_name").notNull(),
+  // User Info
+  userName: text("user_name").notNull(),
+  userEmail: text("user_email").notNull(),
+  userType: text("user_type").notNull(), // "designer" or "homeowner"
+  
+  // Client/Project Info (for designers)
+  clientName: text("client_name"),
+  projectName: text("project_name"),
   projectLocation: text("project_location"),
   projectDetails: text("project_details"),
+  
+  // Homeowner Qualification Info
+  propertyType: text("property_type"),
+  propertySize: text("property_size"),
+  projectTimeline: text("project_timeline"),
+  budgetRange: text("budget_range"),
+  primaryInterests: text("primary_interests").array().default(sql`'{}'::text[]`),
+  
+  // Designer Referral (for homeowners)
+  sendToDesigner: boolean("send_to_designer").default(false),
+  designerEmail: text("designer_email"),
+  designerName: text("designer_name"),
+  
+  // Moodboard Content
   productIds: text("product_ids").array().notNull().default(sql`'{}'::text[]`),
+  productData: text("product_data"), // JSON string of full product data with selected images
+  
+  // PDF Generation
+  pdfGenerated: boolean("pdf_generated").default(false),
+  pdfUrl: text("pdf_url"),
+  
+  // Email Status
+  emailSent: boolean("email_sent").default(false),
+  emailSentAt: timestamp("email_sent_at"),
+  
+  // Lead Status
+  status: text("status").default("new").notNull(), // "new", "contacted", "qualified", "lost"
+  notes: text("notes"),
+  
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -116,6 +150,10 @@ export const insertMoodboardSchema = createInsertSchema(moodboards).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+  pdfGenerated: true,
+  pdfUrl: true,
+  emailSent: true,
+  emailSentAt: true,
 });
 
 export type InsertMoodboard = z.infer<typeof insertMoodboardSchema>;
