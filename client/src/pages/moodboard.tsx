@@ -14,6 +14,12 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Search, Plus, Trash2, Save, Share2, Sparkles, X, Download, Building2, Home, Eye } from "lucide-react";
 
+// MoodboardItem type for tracking selected finishes
+interface MoodboardItem extends Product {
+  selectedImageIndex: number;
+  moodboardItemId: string; // Unique ID for this specific selection
+}
+
 // Product categories
 const productCategories = [
   "All Products",
@@ -31,7 +37,7 @@ export default function Moodboard() {
   const [selectedCategory, setSelectedCategory] = useState("All Products");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [moodboardItems, setMoodboardItems] = useState<Product[]>([]);
+  const [moodboardItems, setMoodboardItems] = useState<MoodboardItem[]>([]);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [saveStep, setSaveStep] = useState<1 | 2>(1);
@@ -94,14 +100,21 @@ export default function Moodboard() {
     }))
     .filter(group => group.products.length > 0);
 
-  const addToMoodboard = (product: Product) => {
-    if (!moodboardItems.find(item => item.id === product.id)) {
-      setMoodboardItems([...moodboardItems, product]);
-    }
+  const addToMoodboard = (product: Product, imageIndex: number = 0) => {
+    // Create unique ID for this specific selection (product + image)
+    const moodboardItemId = `${product.id}-${imageIndex}-${Date.now()}`;
+    
+    const newItem: MoodboardItem = {
+      ...product,
+      selectedImageIndex: imageIndex,
+      moodboardItemId
+    };
+    
+    setMoodboardItems([...moodboardItems, newItem]);
   };
 
-  const removeFromMoodboard = (productId: string) => {
-    setMoodboardItems(moodboardItems.filter(item => item.id !== productId));
+  const removeFromMoodboard = (moodboardItemId: string) => {
+    setMoodboardItems(moodboardItems.filter(item => item.moodboardItemId !== moodboardItemId));
   };
 
   const handleSave = () => {
@@ -123,7 +136,15 @@ export default function Moodboard() {
       name: userName,
       email: userEmail,
       userType,
-      moodboardItems: moodboardItems.map(item => item.id),
+      clientName,
+      projectName,
+      projectLocation,
+      projectDetails,
+      moodboardItems: moodboardItems.map(item => ({
+        productId: item.id,
+        selectedImageIndex: item.selectedImageIndex,
+        moodboardItemId: item.moodboardItemId
+      })),
       ...(userType === "homeowner" && {
         sendToDesigner,
         designerEmail: sendToDesigner ? designerEmail : null,
@@ -223,21 +244,24 @@ export default function Moodboard() {
                 
                 <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
                   {moodboardItems.map((item) => (
-                    <div key={item.id} className="relative group">
+                    <div key={item.moodboardItemId} className="relative group">
                       <Card className="overflow-hidden border-primary/20 hover-elevate transition-all">
                         <CardContent className="p-0">
                           <div className="relative h-24 bg-background/30">
-                            <img src={item.images[0]} alt={item.name} className="w-full h-full object-contain p-2" />
+                            <img src={item.images[item.selectedImageIndex]} alt={item.name} className="w-full h-full object-contain p-2" />
                             <button
-                              onClick={() => removeFromMoodboard(item.id)}
+                              onClick={() => removeFromMoodboard(item.moodboardItemId)}
                               className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                              data-testid={`button-remove-${item.id}`}
+                              data-testid={`button-remove-${item.moodboardItemId}`}
                             >
                               <X className="w-3 h-3 text-white" />
                             </button>
                           </div>
                           <div className="p-2">
                             <p className="text-xs font-light text-foreground line-clamp-1">{item.name}</p>
+                            {item.images.length > 1 && (
+                              <p className="text-xs text-muted-foreground">Finish {item.selectedImageIndex + 1}/{item.images.length}</p>
+                            )}
                           </div>
                         </CardContent>
                       </Card>
@@ -362,15 +386,42 @@ export default function Moodboard() {
                           {product.brand}
                         </Badge>
                       </div>
-                      <button
-                        onClick={() => addToMoodboard(product)}
-                        className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                        data-testid={`button-add-${product.id}`}
-                      >
-                        <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center glow-primary">
-                          <Plus className="w-8 h-8 text-white" />
+                      
+                      {/* Multi-finish selection overlay */}
+                      {product.images.length > 1 ? (
+                        <div className="absolute inset-0 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-3">
+                          <p className="text-xs text-muted-foreground mb-2 font-light">Select Finish:</p>
+                          <div className="grid grid-cols-3 gap-2 w-full">
+                            {product.images.map((image, index) => (
+                              <button
+                                key={index}
+                                onClick={() => addToMoodboard(product, index)}
+                                className="relative aspect-square rounded-md overflow-hidden border border-primary/20 hover:border-primary/60 transition-colors group/finish"
+                                data-testid={`button-add-${product.id}-finish-${index}`}
+                              >
+                                <img 
+                                  src={image} 
+                                  alt={`${product.name} finish ${index + 1}`}
+                                  className="w-full h-full object-contain p-1" 
+                                />
+                                <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover/finish:opacity-100 transition-opacity flex items-center justify-center">
+                                  <Plus className="w-4 h-4 text-white" />
+                                </div>
+                              </button>
+                            ))}
+                          </div>
                         </div>
-                      </button>
+                      ) : (
+                        <button
+                          onClick={() => addToMoodboard(product, 0)}
+                          className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                          data-testid={`button-add-${product.id}`}
+                        >
+                          <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center glow-primary">
+                            <Plus className="w-8 h-8 text-white" />
+                          </div>
+                        </button>
+                      )}
                     </div>
                     <div className="p-4">
                       <h3 className="text-base font-light mb-1 text-foreground">{product.name}</h3>

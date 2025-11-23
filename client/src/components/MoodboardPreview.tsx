@@ -3,8 +3,14 @@ import type { Product } from "@shared/schema";
 import { resolveMoodboardLayout } from "@/lib/moodboardLayout";
 import { ExternalLink } from "lucide-react";
 
+// MoodboardItem type for items with selected finishes
+interface MoodboardItem extends Product {
+  selectedImageIndex?: number;
+  moodboardItemId?: string;
+}
+
 interface MoodboardPreviewProps {
-  products: Product[];
+  products: (Product | MoodboardItem)[];
   userName?: string;
   userEmail?: string;
   clientName?: string;
@@ -123,7 +129,7 @@ export default function MoodboardPreview({
                 <div className="grid grid-cols-3 gap-4 grid-flow-dense">
                   {categoryLayout.map(({ product, gridColumn, gridRow }) => (
                     <div 
-                      key={product.id}
+                      key={'moodboardItemId' in product && product.moodboardItemId ? product.moodboardItemId : product.id}
                       className="glass-premium rounded-xl overflow-hidden border border-primary/20 flex flex-col"
                       style={{
                         gridColumn,
@@ -132,7 +138,7 @@ export default function MoodboardPreview({
                     >
                       <div className="relative flex-1 min-h-0 bg-background/10">
                         <img 
-                          src={product.images[0]} 
+                          src={product.images['selectedImageIndex' in product && typeof product.selectedImageIndex === 'number' ? product.selectedImageIndex : 0]} 
                           alt={product.name}
                           className="w-full h-full object-contain p-3"
                         />
