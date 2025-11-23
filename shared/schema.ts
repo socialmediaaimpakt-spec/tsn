@@ -99,3 +99,24 @@ export const insertProductSchema = createInsertSchema(products).omit({
 
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type Product = typeof products.$inferSelect;
+
+// Moodboards for client presentations
+export const moodboards = pgTable("moodboards", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientName: text("client_name").notNull(),
+  projectName: text("project_name").notNull(),
+  projectLocation: text("project_location"),
+  projectDetails: text("project_details"),
+  productIds: text("product_ids").array().notNull().default(sql`'{}'::text[]`),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertMoodboardSchema = createInsertSchema(moodboards).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertMoodboard = z.infer<typeof insertMoodboardSchema>;
+export type Moodboard = typeof moodboards.$inferSelect;

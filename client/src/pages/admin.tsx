@@ -274,7 +274,7 @@ export default function Admin() {
       tags: product.tags,
       featured: product.featured
     });
-    setSelectedImage(product.images?.[0] || "");
+    setSelectedImages(product.images?.map(img => img.replace('/attached_assets/products/', '')) || []);
     setShowEditDialog(true);
   };
 
@@ -290,49 +290,76 @@ export default function Admin() {
   };
 
   const handleSelectImage = async (image: string) => {
-    setSelectedImage(image);
     const imagePath = `/attached_assets/products/${image}`;
     
-    // Compute aspect ratio and orientation
-    const img = new Image();
-    img.onload = () => {
-      const ratio = img.width / img.height;
-      const aspectRatio = ratio.toFixed(2);
-      let orientation = 'square';
+    // Toggle image selection (multi-select)
+    setSelectedImages(prev => {
+      if (prev.includes(image)) {
+        // Deselect if already selected
+        return prev.filter(img => img !== image);
+      } else {
+        // Add to selection
+        return [...prev, image];
+      }
+    });
+    
+    // Update formData images
+    setFormData(prevData => {
+      const currentImagePaths = prevData.images || [];
+      let newImages: string[];
       
-      if (ratio > 1.2) {
-        orientation = 'landscape';
-      } else if (ratio < 0.8) {
-        orientation = 'portrait';
+      if (currentImagePaths.some(path => path.endsWith(image))) {
+        // Remove image
+        newImages = currentImagePaths.filter(path => !path.endsWith(image));
+      } else {
+        // Add image
+        newImages = [...currentImagePaths, imagePath];
       }
       
-      // Use functional update to avoid stale closure
-      setFormData(prevData => ({ 
-        ...prevData, 
-        images: [imagePath],
-        orientation,
-        aspectRatio
-      }));
-    };
-    img.onerror = () => {
-      // Fallback to defaults using functional update
-      setFormData(prevData => ({ 
-        ...prevData, 
-        images: [imagePath],
-        orientation: 'square',
-        aspectRatio: '1.0'
-      }));
-    };
-    img.src = imagePath;
+      return {
+        ...prevData,
+        images: newImages
+      };
+    });
+    
+    // Compute aspect ratio and orientation for the first selected image
+    if ((formData.images?.length || 0) === 0) {
+      const img = new Image();
+      img.onload = () => {
+        const ratio = img.width / img.height;
+        const aspectRatio = ratio.toFixed(2);
+        let orientation = 'square';
+        
+        if (ratio > 1.2) {
+          orientation = 'landscape';
+        } else if (ratio < 0.8) {
+          orientation = 'portrait';
+        }
+        
+        setFormData(prevData => ({
+          ...prevData,
+          orientation,
+          aspectRatio
+        }));
+      };
+      img.onerror = () => {
+        setFormData(prevData => ({
+          ...prevData,
+          orientation: 'square',
+          aspectRatio: '1.0'
+        }));
+      };
+      img.src = imagePath;
+    }
   };
 
   const handleAutofill = async () => {
     // Validate required inputs based on method
     if (autofillMethod === "visual") {
-      if (!selectedImage) {
+      if (selectedImages.length === 0) {
         toast({
-          title: "No image selected",
-          description: "Please select an image first for visual analysis",
+          title: "No images selected",
+          description: "Please select at least one image for visual analysis",
           variant: "destructive"
         });
         return;
@@ -368,10 +395,11 @@ export default function Admin() {
       };
 
       if (autofillMethod === "visual") {
-        // Visual analysis method
-        const fullImageUrl = selectedImage.startsWith('http')
-          ? selectedImage
-          : `${window.location.origin}/attached_assets/products/${selectedImage}`;
+        // Visual analysis method - use first selected image
+        const firstImage = selectedImages[0];
+        const fullImageUrl = firstImage.startsWith('http')
+          ? firstImage
+          : `${window.location.origin}/attached_assets/products/${firstImage}`;
 
         const response = await apiRequest("POST", "/api/autofill-product", {
           imageUrl: fullImageUrl
@@ -575,7 +603,7 @@ export default function Admin() {
                         <button
                           onClick={() => handleSelectImage(image)}
                           className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
-                            selectedImage === image ? 'border-primary' : 'border-border/40'
+                            selectedImages.includes(image) ? 'border-primary ring-2 ring-primary/20' : 'border-border/40'
                           }`}
                           data-testid={`button-select-image-${image}`}
                         >
@@ -675,7 +703,7 @@ export default function Admin() {
                   type="button"
                   variant="outline"
                   onClick={handleAutofill}
-                  disabled={(autofillMethod === "visual" && !selectedImage) || 
+                  disabled={(autofillMethod === "visual" && selectedImages.length === 0) || 
                             (autofillMethod === "webscrape" && !formData.manufacturerUrl) ||
                             (autofillMethod === "pdf" && !pdfFile) ||
                             isAutofilling}
@@ -842,7 +870,7 @@ export default function Admin() {
                         <button
                           onClick={() => handleSelectImage(image)}
                           className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
-                            selectedImage === image ? 'border-primary' : 'border-border/40'
+                            selectedImages.includes(image) ? 'border-primary ring-2 ring-primary/20' : 'border-border/40'
                           }`}
                           data-testid={`button-edit-select-image-${image}`}
                         >

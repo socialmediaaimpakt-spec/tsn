@@ -7,9 +7,19 @@ interface MoodboardPreviewProps {
   products: Product[];
   userName?: string;
   userEmail?: string;
+  clientName?: string;
+  projectName?: string;
+  projectLocation?: string;
 }
 
-export default function MoodboardPreview({ products, userName, userEmail }: MoodboardPreviewProps) {
+export default function MoodboardPreview({ 
+  products, 
+  userName, 
+  userEmail, 
+  clientName, 
+  projectName, 
+  projectLocation 
+}: MoodboardPreviewProps) {
   // Group products by category
   const productsByCategory = products.reduce((acc, product) => {
     if (!acc[product.category]) {
@@ -44,21 +54,54 @@ export default function MoodboardPreview({ products, userName, userEmail }: Mood
       }}></div>
 
       <div className="relative z-10 h-full flex flex-col">
-        {/* Header */}
-        <div className="flex items-start justify-between mb-8">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-4xl font-light tracking-tight">
-                <span className="text-foreground">TRESCENT</span>
+        {/* Magazine-Style Personalized Header */}
+        <div className="mb-12">
+          {/* Brand Header */}
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl font-light tracking-tight text-foreground">
+                TRESCENT
               </h1>
-              <div className="h-8 w-px bg-primary/30"></div>
-              <span className="text-sm text-muted-foreground font-light">Architectural Intelligence</span>
+              <div className="h-6 w-px bg-primary/30"></div>
+              <span className="text-xs text-muted-foreground font-light">Architectural Intelligence</span>
             </div>
-            <p className="text-xs text-muted-foreground uppercase tracking-widest">Smart Home Moodboard</p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm text-foreground font-light">{userName || 'Curated Selection'}</p>
             <p className="text-xs text-muted-foreground">{formatDate()}</p>
+          </div>
+
+          {/* Client/Project Hero Section - Magazine Style */}
+          {(clientName || projectName) && (
+            <div className="border-t border-b border-primary/10 py-8 mb-6">
+              <div className="max-w-3xl">
+                {projectName && (
+                  <h2 className="text-5xl font-light tracking-tight text-foreground mb-3 leading-tight">
+                    {projectName}
+                  </h2>
+                )}
+                <div className="flex items-center gap-6 text-sm">
+                  {clientName && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground uppercase tracking-wider text-xs">For</span>
+                      <span className="text-foreground font-light">{clientName}</span>
+                    </div>
+                  )}
+                  {projectLocation && (
+                    <>
+                      <div className="h-4 w-px bg-primary/20"></div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground uppercase tracking-wider text-xs">Location</span>
+                        <span className="text-foreground font-light">{projectLocation}</span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Subheading */}
+          <div className="flex items-baseline gap-3">
+            <p className="text-xs text-muted-foreground uppercase tracking-widest">Curated Smart Home Selection</p>
+            <div className="h-px flex-1 bg-gradient-to-r from-primary/20 to-transparent"></div>
           </div>
         </div>
 

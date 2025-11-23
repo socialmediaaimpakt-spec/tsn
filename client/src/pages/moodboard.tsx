@@ -39,6 +39,12 @@ export default function Moodboard() {
   const [userName, setUserName] = useState("");
   const [userType, setUserType] = useState<"designer" | "homeowner" | "">("");
   
+  // Client/Project personalization fields
+  const [clientName, setClientName] = useState("");
+  const [projectName, setProjectName] = useState("");
+  const [projectLocation, setProjectLocation] = useState("");
+  const [projectDetails, setProjectDetails] = useState("");
+  
   // Homeowner qualification fields
   const [sendToDesigner, setSendToDesigner] = useState(false);
   const [designerEmail, setDesignerEmail] = useState("");
@@ -407,6 +413,9 @@ export default function Moodboard() {
                 products={moodboardItems} 
                 userName={userName || undefined}
                 userEmail={userEmail || undefined}
+                clientName={clientName || undefined}
+                projectName={projectName || undefined}
+                projectLocation={projectLocation || undefined}
               />
             </div>
 
@@ -445,6 +454,50 @@ export default function Moodboard() {
               
               {saveStep === 1 && (
                 <>
+              {/* Client/Project Personalization */}
+              <div className="space-y-4 p-4 glass-card rounded-lg border border-primary/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  <Label className="text-sm font-medium text-foreground">Personalize Your Moodboard</Label>
+                </div>
+                
+                <div>
+                  <Label htmlFor="client-name" className="text-xs text-muted-foreground">Client Name *</Label>
+                  <Input
+                    id="client-name"
+                    value={clientName}
+                    onChange={(e) => setClientName(e.target.value)}
+                    placeholder="e.g., Mr. & Mrs. Smith"
+                    className="mt-1"
+                    data-testid="input-client-name"
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="project-name" className="text-xs text-muted-foreground">Project Name *</Label>
+                  <Input
+                    id="project-name"
+                    value={projectName}
+                    onChange={(e) => setProjectName(e.target.value)}
+                    placeholder="e.g., Mumbai Penthouse"
+                    className="mt-1"
+                    data-testid="input-project-name"
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="project-location" className="text-xs text-muted-foreground">Location</Label>
+                  <Input
+                    id="project-location"
+                    value={projectLocation}
+                    onChange={(e) => setProjectLocation(e.target.value)}
+                    placeholder="e.g., Worli, Mumbai"
+                    className="mt-1"
+                    data-testid="input-project-location"
+                  />
+                </div>
+              </div>
+              
               {/* User Type Selection */}
               <div className="space-y-3">
                 <Label className="text-sm font-light text-foreground">I am a...</Label>
@@ -546,7 +599,7 @@ export default function Moodboard() {
                 <Button 
                   onClick={handleNextStep}
                   className="flex-1"
-                  disabled={!userEmail || !userName || !userType}
+                  disabled={!userEmail || !userName || !userType || !clientName || !projectName}
                   data-testid="button-next-step"
                 >
                   {userType === "designer" ? (
