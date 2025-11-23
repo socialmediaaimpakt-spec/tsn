@@ -220,35 +220,9 @@ export default function Moodboard() {
             <h1 className="text-5xl md:text-6xl font-light mb-6 text-foreground leading-[1.1] tracking-tight">
               Create Your <span className="bg-gradient-to-r from-primary via-cyan-300 to-primary bg-clip-text text-transparent">Smart Home Vision</span>
             </h1>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed mb-8">
+            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed">
               Explore premium smart home products and curate your personalized moodboard. Save and share your vision with architects and designers.
             </p>
-
-            {/* AI Search */}
-            <div className="max-w-2xl mx-auto mb-8">
-              <div className="glass-premium rounded-2xl p-4 border border-primary/20">
-                <div className="flex gap-3">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                    <Input
-                      placeholder='Try "metal keypads" or "outdoor speakers" or "luxury audio"'
-                      className="pl-12 pr-12 bg-background/50 border-border/50 h-12 text-base"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      data-testid="input-product-search"
-                    />
-                    {searchQuery && (
-                      <button
-                        onClick={() => setSearchQuery("")}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -301,6 +275,36 @@ export default function Moodboard() {
             </div>
           </section>
         )}
+
+        {/* AI Search - Below Moodboard */}
+        <section className="pb-8 px-6">
+          <div className="max-w-7xl mx-auto">
+            <div className="max-w-2xl mx-auto">
+              <div className="glass-premium rounded-2xl p-4 border border-primary/20">
+                <div className="flex gap-3">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Input
+                      placeholder='Try "metal keypads" or "outdoor speakers" or "luxury audio"'
+                      className="pl-12 pr-12 bg-background/50 border-border/50 h-12 text-base"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      data-testid="input-product-search"
+                    />
+                    {searchQuery && (
+                      <button
+                        onClick={() => setSearchQuery("")}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Category Filters */}
         <section className="pb-8 px-6">
