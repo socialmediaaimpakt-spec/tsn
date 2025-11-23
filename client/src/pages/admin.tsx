@@ -462,14 +462,14 @@ export default function Admin() {
             : "Product data extracted from brochure."
         });
         
-        // Auto-select extracted images and filter library to show only them
+        // Refresh image library to show newly extracted images first
+        await queryClient.refetchQueries({ queryKey: ['/api/product-images'] });
+        
+        // Then auto-select extracted images and filter library to show only them
         if (extractedImages.length > 0) {
           setSelectedImages(extractedImages);
           setExtractedImagesFilter(extractedImages);
         }
-        
-        // Refresh image library to show newly extracted images
-        queryClient.invalidateQueries({ queryKey: ['/api/product-images'] });
       }
 
       setFormData(prevData => ({

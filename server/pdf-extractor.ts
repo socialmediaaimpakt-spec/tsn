@@ -32,7 +32,9 @@ async function extractTextFromPDF(pdfBuffer: Buffer): Promise<string> {
  */
 async function extractImagesFromPDF(pdfBuffer: Buffer): Promise<string[]> {
   try {
-    const doc = await getDocumentProxy(pdfBuffer);
+    // Convert Buffer to Uint8Array for unpdf
+    const uint8Array = new Uint8Array(pdfBuffer);
+    const doc = await getDocumentProxy(uint8Array);
     const savedImages: string[] = [];
     const outputDir = path.join(process.cwd(), 'attached_assets', 'products');
     
