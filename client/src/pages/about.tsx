@@ -61,9 +61,9 @@ export default function About() {
         <GlassNavbar />
         
         {/* Hero Section */}
-        <section className="pt-24 pb-20 px-6">
+        <section className="pt-24 pb-12 px-6">
           <div className="max-w-5xl mx-auto text-center">
-            <div className="mb-6">
+            <div className="mb-4">
               <p className="text-xs text-muted-foreground mb-2 uppercase tracking-[0.2em] font-light">
                 EST. 2006
               </p>
@@ -74,10 +74,10 @@ export default function About() {
                 <span className="text-foreground">OF EXCELLENCE</span>
               </p>
             </div>
-            <h1 className="text-5xl md:text-7xl font-light mb-8 text-foreground leading-[1.1] tracking-tight" data-testid="text-about-title">
+            <h1 className="text-5xl md:text-7xl font-light mb-6 text-foreground leading-[1.1] tracking-tight" data-testid="text-about-title">
               Welcome to <span className="bg-gradient-to-r from-primary via-cyan-300 to-primary bg-clip-text text-transparent">Trescent 2.0</span>
             </h1>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed mb-6" data-testid="text-about-subtitle">
+            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed" data-testid="text-about-subtitle">
               Two decades of pioneering luxury smart home innovation. From India's first ultra-luxury automation experiences to the evolution of Architectural Intelligence.
             </p>
           </div>
