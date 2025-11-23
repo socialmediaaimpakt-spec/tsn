@@ -386,7 +386,7 @@ export default function Moodboard() {
           setShowSaveDialog(open);
           if (!open) setSaveStep(1);
         }}>
-          <DialogContent className="max-w-lg glass-heavy border-border/40" data-testid="dialog-save">
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto glass-heavy border-border/40" data-testid="dialog-save">
             <DialogHeader>
               <DialogTitle className="text-2xl font-light">
                 {saveStep === 1 ? "Save Your Moodboard" : "Tell Us About Your Project"}
