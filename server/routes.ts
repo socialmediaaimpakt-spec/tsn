@@ -13,6 +13,29 @@ const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
 
+// Helper function to recursively scan directory for image files
+async function scanDirectoryForImages(dir: string, baseDir: string): Promise<string[]> {
+  const fs = await import("fs/promises");
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  const files: string[] = [];
+  
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    
+    if (entry.isDirectory()) {
+      // Recursively scan subdirectories
+      const subFiles = await scanDirectoryForImages(fullPath, baseDir);
+      files.push(...subFiles);
+    } else if (entry.isFile() && /\.(jpg|jpeg|png|gif|webp|avif)$/i.test(entry.name)) {
+      // Get relative path from products directory
+      const relativePath = path.relative(baseDir, fullPath);
+      files.push(relativePath);
+    }
+  }
+  
+  return files;
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Serve static files from attached_assets
   app.use('/attached_assets', express.static(path.join(process.cwd(), 'attached_assets')));
@@ -126,7 +149,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
-  // List available product images
+  // List available product images (recursively scan subdirectories)
   app.get("/api/product-images", async (req, res) => {
     try {
       const fs = await import("fs/promises");
@@ -139,15 +162,45 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         return res.json([]);
       }
       
-      const files = await fs.readdir(productsDir);
-      const imageFiles = files.filter((file) => 
-        /\.(jpg|jpeg|png|gif|webp|avif)$/i.test(file)
-      );
-      
+      const imageFiles = await scanDirectoryForImages(productsDir, productsDir);
       res.json(imageFiles);
     } catch (error: any) {
       console.error("Error listing product images:", error);
       res.status(500).json({ error: error.message || "Failed to list images" });
+    }
+  });
+
+  // Delete a product image
+  app.delete("/api/product-images/:imagePath(*)", async (req, res) => {
+    try {
+      const fs = await import("fs/promises");
+      const imagePath = req.params.imagePath;
+      
+      if (!imagePath) {
+        return res.status(400).json({ error: "Image path is required" });
+      }
+      
+      const fullPath = path.join(process.cwd(), "attached_assets", "products", imagePath);
+      
+      // Ensure the path is within the products directory (security check)
+      const productsDir = path.join(process.cwd(), "attached_assets", "products");
+      if (!fullPath.startsWith(productsDir)) {
+        return res.status(403).json({ error: "Invalid image path" });
+      }
+      
+      // Check if file exists
+      try {
+        await fs.access(fullPath);
+      } catch {
+        return res.status(404).json({ error: "Image not found" });
+      }
+      
+      // Delete the file
+      await fs.unlink(fullPath);
+      res.status(204).send();
+    } catch (error: any) {
+      console.error("Error deleting image:", error);
+      res.status(500).json({ error: error.message || "Failed to delete image" });
     }
   });
 
