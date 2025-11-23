@@ -120,6 +120,7 @@ export default function MoodboardPreview({ products, userName, userEmail }: Mood
                                   rel="noopener noreferrer"
                                   className="w-5 h-5 rounded bg-primary/20 hover:bg-primary/30 transition-colors flex items-center justify-center"
                                   title="Brand website"
+                                  data-testid={`link-brand-${product.id}`}
                                 >
                                   <ExternalLink className="w-3 h-3 text-primary" />
                                 </a>
@@ -131,6 +132,7 @@ export default function MoodboardPreview({ products, userName, userEmail }: Mood
                                   rel="noopener noreferrer"
                                   className="w-5 h-5 rounded bg-cyan-400/20 hover:bg-cyan-400/30 transition-colors flex items-center justify-center"
                                   title="Product details"
+                                  data-testid={`link-product-${product.id}`}
                                 >
                                   <ExternalLink className="w-3 h-3 text-cyan-400" />
                                 </a>
