@@ -142,9 +142,14 @@ function generateMoodboardHTML(
             font-family: 'Inter', sans-serif;
             background: linear-gradient(135deg, #0A1120 0%, #0D1528 50%, #0A1120 100%);
             color: #E2E8F0;
-            padding: 48px;
+            padding: 60px;
             position: relative;
             min-height: 1100px;
+          }
+          
+          a {
+            text-decoration: none;
+            color: inherit;
           }
           
           .bg-pattern {
@@ -264,66 +269,96 @@ function generateMoodboardHTML(
           }
           
           .category-section {
-            margin-bottom: 32px;
+            margin-bottom: 64px;
+            page-break-inside: avoid;
           }
           
           .category-title {
             font-family: 'Poppins', sans-serif;
-            font-size: 18px;
-            font-weight: 400;
+            font-size: 28px;
+            font-weight: 300;
             color: #00C8FF;
-            margin-bottom: 16px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid rgba(0, 200, 255, 0.2);
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid rgba(0, 200, 255, 0.3);
+            letter-spacing: 0.5px;
           }
           
           .products-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
+            grid-template-columns: 1fr;
+            gap: 48px;
+            margin-bottom: 48px;
           }
           
           .product-card {
-            background: rgba(15, 23, 42, 0.5);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(100, 116, 139, 0.25);
-            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 200, 255, 0.15);
+            border-radius: 16px;
             overflow: hidden;
             break-inside: avoid;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
           }
           
           .product-image {
             width: 100%;
-            height: 200px;
-            object-fit: contain;
-            background: rgba(15, 23, 42, 0.3);
-            padding: 12px;
+            height: 480px;
+            object-fit: cover;
+            background: linear-gradient(135deg, rgba(0, 200, 255, 0.05) 0%, rgba(15, 23, 42, 0.8) 100%);
+            padding: 32px;
           }
           
           .product-info {
-            padding: 12px;
-            background: rgba(15, 23, 42, 0.4);
-            border-top: 1px solid rgba(100, 116, 139, 0.15);
+            padding: 24px 32px;
+            background: rgba(15, 23, 42, 0.5);
+            border-top: 1px solid rgba(0, 200, 255, 0.1);
           }
           
           .product-brand {
             position: absolute;
-            top: 8px;
-            right: 8px;
-            background: rgba(0, 200, 255, 0.9);
+            top: 24px;
+            right: 24px;
+            background: rgba(0, 200, 255, 0.95);
             color: #0A1120;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-size: 10px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
             font-weight: 600;
+            letter-spacing: 0.5px;
             border: 1px solid rgba(0, 200, 255, 0.3);
+            text-transform: uppercase;
           }
           
           .product-name {
-            font-size: 13px;
+            font-size: 22px;
             font-weight: 300;
             color: #E2E8F0;
-            margin-bottom: 6px;
+            margin-bottom: 12px;
+            line-height: 1.3;
+          }
+          
+          .product-description {
+            font-size: 14px;
+            color: #94A3B8;
+            margin-bottom: 16px;
+            line-height: 1.6;
+          }
+          
+          .product-link {
+            font-size: 13px;
+            color: #00C8FF;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+          }
+          
+          .product-link:hover {
+            border-bottom-color: #00C8FF;
           }
           
           .product-tags {
@@ -421,15 +456,24 @@ function generateMoodboardHTML(
               <h2 class="category-title">${category}</h2>
               <div class="products-grid">
                 ${productsByCategory[category].map(product => {
+                  const productLink = product.manufacturerUrl || '#';
                   return `
                     <div class="product-card" style="position: relative;">
-                      <img src="${product.imageDataUri}" alt="${product.name}" class="product-image" />
-                      <div class="product-brand">${product.brand}</div>
+                      <a href="${productLink}" target="_blank" style="display: block;">
+                        <img src="${product.imageDataUri}" alt="${product.name}" class="product-image" />
+                        <div class="product-brand">${product.brand}</div>
+                      </a>
                       <div class="product-info">
                         <div class="product-name">${product.name}</div>
+                        ${product.description ? `<div class="product-description">${product.description}</div>` : ''}
                         <div class="product-tags">
-                          ${product.tags.slice(0, 3).map(tag => `<span class="product-tag">${tag}</span>`).join('')}
+                          ${product.tags.slice(0, 4).map(tag => `<span class="product-tag">${tag}</span>`).join('')}
                         </div>
+                        ${productLink && productLink !== '#' ? `
+                          <a href="${productLink}" target="_blank" class="product-link">
+                            View Product Details →
+                          </a>
+                        ` : ''}
                       </div>
                     </div>
                   `;
