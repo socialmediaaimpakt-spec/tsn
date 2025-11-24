@@ -449,9 +449,9 @@ export default function Moodboard() {
                       
                       {/* Multi-finish selection overlay */}
                       {productImages.length > 1 ? (
-                        <div className="absolute inset-0 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-3">
-                          <p className="text-xs text-muted-foreground mb-2 font-light">Select Finish:</p>
-                          <div className="grid grid-cols-3 gap-2 w-full">
+                        <div className="absolute inset-0 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-4">
+                          <p className="text-sm text-foreground mb-3 font-medium">Select Finish:</p>
+                          <div className="grid grid-cols-2 gap-3 w-full max-h-full overflow-y-auto">
                             {product.hasVariants && product.variants ? (
                               product.variants.map((variant, index) => (
                                 <button
@@ -470,8 +470,8 @@ export default function Moodboard() {
                                       <Plus className="w-4 h-4 text-white" />
                                     </div>
                                   </div>
-                                  <div className="bg-background/80 backdrop-blur-sm px-1.5 py-1">
-                                    <p className="text-[11px] text-foreground font-semibold text-center truncate">
+                                  <div className="bg-background/90 backdrop-blur-sm px-2 py-1.5">
+                                    <p className="text-xs text-foreground font-semibold text-center line-clamp-2 leading-tight">
                                       {variant.finishName}
                                     </p>
                                   </div>
