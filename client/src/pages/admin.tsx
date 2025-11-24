@@ -228,10 +228,19 @@ export default function Admin() {
 
   const uploadImagesMutation = useMutation({
     mutationFn: async (files: FileList) => {
+      console.log('Files to upload:', files);
+      console.log('Number of files:', files.length);
+      
       const formData = new FormData();
-      Array.from(files).forEach(file => {
+      Array.from(files).forEach((file, index) => {
+        console.log(`Adding file ${index}:`, file.name, file.type, file.size);
         formData.append('images', file);
       });
+      
+      console.log('FormData entries:');
+      for (let pair of formData.entries()) {
+        console.log(pair[0], pair[1]);
+      }
       
       const response = await fetch('/api/upload-images', {
         method: 'POST',
