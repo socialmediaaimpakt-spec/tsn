@@ -294,7 +294,7 @@ export default function MagazinePresentationViewer({
                   const manufacturerLinks = categoryProducts
                     .filter(p => p.manufacturerUrl && p.brand)
                     .reduce((acc, p) => {
-                      if (!acc.some(item => item.url === p.manufacturerUrl)) {
+                      if (!acc.some(item => item.brand === p.brand)) {
                         acc.push({ brand: p.brand, url: p.manufacturerUrl! });
                       }
                       return acc;
@@ -307,7 +307,7 @@ export default function MagazinePresentationViewer({
                         <div className="flex flex-wrap gap-4">
                           {manufacturerLinks.map(({ brand, url }) => (
                             <a
-                              key={url}
+                              key={brand}
                               href={url}
                               target="_blank"
                               rel="noopener noreferrer"
