@@ -228,31 +228,29 @@ export default function Admin() {
 
   const uploadImagesMutation = useMutation({
     mutationFn: async (files: FileList) => {
-      console.log('Files to upload:', files);
-      console.log('Number of files:', files.length);
+      alert(`Mutation called with ${files.length} files`);
       
       const formData = new FormData();
-      Array.from(files).forEach((file, index) => {
-        console.log(`Adding file ${index}:`, file.name, file.type, file.size);
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        alert(`File ${i}: ${file.name} (${file.size} bytes, type: ${file.type})`);
         formData.append('images', file);
-      });
-      
-      console.log('FormData entries:');
-      for (let pair of formData.entries()) {
-        console.log(pair[0], pair[1]);
       }
       
+      alert('About to send request');
       const response = await fetch('/api/upload-images', {
         method: 'POST',
         body: formData
       });
       
+      const result = await response.json();
+      alert(`Response: ${JSON.stringify(result)}`);
+      
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Upload failed');
+        throw new Error(result.error || 'Upload failed');
       }
       
-      return response.json();
+      return result;
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-images"] });
