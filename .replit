@@ -77,4 +77,4 @@ integrations = ["javascript_openai_ai_integrations:1.0.0", "resend:1.0.0"]
 [userenv]
 
 [userenv.shared]
-TRESCENT_REPLY_TO_EMAIL = "info@trescentlifestyles.com"
+TRESCENT_REPLY_TO_EMAIL = "sales-team@trescent.in"
