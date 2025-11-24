@@ -127,71 +127,74 @@ export default function MoodboardPreview({
                 
                 {/* Category Products Grid */}
                 <div className="grid grid-cols-3 gap-4 grid-flow-dense">
-                  {categoryLayout.map(({ product, gridColumn, gridRow }) => (
-                    <div 
-                      key={'moodboardItemId' in product && product.moodboardItemId ? product.moodboardItemId : product.id}
-                      className="glass-premium rounded-xl overflow-hidden border border-primary/20 flex flex-col"
-                      style={{
-                        gridColumn,
-                        gridRow
-                      }}
-                    >
-                      <div className="relative flex-1 min-h-0 bg-background/10">
-                        <img 
-                          src={product.images['selectedImageIndex' in product && typeof product.selectedImageIndex === 'number' ? product.selectedImageIndex : 0]} 
-                          alt={product.name}
-                          className="w-full h-full object-contain p-3"
-                        />
-                        <div className="absolute top-2 right-2">
-                          <Badge className="bg-primary/90 backdrop-blur-sm border-primary/30 text-xs">
-                            {product.brand}
-                          </Badge>
-                        </div>
-                      </div>
-                      <div className="p-3 bg-background/40 backdrop-blur-sm border-t border-border/20">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs font-light text-foreground line-clamp-1">{product.name}</p>
-                            <div className="flex flex-wrap gap-1 mt-1">
-                              {product.tags.slice(0, 2).map((tag) => (
-                                <span key={tag} className="text-[9px] text-muted-foreground bg-background/30 px-1.5 py-0.5 rounded">
-                                  {tag}
-                                </span>
-                              ))}
-                            </div>
+                  {categoryLayout.map(({ product, gridColumn, gridRow }) => {
+                    const itemKey = 'moodboardItemId' in product && product.moodboardItemId ? product.moodboardItemId : product.id;
+                    return (
+                      <div 
+                        key={itemKey}
+                        className="glass-premium rounded-xl overflow-hidden border border-primary/20 flex flex-col"
+                        style={{
+                          gridColumn,
+                          gridRow
+                        }}
+                      >
+                        <div className="relative flex-1 min-h-0 bg-background/10">
+                          <img 
+                            src={product.images['selectedImageIndex' in product && typeof product.selectedImageIndex === 'number' ? product.selectedImageIndex : 0]} 
+                            alt={product.name}
+                            className="w-full h-full object-contain p-3"
+                          />
+                          <div className="absolute top-2 right-2">
+                            <Badge className="bg-primary/90 backdrop-blur-sm border-primary/30 text-xs">
+                              {product.brand}
+                            </Badge>
                           </div>
-                          {(product.manufacturerUrl || product.specSheetUrl) && (
-                            <div className="flex gap-1">
-                              {product.manufacturerUrl && (
-                                <a 
-                                  href={product.manufacturerUrl} 
-                                  target="_blank" 
-                                  rel="noopener noreferrer"
-                                  className="w-5 h-5 rounded bg-primary/20 hover:bg-primary/30 transition-colors flex items-center justify-center"
-                                  title="Brand website"
-                                  data-testid={`link-brand-${product.id}`}
-                                >
-                                  <ExternalLink className="w-3 h-3 text-primary" />
-                                </a>
-                              )}
-                              {product.specSheetUrl && (
-                                <a 
-                                  href={product.specSheetUrl} 
-                                  target="_blank" 
-                                  rel="noopener noreferrer"
-                                  className="w-5 h-5 rounded bg-cyan-400/20 hover:bg-cyan-400/30 transition-colors flex items-center justify-center"
-                                  title="Product details"
-                                  data-testid={`link-product-${product.id}`}
-                                >
-                                  <ExternalLink className="w-3 h-3 text-cyan-400" />
-                                </a>
-                              )}
+                        </div>
+                        <div className="p-3 bg-background/40 backdrop-blur-sm border-t border-border/20">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-light text-foreground line-clamp-1">{product.name}</p>
+                              <div className="flex flex-wrap gap-1 mt-1">
+                                {product.tags.slice(0, 2).map((tag) => (
+                                  <span key={tag} className="text-[9px] text-muted-foreground bg-background/30 px-1.5 py-0.5 rounded">
+                                    {tag}
+                                  </span>
+                                ))}
+                              </div>
                             </div>
-                          )}
+                            {(product.manufacturerUrl || product.specSheetUrl) && (
+                              <div className="flex gap-1">
+                                {product.manufacturerUrl && (
+                                  <a 
+                                    href={product.manufacturerUrl} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="w-5 h-5 rounded bg-primary/20 hover:bg-primary/30 transition-colors flex items-center justify-center"
+                                    title="Brand website"
+                                    data-testid={`link-brand-${product.id}`}
+                                  >
+                                    <ExternalLink className="w-3 h-3 text-primary" />
+                                  </a>
+                                )}
+                                {product.specSheetUrl && (
+                                  <a 
+                                    href={product.specSheetUrl} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="w-5 h-5 rounded bg-cyan-400/20 hover:bg-cyan-400/30 transition-colors flex items-center justify-center"
+                                    title="Product details"
+                                    data-testid={`link-product-${product.id}`}
+                                  >
+                                    <ExternalLink className="w-3 h-3 text-cyan-400" />
+                                  </a>
+                                )}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );

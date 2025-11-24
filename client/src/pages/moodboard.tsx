@@ -320,29 +320,47 @@ export default function Moodboard() {
                   </div>
                 </div>
                 
-                <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
-                  {moodboardItems.map((item) => (
-                    <div key={item.moodboardItemId} className="relative group">
-                      <Card className="overflow-hidden border-primary/20 hover-elevate transition-all">
-                        <CardContent className="p-0">
-                          <div className="relative h-24 bg-background/30">
-                            <img src={item.images[item.selectedImageIndex]} alt={item.name} className="w-full h-full object-contain p-2" />
-                            <button
-                              onClick={() => removeFromMoodboard(item.moodboardItemId)}
-                              className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                              data-testid={`button-remove-${item.moodboardItemId}`}
-                            >
-                              <X className="w-3 h-3 text-white" />
-                            </button>
+                <div className="space-y-6">
+                  {Object.entries(moodboardItems.reduce((acc, item) => {
+                    if (!acc[item.category]) {
+                      acc[item.category] = [];
+                    }
+                    acc[item.category].push(item);
+                    return acc;
+                  }, {} as Record<string, typeof moodboardItems>))
+                    .sort(([a], [b]) => a.localeCompare(b))
+                    .map(([category, items]) => (
+                    <div key={category}>
+                      <div className="mb-3">
+                        <h3 className="text-sm font-light text-foreground/80 uppercase tracking-wide">{category}</h3>
+                        <div className="h-px bg-gradient-to-r from-primary/30 to-transparent mt-1"></div>
+                      </div>
+                      <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
+                        {items.map((item) => (
+                          <div key={item.moodboardItemId} className="relative group">
+                            <Card className="overflow-hidden border-primary/20 hover-elevate transition-all">
+                              <CardContent className="p-0">
+                                <div className="relative h-24 bg-background/30">
+                                  <img src={item.images[item.selectedImageIndex]} alt={item.name} className="w-full h-full object-contain p-2" />
+                                  <button
+                                    onClick={() => removeFromMoodboard(item.moodboardItemId)}
+                                    className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                    data-testid={`button-remove-${item.moodboardItemId}`}
+                                  >
+                                    <X className="w-3 h-3 text-white" />
+                                  </button>
+                                </div>
+                                <div className="p-2">
+                                  <p className="text-xs font-light text-foreground line-clamp-1">{item.name}</p>
+                                  {item.images.length > 1 && (
+                                    <p className="text-xs text-muted-foreground">Finish {item.selectedImageIndex + 1}/{item.images.length}</p>
+                                  )}
+                                </div>
+                              </CardContent>
+                            </Card>
                           </div>
-                          <div className="p-2">
-                            <p className="text-xs font-light text-foreground line-clamp-1">{item.name}</p>
-                            {item.images.length > 1 && (
-                              <p className="text-xs text-muted-foreground">Finish {item.selectedImageIndex + 1}/{item.images.length}</p>
-                            )}
-                          </div>
-                        </CardContent>
-                      </Card>
+                        ))}
+                      </div>
                     </div>
                   ))}
                 </div>
