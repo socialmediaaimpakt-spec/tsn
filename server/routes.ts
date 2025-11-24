@@ -270,6 +270,31 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
+  app.post("/api/products/bulk-delete", async (req, res) => {
+    try {
+      const { productIds } = req.body;
+      
+      if (!Array.isArray(productIds) || productIds.length === 0) {
+        return res.status(400).json({ error: "Product IDs array is required" });
+      }
+      
+      let deletedCount = 0;
+      for (const id of productIds) {
+        try {
+          await storage.deleteProduct(id);
+          deletedCount++;
+        } catch (error) {
+          console.error(`Failed to delete product ${id}:`, error);
+        }
+      }
+      
+      res.json({ success: true, deletedCount });
+    } catch (error: any) {
+      console.error("Error bulk deleting products:", error);
+      res.status(500).json({ error: error.message || "Failed to bulk delete products" });
+    }
+  });
+
   app.delete("/api/products/:id", async (req, res) => {
     try {
       await storage.deleteProduct(req.params.id);

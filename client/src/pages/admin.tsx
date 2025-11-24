@@ -75,6 +75,7 @@ export default function Admin() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
+  const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(new Set());
   const [formData, setFormData] = useState<ProductFormData>({
     name: "",
     brand: "",
@@ -187,6 +188,50 @@ export default function Admin() {
       });
     }
   });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: (productIds: string[]) => apiRequest("POST", "/api/products/bulk-delete", { productIds }),
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      setSelectedProductIds(new Set());
+      toast({ title: `Successfully deleted ${data.deletedCount} products!` });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Error deleting products", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const toggleProductSelection = (productId: string) => {
+    setSelectedProductIds(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(productId)) {
+        newSet.delete(productId);
+      } else {
+        newSet.add(productId);
+      }
+      return newSet;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedProductIds.size === products.length) {
+      setSelectedProductIds(new Set());
+    } else {
+      setSelectedProductIds(new Set(products.map(p => p.id)));
+    }
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedProductIds.size === 0) return;
+    
+    if (confirm(`Are you sure you want to delete ${selectedProductIds.size} products? This cannot be undone.`)) {
+      bulkDeleteMutation.mutate(Array.from(selectedProductIds));
+    }
+  };
 
   const handleRemoveBackground = async (imageUrl: string) => {
     if (processingImage) {
@@ -755,7 +800,36 @@ export default function Admin() {
                 </Button>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="flex flex-col">
+                {/* Bulk Actions Header */}
+                <div className="flex items-center justify-between mb-6 p-4 glass-premium rounded-xl border border-border/40">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={selectedProductIds.size === products.length && products.length > 0}
+                      onChange={toggleSelectAll}
+                      className="w-5 h-5 rounded border-border/40 text-primary focus:ring-primary cursor-pointer"
+                      data-testid="checkbox-select-all"
+                    />
+                    <Label className="text-sm text-muted-foreground cursor-pointer" onClick={toggleSelectAll}>
+                      Select All ({selectedProductIds.size}/{products.length})
+                    </Label>
+                  </div>
+                  {selectedProductIds.size > 0 && (
+                    <Button 
+                      variant="destructive" 
+                      size="sm"
+                      onClick={handleBulkDelete}
+                      disabled={bulkDeleteMutation.isPending}
+                      data-testid="button-bulk-delete"
+                    >
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Delete {selectedProductIds.size} Product{selectedProductIds.size > 1 ? 's' : ''}
+                    </Button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {products.map((product) => {
                   // Get display image: for variant products, use default variant's first image
                   const displayImage = product.hasVariants && product.variants && product.variants.length > 0
@@ -763,7 +837,18 @@ export default function Admin() {
                     : product.images?.[0];
                   
                   return (
-                  <Card key={product.id} className="glass-premium border-border/40 overflow-hidden hover-elevate">
+                  <Card key={product.id} className="glass-premium border-border/40 overflow-hidden hover-elevate relative">
+                    {/* Selection Checkbox */}
+                    <div className="absolute top-3 left-3 z-10">
+                      <input
+                        type="checkbox"
+                        checked={selectedProductIds.has(product.id)}
+                        onChange={() => toggleProductSelection(product.id)}
+                        className="w-5 h-5 rounded border-border/40 bg-background/80 backdrop-blur-sm text-primary focus:ring-primary cursor-pointer"
+                        data-testid={`checkbox-product-${product.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </div>
                     <div className="aspect-video relative bg-background/30">
                       <img 
                         src={displayImage || ""} 
@@ -774,7 +859,7 @@ export default function Admin() {
                         <Badge className="absolute top-3 right-3 bg-primary/90">Featured</Badge>
                       )}
                       {product.hasVariants && product.variants && product.variants.length > 0 && (
-                        <Badge className="absolute top-3 left-3 bg-accent/90 text-accent-foreground">
+                        <Badge className="absolute top-3 left-12 bg-accent/90 text-accent-foreground">
                           {product.variants.length} finishes
                         </Badge>
                       )}
@@ -821,6 +906,7 @@ export default function Admin() {
                   </Card>
                   );
                 })}
+                </div>
               </div>
             )}
           </div>
