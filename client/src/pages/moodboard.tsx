@@ -561,6 +561,24 @@ export default function Moodboard() {
                     <div className="p-5">
                       <h3 className="text-lg font-light mb-2 text-foreground">{product.name}</h3>
                       <p className="text-sm text-muted-foreground mb-3 line-clamp-2 leading-relaxed">{product.description}</p>
+                      
+                      {/* Manufacturer Website Link */}
+                      {product.manufacturerUrl && (
+                        <div className="mb-3">
+                          <a 
+                            href={product.manufacturerUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 text-xs font-medium text-primary hover:text-primary/80 transition-colors underline decoration-primary/30 hover:decoration-primary/60"
+                            onClick={(e) => e.stopPropagation()}
+                            data-testid={`link-manufacturer-${product.id}`}
+                          >
+                            <span>Visit {product.brand} Website</span>
+                            <span>→</span>
+                          </a>
+                        </div>
+                      )}
+                      
                       <div className="flex flex-wrap gap-1.5">
                         {product.tags.slice(0, 3).map((tag) => (
                           <Badge key={tag} variant="outline" className="text-xs border-primary/20">
