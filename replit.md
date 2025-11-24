@@ -31,6 +31,8 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 - **Photoroom Background Removal**: Integration for automatic background removal of product images.
 - **Asset Repository**: Separated `attached_assets/website/` for static site assets and `attached_assets/products/` for product library images.
 - **Moodboard Lead Capture System**: Complete lead qualification capturing designer/architect firms and homeowner prospects. Designer submissions include client/project details for firm CRM tracking. Homeowner submissions include property qualification fields. All data saved to PostgreSQL for AURA backend processing (PDF generation, email delivery, CRM integration with deduplication).
+- **Luxury Product Detail Page**: Basalte-inspired detail pages at `/product/:id` with large hero images, horizontal finish selectors below the image, and smart finish display (images when available, text-only buttons as fallback). Fixed moodboard item structure ensures correct image display for all selected finishes.
+- **Sectional Moodboard Organization (Phase 1)**: Products automatically grouped by category (Lighting Control, Audio Systems, Home Theater, etc.) with professional section headers and gradient dividers. Applied to both main moodboard view and preview/PDF modal. Foundation for Phase 2 (magazine-style presentation mode) and Phase 3 (PDF enhancements).
 
 ## External Dependencies
 
