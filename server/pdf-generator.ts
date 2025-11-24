@@ -589,8 +589,8 @@ function generateMagazineHTML(
           }
           
           .page {
-            padding: 48px 60px 80px 60px;
-            min-height: 100vh;
+            padding: 40px 50px 60px 50px;
+            page-break-after: always;
             position: relative;
           }
           
@@ -600,8 +600,9 @@ function generateMagazineHTML(
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 80px 60px;
+            padding: 60px 50px;
             background: radial-gradient(circle at top right, rgba(0, 200, 255, 0.08) 0%, transparent 70%);
+            page-break-after: always;
           }
           
           .magazine-title {
@@ -626,17 +627,19 @@ function generateMagazineHTML(
             background: rgba(15, 23, 42, 0.6);
             backdrop-filter: blur(24px);
             border: 1px solid rgba(0, 200, 255, 0.2);
-            border-radius: 16px;
-            padding: 40px;
-            max-width: 600px;
-            margin-top: 64px;
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 500px;
+            margin-top: 48px;
           }
           
           .info-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 12px 0;
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 16px;
+            padding: 10px 0;
             border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+            align-items: center;
           }
           
           .info-row:last-child {
@@ -651,49 +654,49 @@ function generateMagazineHTML(
           }
           
           .info-value {
-            font-size: 15px;
+            font-size: 14px;
             color: #E2E8F0;
-            text-align: right;
+            text-align: left;
           }
           
           .category-opener {
-            page-break-before: always;
-            padding: 64px 60px;
+            padding: 40px 0 32px 0;
             background: linear-gradient(135deg, rgba(0, 200, 255, 0.03) 0%, transparent 100%);
             border-left: 4px solid #00C8FF;
-            margin-bottom: 48px;
+            padding-left: 24px;
+            margin-bottom: 32px;
           }
           
           .category-masthead {
             font-family: 'Poppins', sans-serif;
-            font-size: 42px;
+            font-size: 32px;
             font-weight: 300;
             color: #00C8FF;
-            letter-spacing: 8px;
+            letter-spacing: 4px;
             text-transform: uppercase;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
           }
           
           .category-dek {
-            font-size: 16px;
+            font-size: 14px;
             color: #94A3B8;
-            line-height: 1.8;
-            max-width: 700px;
+            line-height: 1.6;
+            max-width: 650px;
             font-weight: 300;
           }
           
           .hero-feature {
-            margin-bottom: 64px;
+            margin-bottom: 40px;
             page-break-inside: avoid;
           }
           
           .hero-image-container {
             width: 100%;
-            height: 600px;
+            height: 450px;
             background: rgba(15, 23, 42, 0.3);
-            border-radius: 16px;
+            border-radius: 12px;
             overflow: hidden;
-            margin-bottom: 32px;
+            margin-bottom: 24px;
             position: relative;
           }
           
@@ -701,7 +704,7 @@ function generateMagazineHTML(
             width: 100%;
             height: 100%;
             object-fit: contain;
-            padding: 64px;
+            padding: 48px;
           }
           
           .brand-badge {
@@ -719,24 +722,24 @@ function generateMagazineHTML(
           }
           
           .hero-content {
-            padding: 0 32px;
+            padding: 0;
           }
           
           .hero-name {
             font-family: 'Poppins', sans-serif;
-            font-size: 32px;
+            font-size: 24px;
             font-weight: 300;
             color: #E2E8F0;
-            margin-bottom: 16px;
-            letter-spacing: 1px;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
           }
           
           .hero-description {
-            font-size: 16px;
+            font-size: 14px;
             color: #94A3B8;
-            line-height: 1.8;
-            margin-bottom: 24px;
-            max-width: 800px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+            max-width: 700px;
           }
           
           .hero-links {
@@ -757,8 +760,8 @@ function generateMagazineHTML(
           .product-grid-2col {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 32px;
-            margin-bottom: 64px;
+            gap: 24px;
+            margin-bottom: 40px;
           }
           
           .grid-card {
@@ -831,19 +834,20 @@ function generateMagazineHTML(
           }
           
           .manufacturer-section {
-            margin-top: 48px;
-            padding: 32px;
+            margin-top: 32px;
+            margin-bottom: 40px;
+            padding: 24px;
             background: rgba(15, 23, 42, 0.4);
             border: 1px solid rgba(0, 200, 255, 0.15);
             border-radius: 12px;
           }
           
           .manufacturer-title {
-            font-size: 11px;
+            font-size: 10px;
             color: #64748B;
             text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 16px;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
           }
           
           .manufacturer-links {
@@ -861,13 +865,16 @@ function generateMagazineHTML(
           }
           
           .footer {
-            margin-top: 64px;
-            padding-top: 24px;
+            position: absolute;
+            bottom: 20px;
+            left: 50px;
+            right: 50px;
+            padding-top: 16px;
             border-top: 1px solid rgba(0, 200, 255, 0.2);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 11px;
+            font-size: 10px;
             color: #64748B;
           }
           
