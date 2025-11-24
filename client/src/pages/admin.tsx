@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen } from "lucide-react";
+import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles } from "lucide-react";
 import GlassNavbar from "@/components/GlassNavbar";
 import AmbientBackground from "@/components/AmbientBackground";
 import VariantManager from "@/components/VariantManager";
@@ -1736,6 +1736,98 @@ export default function Admin() {
 
               {/* Form */}
               <div className="space-y-4">
+                {/* AI Extraction Section */}
+                <div className="p-4 bg-primary/5 rounded-lg border border-primary/20 space-y-3">
+                  <h3 className="text-sm font-medium flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-primary" />
+                    AI Product Data Extraction
+                  </h3>
+                  
+                  {/* Autofill Method Selector */}
+                  <div>
+                    <Label htmlFor="edit-autofill-method">Data Extraction Method</Label>
+                    <Select 
+                      value={autofillMethod} 
+                      onValueChange={(value: "visual" | "webscrape" | "pdf") => setAutofillMethod(value)}
+                    >
+                      <SelectTrigger data-testid="select-edit-autofill-method">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pdf">PDF Brochure (recommended)</SelectItem>
+                        <SelectItem value="visual">Visual Analysis (from image)</SelectItem>
+                        <SelectItem value="webscrape">Web Scrape (experimental)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {autofillMethod === "pdf" 
+                        ? "Upload manufacturer brochure PDF for accurate product details" 
+                        : autofillMethod === "visual"
+                        ? "Analyze product image for visual details"
+                        : "Extract from manufacturer website (may be blocked)"}
+                    </p>
+                  </div>
+
+                  {/* PDF Upload (only show when PDF method selected) */}
+                  {autofillMethod === "pdf" && (
+                    <div className="space-y-3">
+                      <div>
+                        <Label htmlFor="edit-pdf-upload">Product Brochure PDF</Label>
+                        <Input
+                          id="edit-pdf-upload"
+                          type="file"
+                          accept=".pdf"
+                          onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
+                          data-testid="input-edit-pdf-upload"
+                        />
+                        {pdfFile && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Selected: {pdfFile.name} ({(pdfFile.size / 1024).toFixed(0)} KB)
+                          </p>
+                        )}
+                      </div>
+                      
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          id="edit-pdf-text-only"
+                          checked={pdfTextOnly}
+                          onChange={(e) => setPdfTextOnly(e.target.checked)}
+                          className="w-4 h-4 rounded border-border/40 text-primary focus:ring-primary cursor-pointer"
+                          data-testid="checkbox-edit-pdf-text-only"
+                        />
+                        <Label htmlFor="edit-pdf-text-only" className="cursor-pointer text-sm">
+                          Text only (skip image extraction)
+                        </Label>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {pdfTextOnly 
+                          ? "✓ Will only extract product description and details, no images"
+                          : "Will extract both text content and product images from the PDF"}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* AI Autofill Button */}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleAutofill}
+                    disabled={isAutofilling}
+                    className="w-full"
+                    data-testid="button-edit-autofill"
+                  >
+                    {isAutofilling ? (
+                      <>Processing...</>
+                    ) : (
+                      <>
+                        <Sparkles className="w-4 h-4 mr-2" />
+                        AI: {autofillMethod === "pdf" ? "Extract from PDF Brochure" : autofillMethod === "visual" ? "Analyze Product Image" : "Scrape from Website"}
+                      </>
+                    )}
+                  </Button>
+                </div>
+
                 <div>
                   <Label htmlFor="edit-name">Product Name *</Label>
                   <Input
