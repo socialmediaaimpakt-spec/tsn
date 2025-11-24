@@ -28,7 +28,7 @@ const openai = new OpenAI({
 // Configure multer for memory storage (no disk writes)
 const upload = multer({ 
   storage: multer.memoryStorage(),
-  limits: { fileSize: 25 * 1024 * 1024 }, // 25MB limit for manufacturer brochures and images
+  limits: { fileSize: 100 * 1024 * 1024 }, // 100MB limit for large manufacturer brochures and images
   fileFilter: (req, file, cb) => {
     console.log('Multer fileFilter - checking file:', file.originalname, 'mimetype:', file.mimetype);
     
