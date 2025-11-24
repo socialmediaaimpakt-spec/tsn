@@ -591,7 +591,6 @@ function generateMagazineHTML(
           .page {
             padding: 40px 50px 40px 50px;
             page-break-after: always;
-            min-height: 100vh;
             display: flex;
             flex-direction: column;
           }
@@ -837,7 +836,7 @@ function generateMagazineHTML(
           
           .manufacturer-section {
             margin-top: 32px;
-            margin-bottom: 40px;
+            margin-bottom: 24px;
             padding: 24px;
             background: rgba(15, 23, 42, 0.4);
             border: 1px solid rgba(0, 200, 255, 0.15);
@@ -871,7 +870,7 @@ function generateMagazineHTML(
           }
           
           .footer {
-            margin-top: auto;
+            margin-top: 32px;
             padding-top: 16px;
             border-top: 1px solid rgba(0, 200, 255, 0.2);
             display: flex;
