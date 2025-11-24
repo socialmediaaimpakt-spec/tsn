@@ -82,4 +82,4 @@ integrations = ["javascript_openai_ai_integrations:1.0.0", "resend:1.0.0"]
 
 [userenv.shared]
 TRESCENT_REPLY_TO_EMAIL = "info@trescentlifestyles.com"
-RESEND_FROM_EMAIL = "sales-team@trescent.in"
+RESEND_FROM_EMAIL = "onboarding@resend.dev"
