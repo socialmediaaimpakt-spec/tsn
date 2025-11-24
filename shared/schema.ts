@@ -77,6 +77,7 @@ export const products = pgTable("products", {
   description: text("description").notNull(),
   // Legacy fields - kept for backward compatibility with existing products
   images: text("images").array().notNull().default(sql`'{}'::text[]`),
+  lifestyleImages: text("lifestyle_images").array().notNull().default(sql`'{}'::text[]`), // Lifestyle/in-use images
   orientation: text("orientation"),
   aspectRatio: text("aspect_ratio"),
   sku: text("sku"),

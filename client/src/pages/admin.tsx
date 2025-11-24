@@ -53,6 +53,7 @@ interface ProductFormData {
   category: string;
   description: string;
   images: string[];
+  lifestyleImages?: string[];
   orientation?: string;
   aspectRatio?: string;
   manufacturerUrl?: string;
@@ -86,6 +87,7 @@ export default function Admin() {
     category: "",
     description: "",
     images: [],
+    lifestyleImages: [],
     orientation: "square",
     aspectRatio: "1.0",
     tags: [],
