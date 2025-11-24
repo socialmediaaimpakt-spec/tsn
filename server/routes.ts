@@ -637,6 +637,11 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   // Bulk image upload endpoint
   app.post("/api/upload-images", upload.array('images', 50), async (req, res) => {
     try {
+      console.log('Upload request received');
+      console.log('req.files:', req.files);
+      console.log('req.body:', req.body);
+      console.log('req.file:', (req as any).file);
+      
       if (!req.files || !Array.isArray(req.files) || req.files.length === 0) {
         return res.status(400).json({ error: "No images provided" });
       }
