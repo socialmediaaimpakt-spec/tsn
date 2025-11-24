@@ -225,6 +225,38 @@ export default function Admin() {
     }
   });
 
+  const uploadImagesMutation = useMutation({
+    mutationFn: async (files: FileList) => {
+      const formData = new FormData();
+      Array.from(files).forEach(file => {
+        formData.append('images', file);
+      });
+      
+      const response = await fetch('/api/upload-images', {
+        method: 'POST',
+        body: formData
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Upload failed');
+      }
+      
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/product-images"] });
+      toast({ title: `Successfully uploaded ${data.count} images!` });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Error uploading images", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
   const toggleProductSelection = (productId: string) => {
     setSelectedProductIds(prev => {
       const newSet = new Set(prev);
@@ -1015,10 +1047,40 @@ export default function Admin() {
 
               {/* Image Library Tab */}
               <TabsContent value="library">
+                {/* Upload Images Button - Always Visible */}
+                <div className="mb-6">
+                  <input
+                    type="file"
+                    id="bulk-image-upload"
+                    multiple
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files.length > 0) {
+                        uploadImagesMutation.mutate(e.target.files);
+                        e.target.value = ''; // Reset input
+                      }
+                    }}
+                    data-testid="input-bulk-image-upload"
+                  />
+                  <Button
+                    variant="default"
+                    onClick={() => document.getElementById('bulk-image-upload')?.click()}
+                    disabled={uploadImagesMutation.isPending}
+                    data-testid="button-upload-images"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    {uploadImagesMutation.isPending ? 'Uploading...' : 'Upload Images'}
+                  </Button>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Select multiple product images to upload (JPG, PNG, etc.)
+                  </p>
+                </div>
+
                 {availableImages.length === 0 ? (
                   <Card className="glass-premium border-border/40 p-12 text-center">
                     <FileImage className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
-                    <p className="text-muted-foreground mb-4">No images in library. Upload images via PDF extract or create products with images.</p>
+                    <p className="text-muted-foreground mb-4">No images in library. Upload images using the button above or via PDF extract.</p>
                   </Card>
                 ) : (
                   <div className="flex flex-col">

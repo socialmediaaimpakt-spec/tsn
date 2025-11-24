@@ -619,6 +619,46 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
+  // Bulk image upload endpoint
+  app.post("/api/upload-images", upload.array('images', 50), async (req, res) => {
+    try {
+      if (!req.files || !Array.isArray(req.files) || req.files.length === 0) {
+        return res.status(400).json({ error: "No images provided" });
+      }
+
+      const uploadedFiles: string[] = [];
+      const productsDir = path.join(process.cwd(), "attached_assets", "products");
+      
+      // Ensure directory exists
+      await fs.promises.mkdir(productsDir, { recursive: true });
+
+      for (const file of req.files) {
+        // Generate unique filename with timestamp
+        const timestamp = Date.now();
+        const ext = path.extname(file.originalname);
+        const basename = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9-_]/g, '_');
+        const filename = `${basename}_${timestamp}${ext}`;
+        const filepath = path.join(productsDir, filename);
+
+        // Save file
+        await fs.promises.writeFile(filepath, file.buffer);
+        uploadedFiles.push(filename);
+      }
+
+      res.json({ 
+        success: true,
+        files: uploadedFiles,
+        count: uploadedFiles.length
+      });
+    } catch (error: any) {
+      console.error("Image upload error:", error);
+      res.status(500).json({ 
+        error: error.message || "Image upload failed",
+        details: error.toString()
+      });
+    }
+  });
+
   // Background removal endpoint - now saves directly to file
   app.post("/api/remove-background", async (req, res) => {
     try {
