@@ -35,19 +35,39 @@ async function imageToDataUri(imagePath: string): Promise<string> {
     }
     
     // Optimize image: resize and compress using Sharp
-    // Max width 1200px, JPEG quality 85%, this reduces file size by ~90%
-    const optimizedBuffer = await sharp(fullPath)
-      .resize(1200, null, { 
-        withoutEnlargement: true,
-        fit: 'inside'
-      })
-      .jpeg({ quality: 85, progressive: true })
-      .toBuffer();
+    // For transparent PNGs: flatten onto navy background matching PDF
+    // For others: convert to JPEG with 90% quality for crisp images
+    const image = sharp(fullPath);
+    const metadata = await image.metadata();
+    
+    let optimizedBuffer: Buffer;
+    
+    // Check if image has alpha channel (transparency)
+    if (metadata.hasAlpha) {
+      // Flatten transparent images onto PDF's navy background (#0A1120)
+      optimizedBuffer = await image
+        .resize(1200, null, { 
+          withoutEnlargement: true,
+          fit: 'inside'
+        })
+        .flatten({ background: { r: 10, g: 17, b: 32 } }) // #0A1120 in RGB
+        .jpeg({ quality: 90, progressive: true })
+        .toBuffer();
+    } else {
+      // Non-transparent images: optimize as JPEG
+      optimizedBuffer = await image
+        .resize(1200, null, { 
+          withoutEnlargement: true,
+          fit: 'inside'
+        })
+        .jpeg({ quality: 90, progressive: true })
+        .toBuffer();
+    }
     
     return `data:image/jpeg;base64,${optimizedBuffer.toString('base64')}`;
   } catch (error) {
     console.error(`Failed to convert image ${imagePath} to data URI:`, error);
-    return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iIzBBMTEyMCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM2NDc0OEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIwLjNlbSI+SW1hZ2UgTm90IEF2YWlsYWJsZTwvdGV4dD48L3N2Zz4=';
+    return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ0MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMwQTExMjAiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjQ3NDhCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iMC4zZW0iPkltYWdlIE5vdCBBdmFpbGFibGU8L3RleHQ+PC9zdmc+';
   }
 }
 
