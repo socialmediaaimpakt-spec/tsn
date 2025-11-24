@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import type { Product, ProductVariant } from "@shared/schema";
@@ -81,6 +81,24 @@ export default function Moodboard() {
   const [projectTimeline, setProjectTimeline] = useState("");
   const [budgetRange, setBudgetRange] = useState("");
   const [primaryInterests, setPrimaryInterests] = useState<string[]>([]);
+
+  // Load moodboard from localStorage on mount
+  useEffect(() => {
+    const savedMoodboard = localStorage.getItem("moodboard");
+    if (savedMoodboard) {
+      try {
+        const parsed = JSON.parse(savedMoodboard);
+        setMoodboardItems(parsed);
+      } catch (error) {
+        console.error("Error loading moodboard from localStorage:", error);
+      }
+    }
+  }, []);
+
+  // Save moodboard to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem("moodboard", JSON.stringify(moodboardItems));
+  }, [moodboardItems]);
 
   // Fetch products from database
   const { data: products = [], isLoading } = useQuery<ProductWithVariants[]>({
