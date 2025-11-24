@@ -14,6 +14,7 @@ interface PDFGeneratorOptions {
   clientName?: string;
   projectName?: string;
   projectLocation?: string;
+  layoutStyle?: 'standard' | 'magazine';
 }
 
 async function imageToDataUri(imagePath: string): Promise<string> {
@@ -36,7 +37,7 @@ async function imageToDataUri(imagePath: string): Promise<string> {
 }
 
 export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promise<string> {
-  const { products, userName, userEmail, clientName, projectName, projectLocation } = options;
+  const { products, userName, userEmail, clientName, projectName, projectLocation, layoutStyle = 'standard' } = options;
 
   // Convert all product images to data URIs
   const productsWithDataUris = await Promise.all(
@@ -50,7 +51,9 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
     })
   );
 
-  const html = generateMoodboardHTML(productsWithDataUris, userName, userEmail, clientName, projectName, projectLocation);
+  const html = layoutStyle === 'magazine' 
+    ? generateMagazineHTML(productsWithDataUris, userName, userEmail, clientName, projectName, projectLocation)
+    : generateMoodboardHTML(productsWithDataUris, userName, userEmail, clientName, projectName, projectLocation);
 
   const browser = await puppeteer.launch({
     headless: true,
@@ -521,6 +524,493 @@ function generateMoodboardHTML(
           </div>
           <div class="footer-aura">Powered by AURA</div>
         </div>
+      </body>
+    </html>
+  `;
+}
+
+function generateMagazineHTML(
+  products: ProductWithDataUri[],
+  userName?: string,
+  userEmail?: string,
+  clientName?: string,
+  projectName?: string,
+  projectLocation?: string
+): string {
+  const productsByCategory = products.reduce((acc, product) => {
+    if (!acc[product.category]) {
+      acc[product.category] = [];
+    }
+    acc[product.category].push(product);
+    return acc;
+  }, {} as Record<string, ProductWithDataUri[]>);
+
+  const categories = Object.keys(productsByCategory).sort();
+  const formatDate = () => {
+    return new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  return `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>Trescent Moodboard - Magazine Edition</title>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        <style>
+          * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+          }
+          
+          body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0A1120 0%, #0D1528 50%, #0A1120 100%);
+            color: #E2E8F0;
+            padding: 0;
+            position: relative;
+          }
+          
+          .page {
+            padding: 48px 60px 80px 60px;
+            min-height: 100vh;
+            position: relative;
+          }
+          
+          .cover-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 80px 60px;
+            background: radial-gradient(circle at top right, rgba(0, 200, 255, 0.08) 0%, transparent 70%);
+          }
+          
+          .magazine-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 64px;
+            font-weight: 300;
+            color: #00C8FF;
+            letter-spacing: 8px;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+          }
+          
+          .magazine-subtitle {
+            font-size: 18px;
+            color: #94A3B8;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 48px;
+          }
+          
+          .cover-info {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(0, 200, 255, 0.2);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            margin-top: 64px;
+          }
+          
+          .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+          }
+          
+          .info-row:last-child {
+            border-bottom: none;
+          }
+          
+          .info-label {
+            font-size: 11px;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+          }
+          
+          .info-value {
+            font-size: 15px;
+            color: #E2E8F0;
+            text-align: right;
+          }
+          
+          .category-opener {
+            page-break-before: always;
+            padding: 64px 60px;
+            background: linear-gradient(135deg, rgba(0, 200, 255, 0.03) 0%, transparent 100%);
+            border-left: 4px solid #00C8FF;
+            margin-bottom: 48px;
+          }
+          
+          .category-masthead {
+            font-family: 'Poppins', sans-serif;
+            font-size: 42px;
+            font-weight: 300;
+            color: #00C8FF;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+          }
+          
+          .category-dek {
+            font-size: 16px;
+            color: #94A3B8;
+            line-height: 1.8;
+            max-width: 700px;
+            font-weight: 300;
+          }
+          
+          .hero-feature {
+            margin-bottom: 64px;
+            page-break-inside: avoid;
+          }
+          
+          .hero-image-container {
+            width: 100%;
+            height: 600px;
+            background: rgba(15, 23, 42, 0.3);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 32px;
+            position: relative;
+          }
+          
+          .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 64px;
+          }
+          
+          .brand-badge {
+            position: absolute;
+            top: 32px;
+            right: 32px;
+            background: rgba(0, 200, 255, 0.95);
+            color: #0A1120;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+          }
+          
+          .hero-content {
+            padding: 0 32px;
+          }
+          
+          .hero-name {
+            font-family: 'Poppins', sans-serif;
+            font-size: 32px;
+            font-weight: 300;
+            color: #E2E8F0;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+          }
+          
+          .hero-description {
+            font-size: 16px;
+            color: #94A3B8;
+            line-height: 1.8;
+            margin-bottom: 24px;
+            max-width: 800px;
+          }
+          
+          .hero-links {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+          }
+          
+          .hero-link {
+            font-size: 14px;
+            color: #00C8FF;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(0, 200, 255, 0.3);
+            padding-bottom: 4px;
+            transition: border-color 0.2s;
+          }
+          
+          .product-grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 64px;
+          }
+          
+          .grid-card {
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 200, 255, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            page-break-inside: avoid;
+          }
+          
+          .grid-image-container {
+            width: 100%;
+            height: 320px;
+            background: rgba(15, 23, 42, 0.3);
+            position: relative;
+          }
+          
+          .grid-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 32px;
+          }
+          
+          .grid-brand-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(0, 200, 255, 0.9);
+            color: #0A1120;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+          }
+          
+          .grid-content {
+            padding: 24px;
+          }
+          
+          .grid-name {
+            font-size: 18px;
+            font-weight: 400;
+            color: #E2E8F0;
+            margin-bottom: 12px;
+          }
+          
+          .grid-description {
+            font-size: 13px;
+            color: #94A3B8;
+            line-height: 1.6;
+            margin-bottom: 16px;
+          }
+          
+          .grid-link {
+            font-size: 12px;
+            color: #00C8FF;
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+          }
+          
+          .section-divider {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(0, 200, 255, 0.5) 50%, transparent 100%);
+            margin: 64px 0;
+          }
+          
+          .manufacturer-section {
+            margin-top: 48px;
+            padding: 32px;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(0, 200, 255, 0.15);
+            border-radius: 12px;
+          }
+          
+          .manufacturer-title {
+            font-size: 11px;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+          }
+          
+          .manufacturer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+          }
+          
+          .manufacturer-link {
+            font-size: 14px;
+            color: #00C8FF;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(0, 200, 255, 0.3);
+            padding-bottom: 2px;
+          }
+          
+          .footer {
+            margin-top: 64px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(0, 200, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #64748B;
+          }
+          
+          .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          }
+          
+          .footer-aura {
+            color: #00C8FF;
+            font-weight: 500;
+          }
+        </style>
+      </head>
+      <body>
+        <!-- Cover Page -->
+        <div class="page cover-page">
+          <div class="magazine-title">TRESCENT</div>
+          <div class="magazine-subtitle">Architectural Intelligence Collection</div>
+          <div class="cover-info">
+            ${userName ? `
+              <div class="info-row">
+                <span class="info-label">Curated By</span>
+                <span class="info-value">${userName}</span>
+              </div>
+            ` : ''}
+            ${userEmail ? `
+              <div class="info-row">
+                <span class="info-label">Contact</span>
+                <span class="info-value">${userEmail}</span>
+              </div>
+            ` : ''}
+            ${clientName && clientName !== userName ? `
+              <div class="info-row">
+                <span class="info-label">Client</span>
+                <span class="info-value">${clientName}</span>
+              </div>
+            ` : ''}
+            ${projectName ? `
+              <div class="info-row">
+                <span class="info-label">Project</span>
+                <span class="info-value">${projectName}</span>
+              </div>
+            ` : ''}
+            ${projectLocation ? `
+              <div class="info-row">
+                <span class="info-label">Location</span>
+                <span class="info-value">${projectLocation}</span>
+              </div>
+            ` : ''}
+            <div class="info-row">
+              <span class="info-label">Date</span>
+              <span class="info-value">${formatDate()}</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Category Sections -->
+        ${categories.map((category, categoryIndex) => {
+          const categoryProducts = productsByCategory[category];
+          const heroProduct = categoryProducts[0];
+          const gridProducts = categoryProducts.slice(1);
+          
+          const manufacturerLinks = categoryProducts
+            .filter(p => p.manufacturerUrl && p.manufacturerUrl.trim() !== '')
+            .reduce((acc, p) => {
+              if (!acc.some(item => item.brand === p.brand)) {
+                acc.push({ brand: p.brand, url: p.manufacturerUrl! });
+              }
+              return acc;
+            }, [] as Array<{ brand: string; url: string }>);
+          
+          return `
+            <div class="page">
+              <!-- Category Opener -->
+              <div class="category-opener">
+                <h2 class="category-masthead">${category}</h2>
+                <p class="category-dek">Explore our curated selection of ${category.toLowerCase()} solutions, designed to elevate your living experience with seamless integration and sophisticated control.</p>
+              </div>
+              
+              <!-- Hero Feature Product -->
+              ${heroProduct ? `
+                <div class="hero-feature">
+                  <div class="hero-image-container">
+                    <img src="${heroProduct.imageDataUri}" alt="${heroProduct.name}" class="hero-image" />
+                    <div class="brand-badge">${heroProduct.brand}</div>
+                  </div>
+                  <div class="hero-content">
+                    <h3 class="hero-name">${heroProduct.name}</h3>
+                    ${heroProduct.description ? `<p class="hero-description">${heroProduct.description}</p>` : ''}
+                    <div class="hero-links">
+                      ${heroProduct.specSheetUrl ? `
+                        <a href="${heroProduct.specSheetUrl}" target="_blank" class="hero-link">
+                          View Specifications
+                        </a>
+                      ` : ''}
+                      ${heroProduct.manufacturerUrl ? `
+                        <a href="${heroProduct.manufacturerUrl}" target="_blank" class="hero-link">
+                          Visit ${heroProduct.brand}
+                        </a>
+                      ` : ''}
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+              
+              <!-- Grid Products -->
+              ${gridProducts.length > 0 ? `
+                <div class="product-grid-2col">
+                  ${gridProducts.map(product => `
+                    <div class="grid-card">
+                      <div class="grid-image-container">
+                        <img src="${product.imageDataUri}" alt="${product.name}" class="grid-image" />
+                        <div class="grid-brand-badge">${product.brand}</div>
+                      </div>
+                      <div class="grid-content">
+                        <h4 class="grid-name">${product.name}</h4>
+                        ${product.description ? `<p class="grid-description">${product.description}</p>` : ''}
+                        ${product.specSheetUrl ? `
+                          <a href="${product.specSheetUrl}" target="_blank" class="grid-link">
+                            View Specifications →
+                          </a>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+              
+              <!-- Manufacturer Links -->
+              ${manufacturerLinks.length > 0 ? `
+                <div class="manufacturer-section">
+                  <div class="manufacturer-title">Featured Manufacturers</div>
+                  <div class="manufacturer-links">
+                    ${manufacturerLinks.map(({ brand, url }) => `
+                      <a href="${url}" target="_blank" class="manufacturer-link">${brand}</a>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+              
+              ${categoryIndex < categories.length - 1 ? '<div class="section-divider"></div>' : ''}
+              
+              <div class="footer">
+                <div class="footer-brand">
+                  <span>TRESCENT LIFESTYLES</span>
+                  <span style="color: #475569;">•</span>
+                  <span>20 Years of Innovation</span>
+                </div>
+                <div class="footer-aura">Powered by AURA</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
       </body>
     </html>
   `;
