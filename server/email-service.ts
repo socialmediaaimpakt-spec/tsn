@@ -41,8 +41,8 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
   
   const isDesigner = moodboard.userType === 'designer';
   const subject = isDesigner 
-    ? `Your Personalized Moodboard for ${moodboard.projectName || 'Your Project'}`
-    : `Your Luxury Smart Home Moodboard`;
+    ? `AURA: Your Personalized Moodboard for ${moodboard.projectName || 'Your Project'}`
+    : `AURA: Your Luxury Smart Home Moodboard`;
   
   const htmlContent = generateEmailHTML(moodboard, isDesigner);
   
@@ -74,9 +74,7 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
 }
 
 function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean): string {
-  const greeting = isDesigner 
-    ? `Hello ${moodboard.userName},`
-    : `Hello ${moodboard.userName},`;
+  const greeting = `Hello ${moodboard.userName},`;
   
   const projectDetails = isDesigner && moodboard.projectName
     ? `<p style="color: #64748B; margin: 16px 0;">Project: <strong style="color: #E2E8F0;">${moodboard.projectName}</strong>${moodboard.projectLocation ? ` | ${moodboard.projectLocation}` : ''}</p>`
@@ -90,12 +88,15 @@ function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean): string {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
       </head>
       <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0A1120 0%, #0D1528 100%); color: #E2E8F0;">
-        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 40px auto; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(0, 200, 255, 0.2); border-radius: 16px; overflow: hidden;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 40px auto; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(0, 200, 255, 0.2); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);">
           <!-- Header -->
           <tr>
-            <td style="padding: 40px 40px 24px; text-align: center; background: linear-gradient(135deg, rgba(0, 200, 255, 0.1) 0%, rgba(15, 23, 42, 0.8) 100%); border-bottom: 1px solid rgba(0, 200, 255, 0.2);">
-              <h1 style="margin: 0; font-size: 32px; font-weight: 300; letter-spacing: 2px; color: #E2E8F0;">TRESCENT</h1>
-              <p style="margin: 8px 0 0; font-size: 12px; color: #00C8FF; letter-spacing: 1px; text-transform: uppercase;">Architectural Intelligence</p>
+            <td style="padding: 40px 40px 32px; text-align: center; background: linear-gradient(135deg, rgba(0, 200, 255, 0.15) 0%, rgba(15, 23, 42, 0.9) 100%); border-bottom: 1px solid rgba(0, 200, 255, 0.3); position: relative;">
+              <div style="margin-bottom: 12px;">
+                <span style="display: inline-block; background: rgba(0, 200, 255, 0.15); color: #00C8FF; padding: 6px 16px; border-radius: 8px; font-size: 11px; font-weight: 500; letter-spacing: 0.8px; border: 1px solid rgba(0, 200, 255, 0.3); text-transform: uppercase;">AURA AI</span>
+              </div>
+              <h1 style="margin: 0 0 8px 0; font-size: 32px; font-weight: 300; letter-spacing: 2px; color: #E2E8F0; font-family: 'Poppins', sans-serif;">TRESCENT</h1>
+              <p style="margin: 0; font-size: 11px; color: #00C8FF; letter-spacing: 1px; text-transform: uppercase; font-weight: 400;">Architectural Intelligence</p>
             </td>
           </tr>
           
@@ -107,18 +108,18 @@ function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean): string {
               ${projectDetails}
               
               <p style="margin: 24px 0; font-size: 15px; color: #94A3B8; line-height: 1.7;">
-                Thank you for creating your personalized moodboard with us. We've attached a beautifully designed PDF featuring your selected products, organized by category for easy reference.
+                I'm <strong style="color: #00C8FF;">AURA</strong>, your AI design intelligence assistant. I've created a personalized moodboard based on your selections, beautifully organized by category with detailed product information and manufacturer links.
               </p>
               
               <p style="margin: 24px 0; font-size: 15px; color: #94A3B8; line-height: 1.7;">
-                Our team will review your selections and reach out within 24 hours to discuss your project in detail and provide personalized recommendations.
+                I'll be analyzing your preferences and coordinating with our design team to provide tailored recommendations. Expect to hear from me within 24 hours with insights specific to your project.
               </p>
               
               <!-- CTA Button -->
               <table cellpadding="0" cellspacing="0" style="margin: 32px 0;">
                 <tr>
-                  <td style="background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 14px 32px;">
-                    <a href="mailto:${moodboard.userEmail}?subject=Re: Your Trescent Moodboard" style="color: #0A1120; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
+                  <td style="background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 14px 32px; box-shadow: 0 4px 16px rgba(0, 200, 255, 0.3);">
+                    <a href="mailto:sales-team@trescent.in?subject=Re: My Trescent Moodboard" style="color: #0A1120; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
                       Questions? Reply to this email
                     </a>
                   </td>
@@ -127,17 +128,23 @@ function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean): string {
               
               <p style="margin: 32px 0 0; font-size: 14px; color: #64748B; line-height: 1.6;">
                 Best regards,<br>
-                <strong style="color: #00C8FF;">The Trescent Team</strong><br>
-                <span style="font-size: 12px;">Powered by AURA</span>
+                <strong style="color: #00C8FF;">AURA</strong><br>
+                <span style="font-size: 12px; color: #64748B;">Your AI Design Intelligence Assistant</span>
               </p>
             </td>
           </tr>
           
           <!-- Footer -->
           <tr>
-            <td style="padding: 24px 40px; text-align: center; background: rgba(0, 0, 0, 0.3); border-top: 1px solid rgba(0, 200, 255, 0.1);">
-              <p style="margin: 0; font-size: 11px; color: #64748B; line-height: 1.6;">
-                © ${new Date().getFullYear()} Trescent Lifestyles | Celebrating 20 Years of Architectural Intelligence
+            <td style="padding: 28px 40px; text-align: center; background: linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%); border-top: 1px solid rgba(0, 200, 255, 0.2);">
+              <p style="margin: 0 0 8px 0; font-size: 13px; color: #E2E8F0; font-weight: 300; line-height: 1.5;">
+                <strong style="color: #00C8FF;">Trescent Lifestyles</strong> | Architectural Intelligence
+              </p>
+              <p style="margin: 0 0 12px 0; font-size: 11px; color: #64748B; line-height: 1.5;">
+                Celebrating 20 Years of Innovation in Smart Home Design
+              </p>
+              <p style="margin: 0; font-size: 10px; color: #475569; line-height: 1.4;">
+                Powered by <strong style="color: #00C8FF;">AURA</strong> - AI-Driven Design Intelligence
               </p>
             </td>
           </tr>
