@@ -86,7 +86,8 @@ async function extractImagesFromPDF(pdfBuffer: Buffer): Promise<string[]> {
  */
 export async function extractProductDataFromPDF(
   pdfBuffer: Buffer,
-  productContext?: { name?: string; brand?: string; category?: string }
+  productContext?: { name?: string; brand?: string; category?: string },
+  options?: { skipImages?: boolean }
 ): Promise<ExtractedProductData> {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
@@ -151,8 +152,11 @@ Be concise and accurate. Only include information explicitly stated in the docum
 
   const result = JSON.parse(completion.choices[0].message.content || '{}');
   
-  // Extract images from PDF
-  const extractedImages = await extractImagesFromPDF(pdfBuffer);
+  // Extract images from PDF (unless skipImages option is true)
+  let extractedImages: string[] = [];
+  if (!options?.skipImages) {
+    extractedImages = await extractImagesFromPDF(pdfBuffer);
+  }
   
   // Return structured data without raw text to avoid leaking brochure content
   return {

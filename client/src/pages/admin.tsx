@@ -100,6 +100,7 @@ export default function Admin() {
   const [isAutofilling, setIsAutofilling] = useState(false);
   const [autofillMethod, setAutofillMethod] = useState<"visual" | "webscrape" | "pdf">("pdf");
   const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [pdfTextOnly, setPdfTextOnly] = useState(false);
   const [extractedImagesFilter, setExtractedImagesFilter] = useState<string[] | null>(null);
   const [variants, setVariants] = useState<VariantFormData[]>([]);
 
@@ -821,6 +822,8 @@ export default function Admin() {
         if (formData.name) formDataUpload.append('name', formData.name);
         if (formData.brand) formDataUpload.append('brand', formData.brand);
         if (formData.category) formDataUpload.append('category', formData.category);
+        // Add text-only flag
+        if (pdfTextOnly) formDataUpload.append('textOnly', 'true');
 
         const response = await fetch('/api/extract-from-pdf', {
           method: 'POST',
@@ -1349,20 +1352,41 @@ export default function Admin() {
 
                 {/* PDF Upload (only show when PDF method selected) */}
                 {autofillMethod === "pdf" && (
-                  <div>
-                    <Label htmlFor="pdf-upload">Product Brochure PDF</Label>
-                    <Input
-                      id="pdf-upload"
-                      type="file"
-                      accept=".pdf"
-                      onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
-                      data-testid="input-pdf-upload"
-                    />
-                    {pdfFile && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Selected: {pdfFile.name} ({(pdfFile.size / 1024).toFixed(0)} KB)
-                      </p>
-                    )}
+                  <div className="space-y-3">
+                    <div>
+                      <Label htmlFor="pdf-upload">Product Brochure PDF</Label>
+                      <Input
+                        id="pdf-upload"
+                        type="file"
+                        accept=".pdf"
+                        onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
+                        data-testid="input-pdf-upload"
+                      />
+                      {pdfFile && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Selected: {pdfFile.name} ({(pdfFile.size / 1024).toFixed(0)} KB)
+                        </p>
+                      )}
+                    </div>
+                    
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        id="pdf-text-only"
+                        checked={pdfTextOnly}
+                        onChange={(e) => setPdfTextOnly(e.target.checked)}
+                        className="w-4 h-4 rounded border-border/40 text-primary focus:ring-primary cursor-pointer"
+                        data-testid="checkbox-pdf-text-only"
+                      />
+                      <Label htmlFor="pdf-text-only" className="cursor-pointer text-sm">
+                        Text only (skip image extraction)
+                      </Label>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {pdfTextOnly 
+                        ? "✓ Will only extract product description and details, no images"
+                        : "Will extract both text content and product images from the PDF"}
+                    </p>
                   </div>
                 )}
 

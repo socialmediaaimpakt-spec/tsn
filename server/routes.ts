@@ -593,10 +593,14 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         category: req.body.category
       };
 
+      // Parse text-only option
+      const textOnly = req.body.textOnly === 'true';
+
       // Extract product data from PDF
       const extractedData = await extractProductDataFromPDF(
         req.file.buffer,
-        productContext
+        productContext,
+        { skipImages: textOnly }
       );
 
       res.json(extractedData);
