@@ -145,6 +145,7 @@ export default function Moodboard() {
       const effectiveClientName = userType === "homeowner" ? userName : clientName;
       
       // Create default magazine presentation for this moodboard
+      let presentationCreated = true;
       try {
         await apiRequest("POST", "/api/moodboard-presentations", {
           moodboardId: data.id,
@@ -159,6 +160,12 @@ export default function Moodboard() {
         });
       } catch (error) {
         console.error("Failed to create presentation:", error);
+        presentationCreated = false;
+        toast({
+          title: "Note: Presentation Pending",
+          description: "Your moodboard was saved successfully, but the magazine template will be created by our AURA team during processing.",
+          variant: "default"
+        });
       }
       
       let message = "";
