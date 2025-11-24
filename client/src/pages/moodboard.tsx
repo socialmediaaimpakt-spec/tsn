@@ -68,6 +68,19 @@ export default function Moodboard() {
   const [userName, setUserName] = useState("");
   const [userType, setUserType] = useState<"designer" | "homeowner" | "">("");
   
+  // Scroll to top when step changes
+  useEffect(() => {
+    if (saveStep === 2) {
+      // Use setTimeout to ensure DOM has updated
+      setTimeout(() => {
+        const dialogContent = document.querySelector('[data-testid="dialog-save"]');
+        if (dialogContent) {
+          dialogContent.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 50);
+    }
+  }, [saveStep]);
+  
   // Client/Project personalization fields
   const [clientName, setClientName] = useState("");
   const [projectName, setProjectName] = useState("");
