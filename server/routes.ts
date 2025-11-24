@@ -644,6 +644,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       const processedImageBuffer = await removeBackground(imageBuffer, {
         format: "png",
         channels: "rgba",
+        size: "full", // Use full size to avoid watermarks
       });
 
       // Save directly to file with _nobg suffix
