@@ -1,7 +1,21 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import type { Product } from "@shared/schema";
+import type { Product, ProductVariant } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
+
+// Extended Product type with optional variants
+type ProductWithVariants = Product & {
+  variants?: ProductVariant[];
+};
+
+// Helper function to get images from a product (handles both regular and variant products)
+function getProductImages(product: ProductWithVariants): string[] {
+  if (product.hasVariants && product.variants && product.variants.length > 0) {
+    // For variant products, return all variant images
+    return product.variants.map(v => v.images[0]).filter(Boolean);
+  }
+  return product.images || [];
+}
 import GlassNavbar from "@/components/GlassNavbar";
 import Footer from "@/components/Footer";
 import AmbientBackground from "@/components/AmbientBackground";
@@ -67,7 +81,7 @@ export default function Moodboard() {
   const [primaryInterests, setPrimaryInterests] = useState<string[]>([]);
 
   // Fetch products from database
-  const { data: products = [], isLoading } = useQuery<Product[]>({
+  const { data: products = [], isLoading } = useQuery<ProductWithVariants[]>({
     queryKey: ["/api/products"],
   });
 
@@ -152,12 +166,16 @@ export default function Moodboard() {
     }))
     .filter(group => group.products.length > 0);
 
-  const addToMoodboard = (product: Product, imageIndex: number = 0) => {
+  const addToMoodboard = (product: ProductWithVariants, imageIndex: number = 0) => {
     // Create unique ID for this specific selection (product + image)
     const moodboardItemId = `${product.id}-${imageIndex}-${Date.now()}`;
     
+    // Get computed images for this product (handles both regular and variant products)
+    const productImages = getProductImages(product);
+    
     const newItem: MoodboardItem = {
       ...product,
+      images: productImages, // Use computed images array
       selectedImageIndex: imageIndex,
       moodboardItemId
     };
@@ -407,12 +425,14 @@ export default function Moodboard() {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {filteredProducts.map((product) => (
+              {filteredProducts.map((product) => {
+                const productImages = getProductImages(product);
+                return (
                 <Card key={product.id} className="overflow-hidden border-border/40 hover-elevate transition-all group" data-testid={`card-product-${product.id}`}>
                   <CardContent className="p-0">
                     <div className="relative h-48 overflow-hidden bg-background/30">
                       <img 
-                        src={product.images[0]} 
+                        src={productImages[0]} 
                         alt={product.name} 
                         className="w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105" 
                       />
@@ -423,11 +443,11 @@ export default function Moodboard() {
                       </div>
                       
                       {/* Multi-finish selection overlay */}
-                      {product.images.length > 1 ? (
+                      {productImages.length > 1 ? (
                         <div className="absolute inset-0 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-3">
                           <p className="text-xs text-muted-foreground mb-2 font-light">Select Finish:</p>
                           <div className="grid grid-cols-3 gap-2 w-full">
-                            {product.images.map((image, index) => (
+                            {productImages.map((image, index) => (
                               <button
                                 key={index}
                                 onClick={() => addToMoodboard(product, index)}
@@ -471,7 +491,8 @@ export default function Moodboard() {
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+                );
+              })}
             </div>
 
             {filteredProducts.length === 0 && (
