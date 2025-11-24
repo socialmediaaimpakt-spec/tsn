@@ -147,9 +147,8 @@ function generateMoodboardHTML(
             font-family: 'Inter', sans-serif;
             background: linear-gradient(135deg, #0A1120 0%, #0D1528 50%, #0A1120 100%);
             color: #E2E8F0;
-            padding: 60px;
+            padding: 48px 60px 80px 60px;
             position: relative;
-            min-height: 1100px;
           }
           
           a {
@@ -275,6 +274,7 @@ function generateMoodboardHTML(
           
           .category-section {
             margin-bottom: 64px;
+            page-break-before: auto;
             page-break-inside: avoid;
           }
           
@@ -283,7 +283,7 @@ function generateMoodboardHTML(
             font-size: 28px;
             font-weight: 300;
             color: #00C8FF;
-            margin-bottom: 32px;
+            margin: 0 0 32px 0;
             padding-bottom: 16px;
             border-bottom: 2px solid rgba(0, 200, 255, 0.3);
             letter-spacing: 0.5px;
@@ -309,9 +309,13 @@ function generateMoodboardHTML(
           .product-image {
             width: 100%;
             height: 480px;
-            object-fit: cover;
-            background: linear-gradient(135deg, rgba(0, 200, 255, 0.05) 0%, rgba(15, 23, 42, 0.8) 100%);
-            padding: 32px;
+            object-fit: contain;
+            object-position: center;
+            background: rgba(15, 23, 42, 0.3);
+            padding: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
           }
           
           .product-info {
@@ -382,10 +386,7 @@ function generateMoodboardHTML(
           }
           
           .footer {
-            position: absolute;
-            bottom: 24px;
-            left: 48px;
-            right: 48px;
+            margin-top: 48px;
             padding-top: 16px;
             border-top: 1px solid rgba(0, 200, 255, 0.2);
             display: flex;
