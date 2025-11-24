@@ -7,7 +7,7 @@ import { storage } from "./storage";
 import { insertProductSchema, insertMoodboardSchema } from "@shared/schema";
 import { z } from "zod";
 import OpenAI from "openai";
-import { removeBackground } from "./photoroom";
+import { removeBackground } from "./removebg";
 import fetch from "node-fetch";
 import sharp from "sharp";
 import { scrapeProductPage } from "./scraper";
@@ -640,11 +640,11 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
 
       const imageBuffer = await imageResponse.buffer();
 
-      // Remove background using Photoroom API
+      // Remove background using Remove.bg API
       const processedImageBuffer = await removeBackground(imageBuffer, {
+        size: "full", // Full resolution for best quality
         format: "png",
         channels: "rgba",
-        size: "full", // Use full size to avoid watermarks
       });
 
       // Save directly to file with _nobg suffix
