@@ -111,8 +111,8 @@ export default function ProductDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-background">
-      {/* Header with Back Button */}
+    <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-background pb-24">
+      {/* Header with Back Button and Add to Moodboard */}
       <header className="border-b border-border/40 backdrop-blur-xl bg-background/80 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <Button
@@ -124,9 +124,59 @@ export default function ProductDetail() {
             <ChevronLeft className="w-4 h-4" />
             Back to Gallery
           </Button>
-          <Badge className="bg-primary/90">{product.brand}</Badge>
+          
+          <div className="flex items-center gap-4">
+            <Badge className="bg-primary/90">{product.brand}</Badge>
+            <Button
+              size="default"
+              onClick={handleAddToMoodboard}
+              disabled={isAdding}
+              className="hidden md:flex gap-2"
+              data-testid="button-add-to-moodboard-header"
+            >
+              {isAdding ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  Added
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4" />
+                  Add to Moodboard
+                </>
+              )}
+            </Button>
+          </div>
         </div>
       </header>
+      
+      {/* Sticky Mobile FAB (Floating Action Button) */}
+      <div className="md:hidden fixed bottom-6 right-6 z-50">
+        <Button
+          size="lg"
+          onClick={handleAddToMoodboard}
+          disabled={isAdding}
+          className="h-14 px-6 rounded-full shadow-2xl shadow-primary/20"
+          data-testid="button-add-to-moodboard-fab"
+        >
+          {isAdding ? (
+            <>
+              <Check className="w-5 h-5 mr-2" />
+              Added
+            </>
+          ) : (
+            <>
+              <Plus className="w-5 h-5 mr-2" />
+              Add to Moodboard
+            </>
+          )}
+        </Button>
+        {selectedFinish && !isAdding && (
+          <p className="text-xs text-center mt-2 text-foreground bg-background/90 backdrop-blur-sm px-3 py-1 rounded-full">
+            {selectedFinish.finishName}
+          </p>
+        )}
+      </div>
 
       <div className="max-w-7xl mx-auto px-6 py-12">
         <div className="space-y-12">
