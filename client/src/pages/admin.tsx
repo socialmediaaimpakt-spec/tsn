@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles } from "lucide-react";
+import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles, FileDown } from "lucide-react";
 import GlassNavbar from "@/components/GlassNavbar";
 import AmbientBackground from "@/components/AmbientBackground";
 import VariantManager from "@/components/VariantManager";
@@ -79,7 +79,7 @@ export default function Admin() {
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(new Set());
   const [selectedLibraryImages, setSelectedLibraryImages] = useState<Set<string>>(new Set());
-  const [activeTab, setActiveTab] = useState<"products" | "library" | "magazine">("products");
+  const [activeTab, setActiveTab] = useState<"products" | "library" | "magazine" | "pdf">("products");
   const [formData, setFormData] = useState<ProductFormData>({
     name: "",
     brand: "",
@@ -915,8 +915,8 @@ export default function Admin() {
               </Button>
             </div>
 
-            {/* Tabs for Products, Image Library, and Magazine Templates */}
-            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "products" | "library" | "magazine")} className="w-full">
+            {/* Tabs for Products, Image Library, Magazine Templates, and PDF Downloads */}
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "products" | "library" | "magazine" | "pdf")} className="w-full">
               <TabsList className="glass-premium border border-border/40 mb-6">
                 <TabsTrigger value="products" data-testid="tab-products">
                   <ImageIcon className="w-4 h-4 mr-2" />
@@ -929,6 +929,10 @@ export default function Admin() {
                 <TabsTrigger value="magazine" data-testid="tab-magazine">
                   <BookOpen className="w-4 h-4 mr-2" />
                   Magazine Templates
+                </TabsTrigger>
+                <TabsTrigger value="pdf" data-testid="tab-pdf">
+                  <FileDown className="w-4 h-4 mr-2" />
+                  PDF Samples
                 </TabsTrigger>
               </TabsList>
 
@@ -1205,6 +1209,77 @@ export default function Admin() {
               {/* Magazine Templates Tab */}
               <TabsContent value="magazine">
                 <MagazineTemplateEditor />
+              </TabsContent>
+
+              {/* PDF Samples Tab */}
+              <TabsContent value="pdf">
+                <div className="grid gap-6 md:grid-cols-2">
+                  {/* Standard PDF */}
+                  <Card className="glass-premium border-border/40">
+                    <CardHeader>
+                      <CardTitle className="text-xl font-light">Standard Layout</CardTitle>
+                      <CardDescription>
+                        Clean catalog-style PDF with uniform product cards and consistent spacing
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <ul className="text-sm text-muted-foreground space-y-2">
+                        <li>• Vertical product cards</li>
+                        <li>• Consistent layout throughout</li>
+                        <li>• Professional catalog aesthetic</li>
+                        <li>• Clear product information</li>
+                      </ul>
+                      <Button 
+                        className="w-full" 
+                        onClick={() => window.open('/api/moodboards/sample-pdf?style=standard', '_blank')}
+                        data-testid="button-download-standard-pdf"
+                      >
+                        <FileDown className="w-4 h-4 mr-2" />
+                        Download Standard PDF
+                      </Button>
+                    </CardContent>
+                  </Card>
+
+                  {/* Magazine PDF */}
+                  <Card className="glass-premium border-border/40">
+                    <CardHeader>
+                      <CardTitle className="text-xl font-light">Magazine Layout</CardTitle>
+                      <CardDescription>
+                        Editorial-style PDF with varied product sizes and sophisticated typography
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <ul className="text-sm text-muted-foreground space-y-2">
+                        <li>• Elegant cover page design</li>
+                        <li>• Hero feature products</li>
+                        <li>• Multi-column grids</li>
+                        <li>• Editorial typography & spacing</li>
+                      </ul>
+                      <Button 
+                        className="w-full" 
+                        onClick={() => window.open('/api/moodboards/sample-pdf?style=magazine', '_blank')}
+                        data-testid="button-download-magazine-pdf"
+                      >
+                        <FileDown className="w-4 h-4 mr-2" />
+                        Download Magazine PDF
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Info Card */}
+                <Card className="glass-premium border-border/40 mt-6">
+                  <CardHeader>
+                    <CardTitle className="text-lg font-light">About PDF Samples</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">
+                      These sample PDFs showcase the two layout styles available for customer moodboards. 
+                      Both PDFs are generated with test products from your library and demonstrate how the final 
+                      customer-facing documents will appear. Click the buttons above to download and compare both styles.
+                    </p>
+                  </CardContent>
+                </Card>
               </TabsContent>
             </Tabs>
           </div>
