@@ -141,7 +141,26 @@ export default function Moodboard() {
     mutationFn: async (data: any) => {
       return await apiRequest("POST", "/api/moodboards", data);
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
+      const effectiveClientName = userType === "homeowner" ? userName : clientName;
+      
+      // Create default magazine presentation for this moodboard
+      try {
+        await apiRequest("POST", "/api/moodboard-presentations", {
+          moodboardId: data.id,
+          layoutTemplate: "magazine",
+          heroHeadline: projectName || "Your Vision of Modern Living",
+          heroSubhead: effectiveClientName ? `Curated exclusively for ${effectiveClientName}` : "Curated smart home solutions",
+          heroDescription: "Experience the seamless integration of cutting-edge technology with timeless design. Each element has been carefully selected to create a unified living environment that responds to your lifestyle.",
+          categoryNarratives: null,
+          showFinishLabels: true,
+          showDescriptiveCopy: true,
+          showTechnicalSpecs: false,
+        });
+      } catch (error) {
+        console.error("Failed to create presentation:", error);
+      }
+      
       let message = "";
       if (userType === "designer") {
         message = `Perfect! Your client's moodboard for ${projectName || "this project"} has been saved. Our AURA team will generate a magazine-style PDF proposal and email it to both you and ${clientName || "your client"} within 24 hours.`;
