@@ -30,6 +30,8 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 25 * 1024 * 1024 }, // 25MB limit for manufacturer brochures and images
   fileFilter: (req, file, cb) => {
+    console.log('Multer fileFilter - checking file:', file.originalname, 'mimetype:', file.mimetype);
+    
     // Accept PDFs and common image formats
     const allowedTypes = [
       'application/pdf',
@@ -42,9 +44,11 @@ const upload = multer({
     ];
     
     if (allowedTypes.includes(file.mimetype)) {
+      console.log('✓ File accepted:', file.originalname);
       cb(null, true);
     } else {
-      cb(new Error('Only PDF and image files are allowed'));
+      console.log('✗ File REJECTED:', file.originalname, 'mimetype:', file.mimetype);
+      cb(null, false); // Silently reject instead of error
     }
   }
 });
