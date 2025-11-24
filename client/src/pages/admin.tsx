@@ -1059,39 +1059,31 @@ export default function Admin() {
 
               {/* Image Library Tab */}
               <TabsContent value="library">
-                {/* Upload Images - Direct File Input */}
-                <div className="mb-6">
-                  <label 
-                    htmlFor="bulk-image-upload" 
-                    className="inline-flex items-center justify-center px-4 h-9 rounded-md bg-primary text-primary-foreground hover-elevate active-elevate-2 cursor-pointer transition-colors font-medium text-sm"
-                  >
-                    <Plus className="w-4 h-4 mr-2" />
-                    {uploadImagesMutation.isPending ? 'Uploading...' : 'Upload Images'}
-                  </label>
-                  <input
-                    type="file"
-                    id="bulk-image-upload"
-                    multiple
-                    accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
-                    className="hidden"
-                    onChange={(e) => {
-                      console.log('File input onChange triggered');
-                      console.log('e.target.files:', e.target.files);
-                      console.log('Files count:', e.target.files?.length);
-                      
-                      if (e.target.files && e.target.files.length > 0) {
-                        console.log('About to call uploadImagesMutation.mutate');
-                        uploadImagesMutation.mutate(e.target.files);
-                        e.target.value = ''; // Reset input
-                      } else {
-                        console.log('NO FILES SELECTED OR FILES LENGTH IS 0');
-                      }
-                    }}
-                    disabled={uploadImagesMutation.isPending}
-                    data-testid="input-bulk-image-upload"
-                  />
-                  <p className="text-xs text-muted-foreground mt-2">
-                    Select multiple product images to upload (JPG, PNG, WEBP, etc.)
+                {/* Upload Images - Visible File Input */}
+                <div className="mb-6 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="file"
+                      id="bulk-image-upload"
+                      multiple
+                      accept="image/*"
+                      onChange={(e) => {
+                        const files = e.target.files;
+                        if (files && files.length > 0) {
+                          uploadImagesMutation.mutate(files);
+                          e.target.value = '';
+                        }
+                      }}
+                      disabled={uploadImagesMutation.isPending}
+                      className="block text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 cursor-pointer"
+                      data-testid="input-bulk-image-upload"
+                    />
+                    {uploadImagesMutation.isPending && (
+                      <span className="text-sm text-muted-foreground">Uploading...</span>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Select one or more product images to upload (JPG, PNG, WEBP, etc.)
                   </p>
                 </div>
 
