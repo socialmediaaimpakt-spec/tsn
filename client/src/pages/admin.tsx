@@ -1059,13 +1059,20 @@ export default function Admin() {
 
               {/* Image Library Tab */}
               <TabsContent value="library">
-                {/* Upload Images Button - Always Visible */}
+                {/* Upload Images - Direct File Input */}
                 <div className="mb-6">
+                  <label 
+                    htmlFor="bulk-image-upload" 
+                    className="inline-flex items-center justify-center px-4 h-9 rounded-md bg-primary text-primary-foreground hover-elevate active-elevate-2 cursor-pointer transition-colors font-medium text-sm"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    {uploadImagesMutation.isPending ? 'Uploading...' : 'Upload Images'}
+                  </label>
                   <input
                     type="file"
                     id="bulk-image-upload"
                     multiple
-                    accept="image/*"
+                    accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
                     className="hidden"
                     onChange={(e) => {
                       console.log('File input onChange triggered');
@@ -1080,19 +1087,11 @@ export default function Admin() {
                         console.log('NO FILES SELECTED OR FILES LENGTH IS 0');
                       }
                     }}
+                    disabled={uploadImagesMutation.isPending}
                     data-testid="input-bulk-image-upload"
                   />
-                  <Button
-                    variant="default"
-                    onClick={() => document.getElementById('bulk-image-upload')?.click()}
-                    disabled={uploadImagesMutation.isPending}
-                    data-testid="button-upload-images"
-                  >
-                    <Plus className="w-4 h-4 mr-2" />
-                    {uploadImagesMutation.isPending ? 'Uploading...' : 'Upload Images'}
-                  </Button>
                   <p className="text-xs text-muted-foreground mt-2">
-                    Select multiple product images to upload (JPG, PNG, etc.)
+                    Select multiple product images to upload (JPG, PNG, WEBP, etc.)
                   </p>
                 </div>
 
