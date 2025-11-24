@@ -777,29 +777,93 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   app.get("/api/moodboards/sample-pdf", async (req, res) => {
     try {
       const { generateMoodboardPDF } = await import("./pdf-generator");
+      const layoutStyle = (req.query.style as 'standard' | 'magazine') || 'standard';
       
-      // Get first 3 products from database for sample
-      const sampleProducts = await storage.getAllProducts();
-      const products = sampleProducts.slice(0, 3).map((p, idx) => ({
-        ...p,
-        selectedImageIndex: 0,
-      }));
+      // Use hardcoded test products for PDF preview
+      const testProducts = [
+        {
+          id: "test-1",
+          name: "Sentido 2-Button",
+          brand: "Basalte",
+          category: "Lighting Control",
+          description: "Elegant lighting control keypad designed for smart homes",
+          images: ["/attached_assets/products/Basalte_Sentido_switch_brushed_aluminium_1764005707350_nobg.png"],
+          orientation: "square",
+          aspectRatio: "1.0",
+          sku: null,
+          manufacturerUrl: "https://basalte.be",
+          specSheetUrl: "https://basalte.be/en/product/sentido",
+          tags: ["lighting control"],
+          hasVariants: false,
+          featured: false,
+          useCases: [],
+          capabilities: [],
+          roomTypes: [],
+          priceTier: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          selectedImageIndex: 0,
+        },
+        {
+          id: "test-2",
+          name: "Deseo",
+          brand: "Basalte",
+          category: "Audio Systems",
+          description: "Premium in-wall speakers for distributed audio",
+          images: ["/attached_assets/products/Basalte_Sentido_switch_brushed_aluminium_1764005707350_nobg.png"],
+          orientation: "square",
+          aspectRatio: "1.0",
+          sku: null,
+          manufacturerUrl: "https://basalte.be",
+          specSheetUrl: "https://basalte.be",
+          tags: ["audio", "in-wall"],
+          hasVariants: false,
+          featured: false,
+          useCases: [],
+          capabilities: [],
+          roomTypes: [],
+          priceTier: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          selectedImageIndex: 0,
+        },
+        {
+          id: "test-3",
+          name: "Auro",
+          brand: "Basalte",
+          category: "Home Theater",
+          description: "Motorized projection screen for luxury home theaters",
+          images: ["/attached_assets/products/Basalte_Sentido_switch_brushed_aluminium_1764005707350_nobg.png"],
+          orientation: "square",
+          aspectRatio: "1.0",
+          sku: null,
+          manufacturerUrl: "https://basalte.be",
+          specSheetUrl: "https://basalte.be",
+          tags: ["home theater", "projection"],
+          hasVariants: false,
+          featured: false,
+          useCases: [],
+          capabilities: [],
+          roomTypes: [],
+          priceTier: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          selectedImageIndex: 0,
+        },
+      ];
 
-      if (products.length === 0) {
-        return res.status(404).json({ error: "No products available for sample" });
-      }
-
-      const filename = await generateMoodboardPDF({
-        products,
+      const pdfFilepath = await generateMoodboardPDF({
+        products: testProducts,
         userName: "John Designer",
         userEmail: "john@designstudio.com",
         clientName: "Premium Client LLC",
         projectName: "Luxury Penthouse Mumbai",
         projectLocation: "Mumbai, India",
+        layoutStyle,
       });
 
-      const pdfPath = path.join(process.cwd(), 'private', 'moodboard-pdfs', filename);
-      res.download(pdfPath, 'moodboard-sample.pdf');
+      const downloadName = `moodboard-sample-${layoutStyle}.pdf`;
+      res.download(pdfFilepath, downloadName);
     } catch (error: any) {
       console.error("Sample PDF generation error:", error);
       res.status(500).json({ error: error.message || "Failed to generate sample PDF" });
