@@ -19,6 +19,12 @@ interface PDFGeneratorOptions {
 
 async function imageToDataUri(imagePath: string): Promise<string> {
   try {
+    // Return placeholder for empty paths
+    if (!imagePath || imagePath.trim() === '') {
+      console.warn('Empty image path - using placeholder');
+      return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iIzBBMTEyMCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM2NDc0OEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIwLjNlbSI+SW1hZ2UgTm90IEF2YWlsYWJsZTwvdGV4dD48L3N2Zz4=';
+    }
+    
     const normalizedPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
     const fullPath = path.join(process.cwd(), normalizedPath);
     
@@ -42,8 +48,26 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
   // Convert all product images to data URIs
   const productsWithDataUris = await Promise.all(
     products.map(async (product) => {
-      const selectedIndex = product.selectedImageIndex ?? 0;
-      const imageDataUri = await imageToDataUri(product.images[selectedIndex]);
+      // Determine which image to use
+      let imagePath: string | undefined;
+      
+      // Try to use product images first
+      if (product.images && product.images.length > 0) {
+        const selectedIndex = product.selectedImageIndex ?? 0;
+        imagePath = product.images[selectedIndex];
+      }
+      // Fall back to variant images if product has no direct images
+      else if (product.hasVariants && (product as any).variants && (product as any).variants.length > 0) {
+        const variants = (product as any).variants;
+        const defaultVariant = variants.find((v: any) => v.isDefault) || variants[0];
+        if (defaultVariant && defaultVariant.images && defaultVariant.images.length > 0) {
+          imagePath = defaultVariant.images[0];
+        }
+      }
+      
+      // Convert to data URI (or use placeholder if no image found)
+      const imageDataUri = imagePath ? await imageToDataUri(imagePath) : await imageToDataUri('');
+      
       return {
         ...product,
         imageDataUri,
