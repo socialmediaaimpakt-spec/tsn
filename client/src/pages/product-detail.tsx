@@ -299,22 +299,6 @@ export default function ProductDetail() {
                 </p>
               </div>
 
-              {/* Manufacturer Website Link */}
-              {product.manufacturerUrl && (
-                <div className="py-4 border-t border-border/30">
-                  <a 
-                    href={product.manufacturerUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors underline decoration-primary/30 hover:decoration-primary/60"
-                    data-testid="link-manufacturer-website"
-                  >
-                    <span>Visit {product.brand} Website</span>
-                    <span>→</span>
-                  </a>
-                </div>
-              )}
-
               {/* Tags */}
               {product.tags.length > 0 && (
                 <div className="space-y-3">

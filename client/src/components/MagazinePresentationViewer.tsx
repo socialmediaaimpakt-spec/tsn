@@ -256,16 +256,16 @@ export default function MagazinePresentationViewer({
                               </p>
                             )}
                             
-                            {/* Manufacturer Website Link */}
-                            {product.manufacturerUrl && (
+                            {/* Product Link (Spec Sheet) */}
+                            {product.specSheetUrl && (
                               <div className="mb-3">
                                 <a 
-                                  href={product.manufacturerUrl}
+                                  href={product.specSheetUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-2 text-xs font-medium text-primary hover:text-primary/80 transition-colors underline decoration-primary/30 hover:decoration-primary/60"
                                 >
-                                  <span>Visit {product.brand} Website</span>
+                                  <span>Product Details</span>
                                   <span>→</span>
                                 </a>
                               </div>
@@ -288,6 +288,41 @@ export default function MagazinePresentationViewer({
                     );
                   })}
                 </div>
+                
+                {/* Manufacturer Links Section */}
+                {(() => {
+                  const manufacturerLinks = categoryProducts
+                    .filter(p => p.manufacturerUrl && p.brand)
+                    .reduce((acc, p) => {
+                      if (!acc.some(item => item.url === p.manufacturerUrl)) {
+                        acc.push({ brand: p.brand, url: p.manufacturerUrl! });
+                      }
+                      return acc;
+                    }, [] as { brand: string; url: string }[]);
+                  
+                  if (manufacturerLinks.length > 0) {
+                    return (
+                      <div className="mt-10 pt-6 border-t border-border/20">
+                        <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">Manufacturer Resources</p>
+                        <div className="flex flex-wrap gap-4">
+                          {manufacturerLinks.map(({ brand, url }) => (
+                            <a
+                              key={url}
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors underline decoration-primary/30 hover:decoration-primary/60"
+                            >
+                              <span>{brand} Website</span>
+                              <span>→</span>
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
                 
                 {/* Category Separator */}
                 {categoryIndex < categories.length - 1 && (

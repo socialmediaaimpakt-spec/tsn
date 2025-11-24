@@ -152,16 +152,16 @@ export default function MoodboardPreview({
                         <div className="p-3 bg-background/40 backdrop-blur-sm border-t border-border/20 flex flex-col gap-2">
                           <p className="text-xs font-light text-foreground line-clamp-1">{product.name}</p>
                           
-                          {/* Manufacturer Website Link - Clear and Obvious */}
-                          {product.manufacturerUrl && (
+                          {/* Product Link (Spec Sheet) */}
+                          {product.specSheetUrl && (
                             <a 
-                              href={product.manufacturerUrl} 
+                              href={product.specSheetUrl} 
                               target="_blank" 
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:text-primary/80 transition-colors underline decoration-primary/30 hover:decoration-primary/60"
-                              data-testid={`link-brand-${product.id}`}
+                              data-testid={`link-product-${product.id}`}
                             >
-                              <span>Visit {product.brand} Website</span>
+                              <span>Product Details</span>
                               <span>→</span>
                             </a>
                           )}
@@ -179,6 +179,41 @@ export default function MoodboardPreview({
                     );
                   })}
                 </div>
+                
+                {/* Manufacturer Links Section */}
+                {(() => {
+                  const manufacturerLinks = categoryProducts
+                    .filter(p => p.manufacturerUrl && p.brand)
+                    .reduce((acc, p) => {
+                      if (!acc.some(item => item.url === p.manufacturerUrl)) {
+                        acc.push({ brand: p.brand, url: p.manufacturerUrl! });
+                      }
+                      return acc;
+                    }, [] as { brand: string; url: string }[]);
+                  
+                  if (manufacturerLinks.length > 0) {
+                    return (
+                      <div className="mt-6 pt-4 border-t border-border/20">
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Manufacturer Resources</p>
+                        <div className="flex flex-wrap gap-3">
+                          {manufacturerLinks.map(({ brand, url }) => (
+                            <a
+                              key={url}
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 transition-colors underline decoration-primary/30 hover:decoration-primary/60"
+                            >
+                              <span>{brand} Website</span>
+                              <span>→</span>
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
               </div>
             );
           })}
