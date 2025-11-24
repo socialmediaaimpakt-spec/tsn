@@ -116,164 +116,170 @@ export default function ProductDetail() {
       </header>
 
       <div className="max-w-7xl mx-auto px-6 py-12">
-        <div className="grid lg:grid-cols-2 gap-16 items-start">
-          {/* Left: Hero Image */}
+        <div className="space-y-12">
+          {/* Hero Image Section */}
           <div className="space-y-6">
-            <div className="aspect-square bg-background/30 rounded-lg overflow-hidden border border-border/40">
+            <div className="aspect-[16/10] bg-background/30 rounded-lg overflow-hidden border border-border/40">
               <img
                 src={displayImages[0]}
                 alt={selectedFinish ? `${product.name} - ${selectedFinish.finishName}` : product.name}
-                className="w-full h-full object-contain p-12"
+                className="w-full h-full object-contain p-16"
                 data-testid="img-product-hero"
               />
             </div>
 
-            {/* Additional Images */}
-            {displayImages.length > 1 && (
-              <div className="grid grid-cols-4 gap-3">
-                {displayImages.slice(1, 5).map((image, index) => (
-                  <div
-                    key={index}
-                    className="aspect-square bg-background/20 rounded-md overflow-hidden border border-border/30"
-                  >
-                    <img
-                      src={image}
-                      alt={`${product.name} view ${index + 2}`}
-                      className="w-full h-full object-contain p-2"
-                    />
-                  </div>
-                ))}
+            {/* Horizontal Finish Selector (Basalte-style) */}
+            {product.hasVariants && product.variants && product.variants.length > 0 && (
+              <div className="space-y-4">
+                <div className="flex items-baseline gap-3">
+                  <h3 className="text-sm uppercase tracking-wider text-muted-foreground font-medium">
+                    Choose Your Finish
+                  </h3>
+                  <p className="text-sm text-muted-foreground font-light">
+                    available in {product.variants.length} finishes
+                  </p>
+                </div>
+                
+                <div className="flex flex-wrap gap-3">
+                  {product.variants.map((variant, index) => {
+                    const hasFinishImage = variant.images && variant.images.length > 0;
+                    
+                    return (
+                      <button
+                        key={variant.id}
+                        onClick={() => setSelectedFinishIndex(index)}
+                        className={`group relative transition-all ${
+                          selectedFinishIndex === index
+                            ? 'ring-2 ring-primary'
+                            : 'hover:ring-2 hover:ring-primary/40'
+                        }`}
+                        data-testid={`button-finish-${index}`}
+                      >
+                        {hasFinishImage ? (
+                          // Show finish swatch image
+                          <div className="w-20 h-20 rounded-md overflow-hidden border-2 border-border/40 bg-background/20">
+                            <img
+                              src={variant.images[0]}
+                              alt={variant.finishName}
+                              className="w-full h-full object-contain p-2"
+                            />
+                          </div>
+                        ) : (
+                          // Text-only fallback
+                          <div className={`px-4 py-3 rounded-md border-2 transition-colors ${
+                            selectedFinishIndex === index
+                              ? 'border-primary bg-primary/10'
+                              : 'border-border/40 bg-background/20 hover:border-primary/40'
+                          }`}>
+                            <p className="text-xs font-medium text-foreground whitespace-nowrap">
+                              {variant.finishName}
+                            </p>
+                          </div>
+                        )}
+                        
+                        {/* Finish name label below swatch */}
+                        {hasFinishImage && (
+                          <p className={`mt-2 text-xs text-center leading-tight transition-colors ${
+                            selectedFinishIndex === index
+                              ? 'text-foreground font-semibold'
+                              : 'text-muted-foreground font-normal'
+                          }`}>
+                            {variant.finishName}
+                          </p>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                
+                {/* Selected finish display */}
+                <p className="text-base text-foreground font-medium">
+                  {selectedFinish?.finishName}
+                </p>
               </div>
             )}
           </div>
 
-          {/* Right: Product Details */}
-          <div className="space-y-8">
-            {/* Product Title & Category */}
-            <div className="space-y-3">
-              <h1 className="text-4xl font-light text-foreground tracking-tight">
-                {product.name}
-              </h1>
-              <p className="text-lg text-muted-foreground font-light">
-                {product.category}
-              </p>
-            </div>
-
-            {/* Luxury Tagline */}
-            {product.hasVariants && (
-              <div className="py-6 border-y border-border/30">
-                <h2 className="text-2xl font-light text-foreground mb-2">
-                  Your {product.name.split(' ')[0]}, Your Style
-                </h2>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Blend in or stand out. Our high-end finishes give you the ultimate freedom of design when it comes to your living spaces.
+          {/* Product Details Section */}
+          <div className="grid lg:grid-cols-2 gap-12">
+            <div className="space-y-8">
+              {/* Product Title & Category */}
+              <div className="space-y-3">
+                <h1 className="text-4xl font-light text-foreground tracking-tight">
+                  {product.name}
+                </h1>
+                <p className="text-lg text-muted-foreground font-light">
+                  {product.category}
                 </p>
               </div>
-            )}
 
-            {/* Description */}
-            <div className="space-y-3">
-              <h3 className="text-sm uppercase tracking-wider text-muted-foreground font-medium">
-                About This Product
-              </h3>
-              <p className="text-base text-foreground/90 leading-relaxed">
-                {product.description}
-              </p>
-            </div>
-
-            {/* Finish Selector */}
-            {product.hasVariants && product.variants && product.variants.length > 0 && (
-              <div className="space-y-4">
-                <h3 className="text-sm uppercase tracking-wider text-muted-foreground font-medium">
-                  Choose Your Finish
-                </h3>
-                <p className="text-sm text-foreground font-medium">
-                  {selectedFinish?.finishName || product.variants[0].finishName}
-                </p>
-                
-                <div className="grid grid-cols-4 gap-4">
-                  {product.variants.map((variant, index) => (
-                    <button
-                      key={variant.id}
-                      onClick={() => setSelectedFinishIndex(index)}
-                      className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover:scale-105 ${
-                        selectedFinishIndex === index
-                          ? 'border-primary ring-4 ring-primary/20'
-                          : 'border-border/40 hover:border-primary/60'
-                      }`}
-                      data-testid={`button-finish-${index}`}
-                    >
-                      <div className="relative w-full h-full bg-background/20">
-                        <img
-                          src={variant.images[0]}
-                          alt={variant.finishName}
-                          className="w-full h-full object-contain p-3"
-                        />
-                        {selectedFinishIndex === index && (
-                          <div className="absolute top-2 right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center">
-                            <Check className="w-4 h-4 text-white" />
-                          </div>
-                        )}
-                      </div>
-                    </button>
-                  ))}
+              {/* Luxury Tagline */}
+              {product.hasVariants && (
+                <div className="py-6 border-y border-border/30">
+                  <h2 className="text-2xl font-light text-foreground mb-2">
+                    Your {product.name.split(' ')[0]}, Your Style
+                  </h2>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    Blend in or stand out. Our high-end finishes give you the ultimate freedom of design when it comes to your living spaces.
+                  </p>
                 </div>
+              )}
 
-                {/* Finish Names Grid */}
-                <div className="grid grid-cols-4 gap-4 text-center">
-                  {product.variants.map((variant, index) => (
-                    <p
-                      key={variant.id}
-                      className={`text-xs leading-tight ${
-                        selectedFinishIndex === index
-                          ? 'text-foreground font-semibold'
-                          : 'text-muted-foreground font-normal'
-                      }`}
-                    >
-                      {variant.finishName}
-                    </p>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Tags */}
-            {product.tags.length > 0 && (
+              {/* Description */}
               <div className="space-y-3">
                 <h3 className="text-sm uppercase tracking-wider text-muted-foreground font-medium">
-                  Features
+                  About This Product
                 </h3>
-                <div className="flex flex-wrap gap-2">
-                  {product.tags.map((tag) => (
-                    <Badge key={tag} variant="outline" className="border-primary/20">
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
+                <p className="text-base text-foreground/90 leading-relaxed">
+                  {product.description}
+                </p>
               </div>
-            )}
 
-            {/* Add to Moodboard Button */}
-            <div className="pt-6">
-              <Button
-                size="lg"
-                className="w-full h-14 text-base"
-                onClick={handleAddToMoodboard}
-                disabled={isAdding}
-                data-testid="button-add-to-moodboard"
-              >
-                {isAdding ? (
-                  <>
-                    <Check className="w-5 h-5 mr-2" />
-                    Added to Moodboard
-                  </>
-                ) : (
-                  <>
-                    <Plus className="w-5 h-5 mr-2" />
-                    Add to Moodboard
-                  </>
+              {/* Tags */}
+              {product.tags.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="text-sm uppercase tracking-wider text-muted-foreground font-medium">
+                    Features
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {product.tags.map((tag) => (
+                      <Badge key={tag} variant="outline" className="border-primary/20">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Right Column: Add to Moodboard */}
+            <div className="flex items-start">
+              <div className="w-full space-y-4">
+                <Button
+                  size="lg"
+                  className="w-full h-14 text-base"
+                  onClick={handleAddToMoodboard}
+                  disabled={isAdding}
+                  data-testid="button-add-to-moodboard"
+                >
+                  {isAdding ? (
+                    <>
+                      <Check className="w-5 h-5 mr-2" />
+                      Added to Moodboard
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-5 h-5 mr-2" />
+                      Add to Moodboard
+                    </>
+                  )}
+                </Button>
+                {selectedFinish && (
+                  <p className="text-sm text-center text-muted-foreground">
+                    Selected: {selectedFinish.finishName}
+                  </p>
                 )}
-              </Button>
+              </div>
             </div>
           </div>
         </div>
