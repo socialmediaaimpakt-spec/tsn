@@ -97,6 +97,7 @@ export default function Admin() {
   const [processedImages, setProcessedImages] = useState<Record<string, string>>({});
   const [showOriginal, setShowOriginal] = useState<Record<string, boolean>>({});
   const [selectedForBgRemoval, setSelectedForBgRemoval] = useState<Record<string, boolean>>({});
+  const [bgRemovalProgress, setBgRemovalProgress] = useState<{ completed: number; total: number } | null>(null);
   const [isAutofilling, setIsAutofilling] = useState(false);
   const [autofillMethod, setAutofillMethod] = useState<"visual" | "webscrape" | "pdf">("pdf");
   const [pdfFile, setPdfFile] = useState<File | null>(null);
@@ -318,15 +319,21 @@ export default function Admin() {
     if (selectedLibraryImages.size === 0) return;
     
     const imagesToProcess = Array.from(selectedLibraryImages);
+    const total = imagesToProcess.length;
+    
+    // Initialize progress
+    setBgRemovalProgress({ completed: 0, total });
+    
     toast({ 
       title: "Processing images...", 
-      description: `Removing backgrounds from ${imagesToProcess.length} images. This may take a moment.`
+      description: `Removing backgrounds from ${total} images. This may take a moment.`
     });
 
     let successCount = 0;
     let errorCount = 0;
 
-    for (const imagePath of imagesToProcess) {
+    for (let i = 0; i < imagesToProcess.length; i++) {
+      const imagePath = imagesToProcess[i];
       try {
         const fullImageUrl = `${window.location.origin}/attached_assets/products/${imagePath}`;
         await apiRequest("POST", "/api/remove-background", {
@@ -337,10 +344,14 @@ export default function Admin() {
       } catch (error) {
         errorCount++;
       }
+      
+      // Update progress after each image
+      setBgRemovalProgress({ completed: i + 1, total });
     }
 
     queryClient.invalidateQueries({ queryKey: ["/api/product-images"] });
     setSelectedLibraryImages(new Set());
+    setBgRemovalProgress(null); // Clear progress
 
     toast({ 
       title: "Background removal complete!", 
@@ -1108,11 +1119,11 @@ export default function Admin() {
                               variant="outline" 
                               size="sm"
                               onClick={handleBulkBackgroundRemoval}
-                              disabled={processingImage !== null}
+                              disabled={processingImage !== null || bgRemovalProgress !== null}
                               data-testid="button-bulk-remove-bg"
                             >
                               <Eye className="w-4 h-4 mr-2" />
-                              Remove BG ({selectedLibraryImages.size})
+                              {bgRemovalProgress ? 'Processing...' : `Remove BG (${selectedLibraryImages.size})`}
                             </Button>
                             <Button 
                               variant="destructive" 
@@ -1128,6 +1139,27 @@ export default function Admin() {
                         )}
                       </div>
                     </div>
+
+                    {/* Background Removal Progress Bar */}
+                    {bgRemovalProgress && (
+                      <div className="mb-6 p-4 glass-premium rounded-xl border border-border/40">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm font-medium">Removing backgrounds...</span>
+                          <span className="text-sm text-muted-foreground">
+                            {bgRemovalProgress.completed} / {bgRemovalProgress.total}
+                          </span>
+                        </div>
+                        <div className="w-full bg-muted rounded-full h-2.5 overflow-hidden">
+                          <div 
+                            className="bg-primary h-2.5 rounded-full transition-all duration-300"
+                            style={{ width: `${(bgRemovalProgress.completed / bgRemovalProgress.total) * 100}%` }}
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-2">
+                          Processing image {bgRemovalProgress.completed} of {bgRemovalProgress.total}...
+                        </p>
+                      </div>
+                    )}
 
                     {/* Image Library Grid */}
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
