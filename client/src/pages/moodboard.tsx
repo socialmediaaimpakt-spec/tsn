@@ -470,8 +470,8 @@ export default function Moodboard() {
                                       <Plus className="w-4 h-4 text-white" />
                                     </div>
                                   </div>
-                                  <div className="bg-background/60 backdrop-blur-sm px-1 py-0.5">
-                                    <p className="text-[9px] text-foreground/80 font-medium text-center truncate leading-tight">
+                                  <div className="bg-background/80 backdrop-blur-sm px-1.5 py-1">
+                                    <p className="text-[11px] text-foreground font-semibold text-center truncate">
                                       {variant.finishName}
                                     </p>
                                   </div>
@@ -512,7 +512,7 @@ export default function Moodboard() {
                     </div>
                     <div className="p-4">
                       <h3 className="text-base font-light mb-1 text-foreground">{product.name}</h3>
-                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{product.description}</p>
+                      <p className="text-sm text-muted-foreground mb-3 line-clamp-3">{product.description}</p>
                       <div className="flex flex-wrap gap-1">
                         {product.tags.map((tag) => (
                           <Badge key={tag} variant="outline" className="text-xs border-primary/20">
