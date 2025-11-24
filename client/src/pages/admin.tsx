@@ -575,6 +575,8 @@ export default function Admin() {
       category: product.category,
       description: product.description,
       images: cleanedImages,
+      imageType: product.imageType || "close-up",
+      lifestyleImages: product.lifestyleImages || [],
       orientation: product.orientation || "square",
       aspectRatio: product.aspectRatio || "1.0",
       manufacturerUrl: product.manufacturerUrl || "",
@@ -1436,6 +1438,88 @@ export default function Admin() {
 
               {/* Form */}
               <div className="space-y-4">
+                {/* Image Type Selector */}
+                <div className="space-y-3 p-4 bg-muted/20 rounded-lg border border-border/40">
+                  <Label htmlFor="image-type">Image Type</Label>
+                  <Select 
+                    value={formData.imageType || "close-up"} 
+                    onValueChange={(value) => setFormData({ ...formData, imageType: value as "close-up" | "lifestyle" })}
+                  >
+                    <SelectTrigger data-testid="select-image-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="close-up">Close-up (Product detail shots)</SelectItem>
+                      <SelectItem value="lifestyle">Lifestyle (In-use images)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    {formData.imageType === "close-up" 
+                      ? "Product close-ups can optionally include lifestyle images showing the product in use" 
+                      : "Lifestyle images show the product in real-world settings"}
+                  </p>
+                </div>
+
+                {/* Lifestyle Images Upload (only show for close-up products) */}
+                {formData.imageType === "close-up" && (
+                  <div className="space-y-3 p-4 bg-muted/20 rounded-lg border border-cyan-500/20">
+                    <div className="flex items-center gap-2">
+                      <ImageIcon className="w-5 h-5 text-cyan-400" />
+                      <Label className="text-base">Lifestyle Images (Optional)</Label>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Add images showing this product in real-world settings. These will appear as full-page spreads in PDF moodboards.
+                    </p>
+                    
+                    {/* Lifestyle Image Selection Grid */}
+                    <div className="grid grid-cols-4 gap-2 max-h-60 overflow-y-auto">
+                      {availableImages.map((image) => {
+                        const isSelected = formData.lifestyleImages?.includes(image) || false;
+                        return (
+                          <div
+                            key={image}
+                            className={`relative aspect-square rounded-md overflow-hidden cursor-pointer border-2 transition-all ${
+                              isSelected 
+                                ? "border-cyan-500 ring-2 ring-cyan-500/30" 
+                                : "border-border/20 hover:border-cyan-500/50"
+                            }`}
+                            onClick={() => {
+                              const currentLifestyle = formData.lifestyleImages || [];
+                              setFormData({
+                                ...formData,
+                                lifestyleImages: isSelected
+                                  ? currentLifestyle.filter(img => img !== image)
+                                  : [...currentLifestyle, image]
+                              });
+                            }}
+                            data-testid={`lifestyle-image-${image}`}
+                          >
+                            <img
+                              src={`/attached_assets/products/${image}`}
+                              alt={image}
+                              className="w-full h-full object-cover"
+                            />
+                            {isSelected && (
+                              <div className="absolute inset-0 bg-cyan-500/20 flex items-center justify-center">
+                                <div className="bg-cyan-500 rounded-full p-1">
+                                  <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                  </svg>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {formData.lifestyleImages && formData.lifestyleImages.length > 0 && (
+                      <Badge variant="secondary" className="mt-2">
+                        {formData.lifestyleImages.length} lifestyle {formData.lifestyleImages.length === 1 ? 'image' : 'images'} selected
+                      </Badge>
+                    )}
+                  </div>
+                )}
+
                 {/* Autofill Method Selector */}
                 <div>
                   <Label htmlFor="autofill-method">Data Extraction Method</Label>
@@ -1977,6 +2061,88 @@ export default function Admin() {
                     )}
                   </Button>
                 </div>
+
+                {/* Image Type Selector */}
+                <div className="space-y-3 p-4 bg-muted/20 rounded-lg border border-border/40">
+                  <Label htmlFor="edit-image-type">Image Type</Label>
+                  <Select 
+                    value={formData.imageType || "close-up"} 
+                    onValueChange={(value) => setFormData({ ...formData, imageType: value as "close-up" | "lifestyle" })}
+                  >
+                    <SelectTrigger data-testid="select-image-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="close-up">Close-up (Product detail shots)</SelectItem>
+                      <SelectItem value="lifestyle">Lifestyle (In-use images)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    {formData.imageType === "close-up" 
+                      ? "Product close-ups can optionally include lifestyle images showing the product in use" 
+                      : "Lifestyle images show the product in real-world settings"}
+                  </p>
+                </div>
+
+                {/* Lifestyle Images Upload (only show for close-up products) */}
+                {formData.imageType === "close-up" && (
+                  <div className="space-y-3 p-4 bg-muted/20 rounded-lg border border-cyan-500/20">
+                    <div className="flex items-center gap-2">
+                      <ImageIcon className="w-5 h-5 text-cyan-400" />
+                      <Label className="text-base">Lifestyle Images (Optional)</Label>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Add images showing this product in real-world settings. These will appear as full-page spreads in PDF moodboards.
+                    </p>
+                    
+                    {/* Lifestyle Image Selection Grid */}
+                    <div className="grid grid-cols-4 gap-2 max-h-60 overflow-y-auto">
+                      {availableImages.map((image) => {
+                        const isSelected = formData.lifestyleImages?.includes(image) || false;
+                        return (
+                          <div
+                            key={image}
+                            className={`relative aspect-square rounded-md overflow-hidden cursor-pointer border-2 transition-all ${
+                              isSelected 
+                                ? "border-cyan-500 ring-2 ring-cyan-500/30" 
+                                : "border-border/20 hover:border-cyan-500/50"
+                            }`}
+                            onClick={() => {
+                              const currentLifestyle = formData.lifestyleImages || [];
+                              setFormData({
+                                ...formData,
+                                lifestyleImages: isSelected
+                                  ? currentLifestyle.filter(img => img !== image)
+                                  : [...currentLifestyle, image]
+                              });
+                            }}
+                            data-testid={`lifestyle-image-${image}`}
+                          >
+                            <img
+                              src={`/attached_assets/products/${image}`}
+                              alt={image}
+                              className="w-full h-full object-cover"
+                            />
+                            {isSelected && (
+                              <div className="absolute inset-0 bg-cyan-500/20 flex items-center justify-center">
+                                <div className="bg-cyan-500 rounded-full p-1">
+                                  <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                  </svg>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {formData.lifestyleImages && formData.lifestyleImages.length > 0 && (
+                      <Badge variant="secondary" className="mt-2">
+                        {formData.lifestyleImages.length} lifestyle {formData.lifestyleImages.length === 1 ? 'image' : 'images'} selected
+                      </Badge>
+                    )}
+                  </div>
+                )}
 
                 <div>
                   <Label htmlFor="edit-name">Product Name *</Label>
