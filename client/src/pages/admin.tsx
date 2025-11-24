@@ -1068,9 +1068,16 @@ export default function Admin() {
                     accept="image/*"
                     className="hidden"
                     onChange={(e) => {
+                      console.log('File input onChange triggered');
+                      console.log('e.target.files:', e.target.files);
+                      console.log('Files count:', e.target.files?.length);
+                      
                       if (e.target.files && e.target.files.length > 0) {
+                        console.log('About to call uploadImagesMutation.mutate');
                         uploadImagesMutation.mutate(e.target.files);
                         e.target.value = ''; // Reset input
+                      } else {
+                        console.log('NO FILES SELECTED OR FILES LENGTH IS 0');
                       }
                     }}
                     data-testid="input-bulk-image-upload"
