@@ -21,6 +21,7 @@ import GlassNavbar from "@/components/GlassNavbar";
 import Footer from "@/components/Footer";
 import AmbientBackground from "@/components/AmbientBackground";
 import MoodboardPreview from "@/components/MoodboardPreview";
+import MagazinePresentationViewer from "@/components/MagazinePresentationViewer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +29,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Search, Plus, Trash2, Save, Share2, Sparkles, X, Download, Building2, Home, Eye } from "lucide-react";
+import { Search, Plus, Trash2, Save, Share2, Sparkles, X, Download, Building2, Home, Eye, BookOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 // MoodboardItem type for tracking selected finishes
@@ -61,6 +62,7 @@ export default function Moodboard() {
   const [showPreview, setShowPreview] = useState(false);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
+  const [presentationMode, setPresentationMode] = useState<"standard" | "magazine">("standard");
   const [saveStep, setSaveStep] = useState<1 | 2>(1);
   const [userEmail, setUserEmail] = useState("");
   const [userName, setUserName] = useState("");
@@ -104,6 +106,22 @@ export default function Moodboard() {
   const { data: products = [], isLoading } = useQuery<ProductWithVariants[]>({
     queryKey: ["/api/products"],
   });
+  
+  // Create a demo presentation for the preview (since we don't have a saved moodboard ID yet)
+  const demoPresentation = {
+    layoutTemplate: "magazine" as const,
+    heroHeadline: projectName || "Your Vision of Modern Living",
+    heroSubhead: clientName ? `Curated exclusively for ${clientName}` : "Curated smart home solutions",
+    heroDescription: "Experience the seamless integration of cutting-edge technology with timeless design. Each element has been carefully selected to create a unified living environment that responds to your lifestyle.",
+    categoryNarratives: null,
+    showFinishLabels: true,
+    showDescriptiveCopy: true,
+    showTechnicalSpecs: false,
+    moodboardId: "",
+    id: "",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
 
   // Create moodboard mutation
   const createMoodboard = useMutation({
@@ -537,21 +555,61 @@ export default function Moodboard() {
         <Dialog open={showPreview} onOpenChange={setShowPreview}>
           <DialogContent className="max-w-4xl max-h-[90vh] glass-heavy border-border/40 p-6" data-testid="dialog-preview">
             <DialogHeader className="pb-3">
-              <DialogTitle className="text-xl font-light">Your Moodboard Preview</DialogTitle>
-              <DialogDescription className="text-sm text-muted-foreground">
-                This is how your curated moodboard will look when shared or exported.
-              </DialogDescription>
+              <div className="flex items-center justify-between">
+                <div>
+                  <DialogTitle className="text-xl font-light">Your Moodboard Preview</DialogTitle>
+                  <DialogDescription className="text-sm text-muted-foreground">
+                    Choose between standard grid or magazine-style presentation
+                  </DialogDescription>
+                </div>
+                
+                {/* Presentation Mode Toggle */}
+                <div className="flex items-center gap-2 bg-background/50 p-1 rounded-lg border border-border/50">
+                  <Button
+                    size="sm"
+                    variant={presentationMode === "standard" ? "default" : "ghost"}
+                    onClick={() => setPresentationMode("standard")}
+                    className="px-3"
+                    data-testid="button-standard-mode"
+                  >
+                    <Eye className="w-3 h-3 mr-1.5" />
+                    Standard
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={presentationMode === "magazine" ? "default" : "ghost"}
+                    onClick={() => setPresentationMode("magazine")}
+                    className="px-3"
+                    data-testid="button-magazine-mode"
+                  >
+                    <BookOpen className="w-3 h-3 mr-1.5" />
+                    Magazine
+                  </Button>
+                </div>
+              </div>
             </DialogHeader>
             
             <div className="bg-white rounded-lg overflow-auto shadow-2xl max-h-[calc(90vh-180px)]">
-              <MoodboardPreview 
-                products={moodboardItems} 
-                userName={userName || undefined}
-                userEmail={userEmail || undefined}
-                clientName={(userType === "homeowner" ? userName : clientName) || undefined}
-                projectName={projectName || undefined}
-                projectLocation={projectLocation || undefined}
-              />
+              {presentationMode === "standard" ? (
+                <MoodboardPreview 
+                  products={moodboardItems} 
+                  userName={userName || undefined}
+                  userEmail={userEmail || undefined}
+                  clientName={(userType === "homeowner" ? userName : clientName) || undefined}
+                  projectName={projectName || undefined}
+                  projectLocation={projectLocation || undefined}
+                />
+              ) : (
+                <MagazinePresentationViewer
+                  products={moodboardItems}
+                  presentation={demoPresentation}
+                  userName={userName || undefined}
+                  userEmail={userEmail || undefined}
+                  clientName={(userType === "homeowner" ? userName : clientName) || undefined}
+                  projectName={projectName || undefined}
+                  projectLocation={projectLocation || undefined}
+                />
+              )}
             </div>
 
             <div className="flex gap-3 mt-4">

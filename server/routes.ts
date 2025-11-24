@@ -766,11 +766,60 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
-  // Note: GET/PATCH/DELETE endpoints are intentionally not exposed to prevent PII exposure
+  // Note: GET/PATCH/DELETE endpoints for moodboards are intentionally not exposed to prevent PII exposure
   // AURA backend business intelligence platform accesses the database directly to:
   // - Process moodboards (generate PDFs, send emails with attachments)
   // - Manage CRM (create Firms from designers, create Leads from homeowners)
   // - Update lead status, add notes, track follow-ups
+  
+  // Moodboard Presentation routes (admin only - for magazine template authoring)
+  app.get("/api/moodboards", async (req, res) => {
+    try {
+      const moodboards = await storage.getAllMoodboards();
+      res.json(moodboards);
+    } catch (error: any) {
+      console.error("Error fetching moodboards:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch moodboards" });
+    }
+  });
+  
+  app.get("/api/moodboard-presentations/:moodboardId", async (req, res) => {
+    try {
+      const presentation = await storage.getMoodboardPresentation(req.params.moodboardId);
+      if (!presentation) {
+        return res.status(404).json({ error: "Presentation not found" });
+      }
+      res.json(presentation);
+    } catch (error: any) {
+      console.error("Error fetching presentation:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch presentation" });
+    }
+  });
+  
+  app.post("/api/moodboard-presentations", async (req, res) => {
+    try {
+      const { moodboardId, ...presentationData } = req.body;
+      
+      // Check if presentation already exists for this moodboard
+      const existing = await storage.getMoodboardPresentation(moodboardId);
+      
+      if (existing) {
+        // Update existing presentation
+        const updated = await storage.updateMoodboardPresentation(moodboardId, presentationData);
+        return res.json(updated);
+      }
+      
+      // Create new presentation
+      const created = await storage.createMoodboardPresentation({
+        moodboardId,
+        ...presentationData
+      });
+      res.json(created);
+    } catch (error: any) {
+      console.error("Error saving presentation:", error);
+      res.status(500).json({ error: error.message || "Failed to save presentation" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;

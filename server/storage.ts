@@ -11,12 +11,15 @@ import {
   type InsertProductVariant,
   type Moodboard,
   type InsertMoodboard,
+  type MoodboardPresentation,
+  type InsertMoodboardPresentation,
   users, 
   projects,
   passwordResets,
   products,
   productVariants,
-  moodboards
+  moodboards,
+  moodboardPresentations
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -62,6 +65,12 @@ export interface IStorage {
   createMoodboard(moodboard: InsertMoodboard): Promise<Moodboard>;
   updateMoodboard(id: string, moodboard: Partial<InsertMoodboard>): Promise<Moodboard>;
   deleteMoodboard(id: string): Promise<void>;
+  
+  // Moodboard Presentation methods
+  getMoodboardPresentation(moodboardId: string): Promise<MoodboardPresentation | undefined>;
+  createMoodboardPresentation(presentation: InsertMoodboardPresentation): Promise<MoodboardPresentation>;
+  updateMoodboardPresentation(moodboardId: string, presentation: Partial<InsertMoodboardPresentation>): Promise<MoodboardPresentation>;
+  deleteMoodboardPresentation(moodboardId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -247,6 +256,36 @@ export class DatabaseStorage implements IStorage {
 
   async deleteMoodboard(id: string): Promise<void> {
     await db.delete(moodboards).where(eq(moodboards.id, id));
+  }
+  
+  // Moodboard Presentation methods
+  async getMoodboardPresentation(moodboardId: string): Promise<MoodboardPresentation | undefined> {
+    const [presentation] = await db
+      .select()
+      .from(moodboardPresentations)
+      .where(eq(moodboardPresentations.moodboardId, moodboardId));
+    return presentation || undefined;
+  }
+  
+  async createMoodboardPresentation(insertPresentation: InsertMoodboardPresentation): Promise<MoodboardPresentation> {
+    const [presentation] = await db
+      .insert(moodboardPresentations)
+      .values(insertPresentation)
+      .returning();
+    return presentation;
+  }
+  
+  async updateMoodboardPresentation(moodboardId: string, updateData: Partial<InsertMoodboardPresentation>): Promise<MoodboardPresentation> {
+    const [presentation] = await db
+      .update(moodboardPresentations)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(moodboardPresentations.moodboardId, moodboardId))
+      .returning();
+    return presentation;
+  }
+  
+  async deleteMoodboardPresentation(moodboardId: string): Promise<void> {
+    await db.delete(moodboardPresentations).where(eq(moodboardPresentations.moodboardId, moodboardId));
   }
 }
 

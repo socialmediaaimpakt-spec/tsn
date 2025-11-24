@@ -12,10 +12,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage } from "lucide-react";
+import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen } from "lucide-react";
 import GlassNavbar from "@/components/GlassNavbar";
 import AmbientBackground from "@/components/AmbientBackground";
 import VariantManager from "@/components/VariantManager";
+import MagazineTemplateEditor from "@/components/MagazineTemplateEditor";
 
 const productCategories = [
   "Lighting Control",
@@ -78,7 +79,7 @@ export default function Admin() {
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(new Set());
   const [selectedLibraryImages, setSelectedLibraryImages] = useState<Set<string>>(new Set());
-  const [activeTab, setActiveTab] = useState<"products" | "library">("products");
+  const [activeTab, setActiveTab] = useState<"products" | "library" | "magazine">("products");
   const [formData, setFormData] = useState<ProductFormData>({
     name: "",
     brand: "",
@@ -868,8 +869,8 @@ export default function Admin() {
               </Button>
             </div>
 
-            {/* Tabs for Products and Image Library */}
-            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "products" | "library")} className="w-full">
+            {/* Tabs for Products, Image Library, and Magazine Templates */}
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "products" | "library" | "magazine")} className="w-full">
               <TabsList className="glass-premium border border-border/40 mb-6">
                 <TabsTrigger value="products" data-testid="tab-products">
                   <ImageIcon className="w-4 h-4 mr-2" />
@@ -878,6 +879,10 @@ export default function Admin() {
                 <TabsTrigger value="library" data-testid="tab-library">
                   <FileImage className="w-4 h-4 mr-2" />
                   Image Library ({availableImages.length})
+                </TabsTrigger>
+                <TabsTrigger value="magazine" data-testid="tab-magazine">
+                  <BookOpen className="w-4 h-4 mr-2" />
+                  Magazine Templates
                 </TabsTrigger>
               </TabsList>
 
@@ -1098,6 +1103,11 @@ export default function Admin() {
                     </div>
                   </div>
                 )}
+              </TabsContent>
+              
+              {/* Magazine Templates Tab */}
+              <TabsContent value="magazine">
+                <MagazineTemplateEditor />
               </TabsContent>
             </Tabs>
           </div>

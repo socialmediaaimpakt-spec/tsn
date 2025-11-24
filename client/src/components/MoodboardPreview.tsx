@@ -128,10 +128,10 @@ export default function MoodboardPreview({
                 {/* Category Products Grid */}
                 <div className="grid grid-cols-3 gap-4 grid-flow-dense">
                   {categoryLayout.map(({ product, gridColumn, gridRow }) => {
-                    const itemKey = 'moodboardItemId' in product && product.moodboardItemId ? product.moodboardItemId : product.id;
+                    const itemKey = ('moodboardItemId' in product && product.moodboardItemId) ? product.moodboardItemId : product.id;
                     return (
                       <div 
-                        key={itemKey}
+                        key={String(itemKey)}
                         className="glass-premium rounded-xl overflow-hidden border border-primary/20 flex flex-col"
                         style={{
                           gridColumn,

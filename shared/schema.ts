@@ -189,3 +189,63 @@ export const insertMoodboardSchema = createInsertSchema(moodboards).omit({
 
 export type InsertMoodboard = z.infer<typeof insertMoodboardSchema>;
 export type Moodboard = typeof moodboards.$inferSelect;
+
+// Product Images (raw uploaded images before becoming products)
+export const productImages = pgTable("product_images", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  filename: text("filename").notNull(),
+  filepath: text("filepath").notNull(),
+  orientation: text("orientation"),
+  aspectRatio: text("aspect_ratio"),
+  inUse: boolean("in_use").default(false).notNull(), // True if assigned to a product
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertProductImageSchema = createInsertSchema(productImages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertProductImage = z.infer<typeof insertProductImageSchema>;
+export type ProductImage = typeof productImages.$inferSelect;
+
+// Magazine Presentation Metadata for Moodboards
+export const moodboardPresentations = pgTable("moodboard_presentations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  moodboardId: varchar("moodboard_id").notNull().references(() => moodboards.id, { onDelete: 'cascade' }).unique(),
+  
+  // Magazine Layout Template
+  layoutTemplate: text("layout_template").default("magazine").notNull(), // "magazine", "minimal", "luxury"
+  
+  // Hero Section Editorial
+  heroHeadline: text("hero_headline"), // e.g., "A Vision of Modern Luxury"
+  heroSubhead: text("hero_subhead"), // e.g., "Curated smart home solutions for discerning homeowners"
+  heroDescription: text("hero_description"), // Longer descriptive copy
+  
+  // Category Narrative Blocks (JSON array of {category, headline, description})
+  categoryNarratives: text("category_narratives"), // JSON string
+  
+  // Presentation Settings
+  showFinishLabels: boolean("show_finish_labels").default(true).notNull(),
+  showDescriptiveCopy: boolean("show_descriptive_copy").default(true).notNull(),
+  showTechnicalSpecs: boolean("show_technical_specs").default(false).notNull(),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const moodboardPresentationsRelations = relations(moodboardPresentations, ({ one }) => ({
+  moodboard: one(moodboards, {
+    fields: [moodboardPresentations.moodboardId],
+    references: [moodboards.id],
+  }),
+}));
+
+export const insertMoodboardPresentationSchema = createInsertSchema(moodboardPresentations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertMoodboardPresentation = z.infer<typeof insertMoodboardPresentationSchema>;
+export type MoodboardPresentation = typeof moodboardPresentations.$inferSelect;
