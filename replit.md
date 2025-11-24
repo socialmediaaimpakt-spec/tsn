@@ -39,6 +39,8 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 - **Moodboard Lead Capture System**: Complete lead qualification capturing designer/architect firms and homeowner prospects. Designer submissions include client/project details for firm CRM tracking. Homeowner submissions include property qualification fields. All data saved to PostgreSQL for AURA backend processing (PDF generation, email delivery, CRM integration with deduplication).
 - **Luxury Product Detail Page**: Basalte-inspired detail pages at `/product/:id` with large hero images, horizontal finish selectors below the image, and smart finish display (images when available, text-only buttons as fallback). Fixed moodboard item structure ensures correct image display for all selected finishes.
 - **Sectional Moodboard Organization (Phase 1)**: Products automatically grouped by category (Lighting Control, Audio Systems, Home Theater, etc.) with professional section headers and gradient dividers. Applied to both main moodboard view and preview/PDF modal. Foundation for Phase 2 (magazine-style presentation mode) and Phase 3 (PDF enhancements).
+- **Automated Email Delivery**: Upon moodboard submission, the system automatically generates a personalized magazine-style PDF (with client/project details, products by category, spec sheet links, and grouped manufacturer links) and sends it via Resend email service. Emails include customizable reply-to address (`TRESCENT_REPLY_TO_EMAIL` env var) for direct prospect communication.
+- **AURA CRM Data Integration**: Structured data payload prepared for each moodboard submission including customer info (name, email, type, property details), architect/designer info (firm, client, project details), moodboard items organized by category as "Interests" fields, and activity logging ("moodboard_sent" timestamp). Ready for AURA backend CRM processing with lead tracking and deduplication.
 
 ## External Dependencies
 
@@ -46,18 +48,32 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 - **UI Libraries**: Radix UI, shadcn/ui, Embla Carousel, cmdk, Lucide React.
 - **Form & Validation**: React Hook Form, Zod, @hookform/resolvers.
 - **AI/Image Processing**: OpenAI Vision API, Sharp (for image conversion), Photoroom API (for background removal).
-- **PDF Generation**: Puppeteer (for headless browser PDF rendering), html-pdf-node.
+- **PDF Generation & Email**: Puppeteer (for headless browser PDF rendering), Resend (for transactional email delivery).
 - **Styling**: Tailwind CSS, PostCSS, class-variance-authority (CVA), clsx, tailwind-merge.
 - **Fonts**: Google Fonts (Inter, Poppins, DM Sans, Fira Code, Geist Mono).
 - **Development Tools**: Vite, TypeScript, ESBuild.
 
 ## AURA Backend Integration
 
-The website captures moodboard submissions and saves them to PostgreSQL. The **AURA backend business intelligence platform** handles all downstream processing:
+The website automatically processes moodboard submissions with real-time email delivery and CRM data preparation:
 
-- **CRM Integration**: Designers → Firms table (with deduplication), Homeowners → Leads table
-- **PDF Generation**: Creates magazine-style moodboard PDFs with AURA branding
-- **Email Delivery**: Sends personalized proposals with PDF attachments to prospects and designers
-- **Lead Management**: Updates CRM status, tracks follow-ups, manages sales pipeline
+### Automated Workflow (On Moodboard Submit)
+1. **Save to Database**: Moodboard data stored in PostgreSQL `moodboards` table
+2. **Generate PDF**: Puppeteer creates magazine-style PDF with client/project details, products by category, spec sheet links, and manufacturer links grouped by brand
+3. **Send Email**: Resend delivers personalized email with PDF attachment (different templates for designers vs. homeowners), configurable reply-to address
+4. **AURA CRM Payload**: Structured data prepared with:
+   - **Customer Info**: name, email, type (designer/homeowner), property details (for homeowners)
+   - **Architect Info**: firm, client name, project name/location/details (for designers)
+   - **Interests**: Products organized by category (matching PDF sections)
+   - **Activities**: "moodboard_sent" event with timestamp and details
+
+### CRM Processing (Handled by AURA)
+- **Designers** → Firms table (with deduplication by email/firm name)
+- **Homeowners** → Leads table with qualification fields
+- **Lead Management**: Status updates, follow-ups, sales pipeline tracking
+- **Activity Logging**: Email sent, PDF delivered, follow-up scheduled
+
+### Environment Variables
+- `TRESCENT_REPLY_TO_EMAIL`: Reply-to address for moodboard emails (defaults to `info@trescentlifestyles.com`)
 
 Database table `moodboards` includes fields for AURA processing status (`aura_processed`, `aura_processed_at`) and CRM tracking (`crm_status`, `crm_notes`).

@@ -18,15 +18,20 @@ interface PDFGeneratorOptions {
 
 async function imageToDataUri(imagePath: string): Promise<string> {
   try {
-    // Remove leading slash to ensure proper path resolution
     const normalizedPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
     const fullPath = path.join(process.cwd(), normalizedPath);
+    
+    if (!fs.existsSync(fullPath)) {
+      console.warn(`Image not found: ${fullPath} - using placeholder`);
+      return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iIzBBMTEyMCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM2NDc0OEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIwLjNlbSI+SW1hZ2UgTm90IEF2YWlsYWJsZTwvdGV4dD48L3N2Zz4=';
+    }
+    
     const imageBuffer = fs.readFileSync(fullPath);
     const mimeType = imagePath.endsWith('.png') ? 'image/png' : 'image/jpeg';
     return `data:${mimeType};base64,${imageBuffer.toString('base64')}`;
   } catch (error) {
     console.error(`Failed to convert image ${imagePath} to data URI:`, error);
-    return '';
+    return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iIzBBMTEyMCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM2NDc0OEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIwLjNlbSI+SW1hZ2UgTm90IEF2YWlsYWJsZTwvdGV4dD48L3N2Zz4=';
   }
 }
 

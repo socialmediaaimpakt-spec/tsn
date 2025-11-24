@@ -26,7 +26,15 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
     projectLocation: moodboard.projectLocation || undefined,
   });
 
+  if (!fs.existsSync(pdfFilepath)) {
+    throw new Error(`PDF generation failed: file not created at ${pdfFilepath}`);
+  }
+
   const pdfBuffer = fs.readFileSync(pdfFilepath);
+  if (pdfBuffer.length === 0) {
+    throw new Error('PDF generation failed: empty file created');
+  }
+  
   const pdfBase64 = pdfBuffer.toString('base64');
   
   const { client, fromEmail } = await getUncachableResendClient();
@@ -56,9 +64,13 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
     emailOptions.cc = moodboard.designerEmail;
   }
   
-  await client.emails.send(emailOptions);
+  const result = await client.emails.send(emailOptions);
   
-  console.log(`Moodboard email sent to ${moodboard.userEmail}`);
+  if (!result.data?.id) {
+    throw new Error(`Email delivery failed: ${JSON.stringify(result.error || 'Unknown error')}`);
+  }
+  
+  console.log(`✅ Email sent successfully to ${moodboard.userEmail} (Resend ID: ${result.data.id})`);
 }
 
 function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean): string {

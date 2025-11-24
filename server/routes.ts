@@ -816,42 +816,75 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       const validatedData = insertMoodboardSchema.parse(req.body);
 
       const moodboard = await storage.createMoodboard(validatedData);
-      console.log(`Moodboard saved: ${moodboard.id} (${validatedData.userType})`);
-
-      res.json({ 
-        success: true, 
-        id: moodboard.id,
-        message: "Thank you! We're generating your personalized moodboard PDF and will send it to your email within moments." 
-      });
+      console.log(`✅ Moodboard saved: ${moodboard.id} (${validatedData.userType})`);
 
       const products = validatedData.productData 
         ? JSON.parse(validatedData.productData) 
         : [];
 
-      if (products.length > 0) {
-        const replyToEmail = process.env.TRESCENT_REPLY_TO_EMAIL || 'info@trescentlifestyles.com';
-        
-        try {
-          await sendMoodboardEmail({
-            moodboard,
-            products,
-            replyToEmail,
-            replyToName: 'Trescent Lifestyles Team',
-          });
-          console.log(`✅ Email sent to ${moodboard.userEmail}`);
-        } catch (emailError: any) {
-          console.error(`❌ Failed to send email:`, emailError.message);
-        }
+      if (products.length === 0) {
+        res.json({ 
+          success: true, 
+          id: moodboard.id,
+          message: "Moodboard saved successfully." 
+        });
+        return;
+      }
 
-        try {
-          const auraCRMData = prepareAURACRMData(moodboard, products);
-          await sendToAURACRM(auraCRMData);
-        } catch (auraError: any) {
-          console.error(`❌ Failed to send to AURA CRM:`, auraError.message);
-        }
+      const replyToEmail = process.env.TRESCENT_REPLY_TO_EMAIL || 'info@trescentlifestyles.com';
+      let emailSuccess = false;
+      let auraSuccess = false;
+      let emailError: string | null = null;
+      let auraError: string | null = null;
+      
+      try {
+        await sendMoodboardEmail({
+          moodboard,
+          products,
+          replyToEmail,
+          replyToName: 'Trescent Lifestyles Team',
+        });
+        emailSuccess = true;
+      } catch (error: any) {
+        emailError = error.message;
+        console.error(`❌ Email delivery failed for moodboard ${moodboard.id}:`, error.message);
+      }
+
+      try {
+        const auraCRMData = prepareAURACRMData(moodboard, products);
+        await sendToAURACRM(auraCRMData);
+        auraSuccess = true;
+      } catch (error: any) {
+        auraError = error.message;
+        console.error(`❌ AURA CRM sync failed for moodboard ${moodboard.id}:`, error.message);
+      }
+
+      if (!emailSuccess && !auraSuccess) {
+        res.status(500).json({ 
+          error: "Moodboard saved, but we encountered issues sending your email and processing your request. Our team has been notified and will contact you shortly.",
+          emailError,
+          auraError,
+          id: moodboard.id
+        });
+      } else if (!emailSuccess || !auraSuccess) {
+        res.status(207).json({ 
+          success: true, 
+          id: moodboard.id,
+          warning: !emailSuccess 
+            ? "Moodboard saved and CRM updated, but email delivery encountered an issue. We'll send your moodboard shortly."
+            : "Moodboard sent via email, but CRM processing encountered an issue. Our team will follow up with you shortly.",
+          emailError: emailError || undefined,
+          auraError: auraError || undefined
+        });
+      } else {
+        res.json({ 
+          success: true, 
+          id: moodboard.id,
+          message: "Thank you! We've sent your personalized moodboard PDF to your email. Our team will review your selections and contact you within 24 hours." 
+        });
       }
     } catch (error: any) {
-      console.error("Error creating moodboard:", error);
+      console.error("❌ Error creating moodboard:", error);
       res.status(500).json({ error: error.message || "Failed to create moodboard" });
     }
   });
