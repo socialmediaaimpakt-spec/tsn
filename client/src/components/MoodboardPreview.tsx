@@ -1,7 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import type { Product } from "@shared/schema";
 import { resolveMoodboardLayout } from "@/lib/moodboardLayout";
-import { ExternalLink } from "lucide-react";
 
 // MoodboardItem type for items with selected finishes
 interface MoodboardItem extends Product {
