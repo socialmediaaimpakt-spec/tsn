@@ -53,6 +53,7 @@ interface ProductFormData {
   category: string;
   description: string;
   images: string[];
+  imageType?: string;
   lifestyleImages?: string[];
   orientation?: string;
   aspectRatio?: string;
@@ -87,6 +88,7 @@ export default function Admin() {
     category: "",
     description: "",
     images: [],
+    imageType: "close-up",
     lifestyleImages: [],
     orientation: "square",
     aspectRatio: "1.0",
@@ -1660,6 +1662,77 @@ export default function Admin() {
                     </div>
                   )}
                 </div>
+
+                <div>
+                  <Label htmlFor="imageType">Image Type</Label>
+                  <Select 
+                    value={formData.imageType || "close-up"} 
+                    onValueChange={(value) => setFormData({ ...formData, imageType: value })}
+                  >
+                    <SelectTrigger data-testid="select-image-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="close-up">Close-up (Product Shots)</SelectItem>
+                      <SelectItem value="lifestyle">Lifestyle (In-Use)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {formData.imageType === "close-up" 
+                      ? "Product close-ups can have optional lifestyle images" 
+                      : "Lifestyle images show products in real-world settings"}
+                  </p>
+                </div>
+
+                {formData.imageType === "close-up" && (
+                  <div>
+                    <Label>Lifestyle Images (optional)</Label>
+                    <p className="text-xs text-muted-foreground mb-2">
+                      Select images showing this product in real-world use
+                    </p>
+                    <div className="grid grid-cols-4 gap-2 max-h-[200px] overflow-y-auto p-2 border border-border/40 rounded-lg">
+                      {availableImages.map((image) => {
+                        const isSelected = formData.lifestyleImages?.includes(image);
+                        return (
+                          <div key={image} className="relative group">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const current = formData.lifestyleImages || [];
+                                if (isSelected) {
+                                  setFormData({ 
+                                    ...formData, 
+                                    lifestyleImages: current.filter(img => img !== image) 
+                                  });
+                                } else {
+                                  setFormData({ 
+                                    ...formData, 
+                                    lifestyleImages: [...current, image] 
+                                  });
+                                }
+                              }}
+                              className={`aspect-square rounded-md overflow-hidden border-2 transition-all hover-elevate ${
+                                isSelected ? 'border-primary ring-2 ring-primary/20' : 'border-border/40'
+                              }`}
+                              data-testid={`button-select-lifestyle-${image}`}
+                            >
+                              <img 
+                                src={`/attached_assets/products/${image}`} 
+                                alt={image}
+                                className="w-full h-full object-cover"
+                              />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {formData.lifestyleImages && formData.lifestyleImages.length > 0 && (
+                      <p className="text-xs text-muted-foreground mt-2">
+                        {formData.lifestyleImages.length} lifestyle image{formData.lifestyleImages.length > 1 ? 's' : ''} selected
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 <div className="space-y-3 pt-4">
                   {extractedImagesFilter && extractedImagesFilter.length > 0 && (
