@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import puppeteer from 'puppeteer';
+import sharp from 'sharp';
 import type { Product } from '@shared/schema';
 
 interface MoodboardItem extends Product {
@@ -33,9 +34,17 @@ async function imageToDataUri(imagePath: string): Promise<string> {
       return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iIzBBMTEyMCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM2NDc0OEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIwLjNlbSI+SW1hZ2UgTm90IEF2YWlsYWJsZTwvdGV4dD48L3N2Zz4=';
     }
     
-    const imageBuffer = fs.readFileSync(fullPath);
-    const mimeType = imagePath.endsWith('.png') ? 'image/png' : 'image/jpeg';
-    return `data:${mimeType};base64,${imageBuffer.toString('base64')}`;
+    // Optimize image: resize and compress using Sharp
+    // Max width 1200px, JPEG quality 85%, this reduces file size by ~90%
+    const optimizedBuffer = await sharp(fullPath)
+      .resize(1200, null, { 
+        withoutEnlargement: true,
+        fit: 'inside'
+      })
+      .jpeg({ quality: 85, progressive: true })
+      .toBuffer();
+    
+    return `data:image/jpeg;base64,${optimizedBuffer.toString('base64')}`;
   } catch (error) {
     console.error(`Failed to convert image ${imagePath} to data URI:`, error);
     return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iIzBBMTEyMCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM2NDc0OEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIwLjNlbSI+SW1hZ2UgTm90IEF2YWlsYWJsZTwvdGV4dD48L3N2Zz4=';

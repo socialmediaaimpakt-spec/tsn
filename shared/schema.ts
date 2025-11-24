@@ -165,6 +165,11 @@ export const moodboards = pgTable("moodboards", {
   productIds: text("product_ids").array().notNull().default(sql`'{}'::text[]`),
   productData: text("product_data"), // JSON string of full product data with selected images
   
+  // PDF and Flipbook Links
+  pdfUrl: text("pdf_url"), // Path to generated PDF file
+  flipbookUrl: text("flipbook_url"), // Unique shareable flipbook link
+  layoutStyle: text("layout_style").default("standard"), // "standard" or "magazine"
+  
   // AURA Processing Status (PDF/Email handled by AURA backend)
   auraProcessed: boolean("aura_processed").default(false),
   auraProcessedAt: timestamp("aura_processed_at"),
@@ -249,3 +254,65 @@ export const insertMoodboardPresentationSchema = createInsertSchema(moodboardPre
 
 export type InsertMoodboardPresentation = z.infer<typeof insertMoodboardPresentationSchema>;
 export type MoodboardPresentation = typeof moodboardPresentations.$inferSelect;
+
+// Moodboard Flipbook Analytics
+export const moodboardAnalytics = pgTable("moodboard_analytics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  moodboardId: varchar("moodboard_id").notNull().references(() => moodboards.id, { onDelete: 'cascade' }),
+  
+  // Tracking Metrics
+  viewCount: integer("view_count").default(0).notNull(),
+  lastAccessedAt: timestamp("last_accessed_at"),
+  firstAccessedAt: timestamp("first_accessed_at"),
+  totalTimeSpent: integer("total_time_spent").default(0), // in seconds
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Individual view sessions for detailed analytics
+export const moodboardViewSessions = pgTable("moodboard_view_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  moodboardId: varchar("moodboard_id").notNull().references(() => moodboards.id, { onDelete: 'cascade' }),
+  
+  // Session Details
+  sessionStart: timestamp("session_start").defaultNow().notNull(),
+  sessionEnd: timestamp("session_end"),
+  duration: integer("duration"), // in seconds
+  
+  // Optional tracking (IP, user agent for fraud detection)
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const moodboardAnalyticsRelations = relations(moodboardAnalytics, ({ one }) => ({
+  moodboard: one(moodboards, {
+    fields: [moodboardAnalytics.moodboardId],
+    references: [moodboards.id],
+  }),
+}));
+
+export const moodboardViewSessionsRelations = relations(moodboardViewSessions, ({ one }) => ({
+  moodboard: one(moodboards, {
+    fields: [moodboardViewSessions.moodboardId],
+    references: [moodboards.id],
+  }),
+}));
+
+export const insertMoodboardAnalyticsSchema = createInsertSchema(moodboardAnalytics).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMoodboardViewSessionSchema = createInsertSchema(moodboardViewSessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertMoodboardAnalytics = z.infer<typeof insertMoodboardAnalyticsSchema>;
+export type MoodboardAnalytics = typeof moodboardAnalytics.$inferSelect;
+export type InsertMoodboardViewSession = z.infer<typeof insertMoodboardViewSessionSchema>;
+export type MoodboardViewSession = typeof moodboardViewSessions.$inferSelect;
