@@ -227,30 +227,23 @@ export default function Admin() {
   });
 
   const uploadImagesMutation = useMutation({
-    mutationFn: async (files: FileList) => {
-      alert(`Mutation called with ${files.length} files`);
-      
+    mutationFn: async (files: File[]) => {
       const formData = new FormData();
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        alert(`File ${i}: ${file.name} (${file.size} bytes, type: ${file.type})`);
+      files.forEach(file => {
         formData.append('images', file);
-      }
+      });
       
-      alert('About to send request');
       const response = await fetch('/api/upload-images', {
         method: 'POST',
         body: formData
       });
       
-      const result = await response.json();
-      alert(`Response: ${JSON.stringify(result)}`);
-      
       if (!response.ok) {
-        throw new Error(result.error || 'Upload failed');
+        const error = await response.json();
+        throw new Error(error.error || 'Upload failed');
       }
       
-      return result;
+      return response.json();
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-images"] });
@@ -1068,8 +1061,10 @@ export default function Admin() {
                       onChange={(e) => {
                         const files = e.target.files;
                         if (files && files.length > 0) {
-                          uploadImagesMutation.mutate(files);
-                          e.target.value = '';
+                          // Convert FileList to Array to preserve files after input reset
+                          const filesArray = Array.from(files);
+                          uploadImagesMutation.mutate(filesArray as any);
+                          e.target.value = ''; // Now safe to reset
                         }
                       }}
                       disabled={uploadImagesMutation.isPending}
