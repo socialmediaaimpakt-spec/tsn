@@ -295,6 +295,36 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
+  app.post("/api/product-images/bulk-delete", async (req, res) => {
+    try {
+      const { imagePaths } = req.body;
+      
+      if (!Array.isArray(imagePaths) || imagePaths.length === 0) {
+        return res.status(400).json({ error: "Image paths array is required" });
+      }
+      
+      let deletedCount = 0;
+      const productsDir = path.join(process.cwd(), "attached_assets", "products");
+      
+      for (const imagePath of imagePaths) {
+        try {
+          const fullPath = path.join(productsDir, imagePath);
+          if (fs.existsSync(fullPath)) {
+            fs.unlinkSync(fullPath);
+            deletedCount++;
+          }
+        } catch (error) {
+          console.error(`Failed to delete image ${imagePath}:`, error);
+        }
+      }
+      
+      res.json({ success: true, deletedCount });
+    } catch (error: any) {
+      console.error("Error bulk deleting images:", error);
+      res.status(500).json({ error: error.message || "Failed to bulk delete images" });
+    }
+  });
+
   app.delete("/api/products/:id", async (req, res) => {
     try {
       await storage.deleteProduct(req.params.id);

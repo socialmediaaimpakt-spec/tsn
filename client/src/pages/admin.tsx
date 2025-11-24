@@ -10,8 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff } from "lucide-react";
+import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage } from "lucide-react";
 import GlassNavbar from "@/components/GlassNavbar";
 import AmbientBackground from "@/components/AmbientBackground";
 import VariantManager from "@/components/VariantManager";
@@ -76,6 +77,8 @@ export default function Admin() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(new Set());
+  const [selectedLibraryImages, setSelectedLibraryImages] = useState<Set<string>>(new Set());
+  const [activeTab, setActiveTab] = useState<"products" | "library">("products");
   const [formData, setFormData] = useState<ProductFormData>({
     name: "",
     brand: "",
@@ -205,6 +208,22 @@ export default function Admin() {
     }
   });
 
+  const bulkDeleteImagesMutation = useMutation({
+    mutationFn: (imagePaths: string[]) => apiRequest("POST", "/api/product-images/bulk-delete", { imagePaths }),
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/product-images"] });
+      setSelectedLibraryImages(new Set());
+      toast({ title: `Successfully deleted ${data.deletedCount} images!` });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Error deleting images", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
   const toggleProductSelection = (productId: string) => {
     setSelectedProductIds(prev => {
       const newSet = new Set(prev);
@@ -225,12 +244,74 @@ export default function Admin() {
     }
   };
 
+  const toggleLibraryImageSelection = (imagePath: string) => {
+    setSelectedLibraryImages(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(imagePath)) {
+        newSet.delete(imagePath);
+      } else {
+        newSet.add(imagePath);
+      }
+      return newSet;
+    });
+  };
+
+  const toggleSelectAllLibraryImages = () => {
+    if (selectedLibraryImages.size === availableImages.length) {
+      setSelectedLibraryImages(new Set());
+    } else {
+      setSelectedLibraryImages(new Set(availableImages));
+    }
+  };
+
   const handleBulkDelete = () => {
     if (selectedProductIds.size === 0) return;
     
     if (confirm(`Are you sure you want to delete ${selectedProductIds.size} products? This cannot be undone.`)) {
       bulkDeleteMutation.mutate(Array.from(selectedProductIds));
     }
+  };
+
+  const handleBulkDeleteImages = () => {
+    if (selectedLibraryImages.size === 0) return;
+    
+    if (confirm(`Are you sure you want to delete ${selectedLibraryImages.size} images? This cannot be undone.`)) {
+      bulkDeleteImagesMutation.mutate(Array.from(selectedLibraryImages));
+    }
+  };
+
+  const handleBulkBackgroundRemoval = async () => {
+    if (selectedLibraryImages.size === 0) return;
+    
+    const imagesToProcess = Array.from(selectedLibraryImages);
+    toast({ 
+      title: "Processing images...", 
+      description: `Removing backgrounds from ${imagesToProcess.length} images. This may take a moment.`
+    });
+
+    let successCount = 0;
+    let errorCount = 0;
+
+    for (const imagePath of imagesToProcess) {
+      try {
+        const fullImageUrl = `${window.location.origin}/attached_assets/products/${imagePath}`;
+        await apiRequest("POST", "/api/remove-background", {
+          imageUrl: fullImageUrl,
+          originalFilename: imagePath
+        });
+        successCount++;
+      } catch (error) {
+        errorCount++;
+      }
+    }
+
+    queryClient.invalidateQueries({ queryKey: ["/api/product-images"] });
+    setSelectedLibraryImages(new Set());
+
+    toast({ 
+      title: "Background removal complete!", 
+      description: `Successfully processed ${successCount} images${errorCount > 0 ? `, ${errorCount} failed` : ''}`
+    });
   };
 
   const handleRemoveBackground = async (imageUrl: string) => {
@@ -779,13 +860,29 @@ export default function Admin() {
             <div className="flex items-center justify-between mb-8">
               <div>
                 <h1 className="text-4xl font-light mb-2 text-foreground">Product Management</h1>
-                <p className="text-muted-foreground">Manage your moodboard product catalog</p>
+                <p className="text-muted-foreground">Manage your moodboard product catalog and image library</p>
               </div>
               <Button onClick={() => setShowCreateDialog(true)} data-testid="button-create-product">
                 <Plus className="w-4 h-4 mr-2" />
                 Add Product
               </Button>
             </div>
+
+            {/* Tabs for Products and Image Library */}
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "products" | "library")} className="w-full">
+              <TabsList className="glass-premium border border-border/40 mb-6">
+                <TabsTrigger value="products" data-testid="tab-products">
+                  <ImageIcon className="w-4 h-4 mr-2" />
+                  Products ({products.length})
+                </TabsTrigger>
+                <TabsTrigger value="library" data-testid="tab-library">
+                  <FileImage className="w-4 h-4 mr-2" />
+                  Image Library ({availableImages.length})
+                </TabsTrigger>
+              </TabsList>
+
+              {/* Products Tab */}
+              <TabsContent value="products">
 
             {/* Product Grid */}
             {isLoading ? (
@@ -909,6 +1006,100 @@ export default function Admin() {
                 </div>
               </div>
             )}
+              </TabsContent>
+
+              {/* Image Library Tab */}
+              <TabsContent value="library">
+                {availableImages.length === 0 ? (
+                  <Card className="glass-premium border-border/40 p-12 text-center">
+                    <FileImage className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+                    <p className="text-muted-foreground mb-4">No images in library. Upload images via PDF extract or create products with images.</p>
+                  </Card>
+                ) : (
+                  <div className="flex flex-col">
+                    {/* Bulk Actions Header */}
+                    <div className="flex items-center justify-between mb-6 p-4 glass-premium rounded-xl border border-border/40">
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedLibraryImages.size === availableImages.length && availableImages.length > 0}
+                          onChange={toggleSelectAllLibraryImages}
+                          className="w-5 h-5 rounded border-border/40 text-primary focus:ring-primary cursor-pointer"
+                          data-testid="checkbox-select-all-images"
+                        />
+                        <Label className="text-sm text-muted-foreground cursor-pointer" onClick={toggleSelectAllLibraryImages}>
+                          Select All ({selectedLibraryImages.size}/{availableImages.length})
+                        </Label>
+                      </div>
+                      <div className="flex gap-2">
+                        {selectedLibraryImages.size > 0 && (
+                          <>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={handleBulkBackgroundRemoval}
+                              disabled={processingImage !== null}
+                              data-testid="button-bulk-remove-bg"
+                            >
+                              <Eye className="w-4 h-4 mr-2" />
+                              Remove BG ({selectedLibraryImages.size})
+                            </Button>
+                            <Button 
+                              variant="destructive" 
+                              size="sm"
+                              onClick={handleBulkDeleteImages}
+                              disabled={bulkDeleteImagesMutation.isPending}
+                              data-testid="button-bulk-delete-images"
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Delete {selectedLibraryImages.size} Image{selectedLibraryImages.size > 1 ? 's' : ''}
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Image Library Grid */}
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                      {availableImages.map((imagePath) => {
+                        const isUsed = usedImages.has(imagePath);
+                        return (
+                          <Card key={imagePath} className="glass-premium border-border/40 overflow-hidden hover-elevate relative group">
+                            {/* Selection Checkbox */}
+                            <div className="absolute top-2 left-2 z-10">
+                              <input
+                                type="checkbox"
+                                checked={selectedLibraryImages.has(imagePath)}
+                                onChange={() => toggleLibraryImageSelection(imagePath)}
+                                className="w-5 h-5 rounded border-border/40 bg-background/80 backdrop-blur-sm text-primary focus:ring-primary cursor-pointer"
+                                data-testid={`checkbox-image-${imagePath}`}
+                                onClick={(e) => e.stopPropagation()}
+                              />
+                            </div>
+                            {/* Used Badge */}
+                            {isUsed && (
+                              <Badge className="absolute top-2 right-2 bg-green-600/90 text-xs">In Use</Badge>
+                            )}
+                            <div className="aspect-square relative bg-background/30">
+                              <img 
+                                src={`/attached_assets/products/${imagePath}`} 
+                                alt={imagePath}
+                                className="w-full h-full object-contain p-2"
+                              />
+                            </div>
+                            <CardContent className="p-2">
+                              <p className="text-xs text-muted-foreground truncate" title={imagePath}>
+                                {imagePath}
+                              </p>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </TabsContent>
+            </Tabs>
           </div>
         </div>
 
