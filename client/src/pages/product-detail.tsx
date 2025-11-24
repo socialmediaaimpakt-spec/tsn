@@ -267,11 +267,11 @@ export default function ProductDetail() {
           )}
 
           {/* Hero Image Section */}
-          <div className="bg-background/30 rounded-lg overflow-hidden border border-border/40 flex items-center justify-center min-h-[500px] max-h-[700px]">
+          <div className="bg-background/30 rounded-lg border border-border/40 p-12">
             <img
               src={displayImages[0]}
               alt={selectedFinish ? `${product.name} - ${selectedFinish.finishName}` : product.name}
-              className="w-full h-full object-contain p-12"
+              className="w-full h-auto object-contain"
               data-testid="img-product-hero"
             />
           </div>
