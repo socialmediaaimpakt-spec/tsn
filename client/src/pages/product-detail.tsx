@@ -71,13 +71,15 @@ export default function ProductDetail() {
     const existingMoodboard = localStorage.getItem("moodboard");
     const moodboardItems = existingMoodboard ? JSON.parse(existingMoodboard) : [];
 
-    // Create moodboard item
+    // Create unique ID for this specific selection
+    const moodboardItemId = `${product.id}-${selectedFinishIndex}-${Date.now()}`;
+    
+    // Create moodboard item with correct structure matching gallery expectations
     const moodboardItem = {
       ...product,
-      selectedImageIndex: 0,
-      selectedImages: displayImages,
-      selectedFinish: selectedFinish?.finishName || null,
-      addedAt: new Date().toISOString(),
+      images: displayImages, // Must be 'images', not 'selectedImages'
+      selectedImageIndex: selectedFinishIndex,
+      moodboardItemId, // Required for list keys and removal
     };
 
     // Add to moodboard
