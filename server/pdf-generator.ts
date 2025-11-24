@@ -46,27 +46,15 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
   const { products, userName, userEmail, clientName, projectName, projectLocation, layoutStyle = 'standard' } = options;
 
   // Convert all product images to data URIs
+  // Note: Frontend flattens variant images before sending, so images array contains all variants
   const productsWithDataUris = await Promise.all(
     products.map(async (product) => {
-      // Determine which image to use
-      let imagePath: string | undefined;
+      const selectedIndex = product.selectedImageIndex ?? 0;
+      const imagePath = product.images && product.images.length > 0 
+        ? product.images[selectedIndex] 
+        : '';
       
-      // Try to use product images first
-      if (product.images && product.images.length > 0) {
-        const selectedIndex = product.selectedImageIndex ?? 0;
-        imagePath = product.images[selectedIndex];
-      }
-      // Fall back to variant images if product has no direct images
-      else if (product.hasVariants && (product as any).variants && (product as any).variants.length > 0) {
-        const variants = (product as any).variants;
-        const defaultVariant = variants.find((v: any) => v.isDefault) || variants[0];
-        if (defaultVariant && defaultVariant.images && defaultVariant.images.length > 0) {
-          imagePath = defaultVariant.images[0];
-        }
-      }
-      
-      // Convert to data URI (or use placeholder if no image found)
-      const imageDataUri = imagePath ? await imageToDataUri(imagePath) : await imageToDataUri('');
+      const imageDataUri = await imageToDataUri(imagePath);
       
       return {
         ...product,
