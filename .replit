@@ -32,6 +32,10 @@ localPort = 40215
 externalPort = 4200
 
 [[ports]]
+localPort = 41795
+externalPort = 6800
+
+[[ports]]
 localPort = 43359
 externalPort = 3001
 
@@ -73,3 +77,8 @@ waitForPort = 5000
 
 [agent]
 integrations = ["javascript_openai_ai_integrations:1.0.0", "resend:1.0.0"]
+
+[userenv]
+
+[userenv.shared]
+TRESCENT_REPLY_TO_EMAIL = "info@trescentlifestyles.com"

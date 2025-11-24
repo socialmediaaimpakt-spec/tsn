@@ -89,7 +89,7 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
       },
     });
 
-    return filename;
+    return filepath;
   } finally {
     await browser.close();
   }
@@ -469,9 +469,9 @@ function generateMoodboardHTML(
                         <div class="product-tags">
                           ${product.tags.slice(0, 4).map(tag => `<span class="product-tag">${tag}</span>`).join('')}
                         </div>
-                        ${productLink && productLink !== '#' ? `
-                          <a href="${productLink}" target="_blank" class="product-link">
-                            View Product Details →
+                        ${product.specSheetUrl ? `
+                          <a href="${product.specSheetUrl}" target="_blank" class="product-link" style="display: block; margin-top: 12px;">
+                            📄 Product Spec Sheet →
                           </a>
                         ` : ''}
                       </div>
@@ -479,6 +479,30 @@ function generateMoodboardHTML(
                   `;
                 }).join('')}
               </div>
+              
+              ${(() => {
+                const manufacturerLinks = productsByCategory[category]
+                  .filter(p => p.manufacturerUrl && p.manufacturerUrl.trim() !== '')
+                  .reduce((acc, p) => {
+                    if (!acc.some(item => item.brand === p.brand)) {
+                      acc.push({ brand: p.brand, url: p.manufacturerUrl! });
+                    }
+                    return acc;
+                  }, [] as Array<{ brand: string; url: string }>);
+                
+                return manufacturerLinks.length > 0 ? `
+                  <div style="margin-top: 32px; padding: 20px; background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px;">
+                    <div style="font-size: 13px; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">Manufacturer Websites</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                      ${manufacturerLinks.map(({ brand, url }) => `
+                        <a href="${url}" target="_blank" style="font-size: 13px; color: #00C8FF; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s;">
+                          ${brand} →
+                        </a>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : '';
+              })()}
             </div>
           `).join('')}
         </div>

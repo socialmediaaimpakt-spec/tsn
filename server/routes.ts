@@ -13,6 +13,8 @@ import sharp from "sharp";
 import { scrapeProductPage } from "./scraper";
 import { extractProductDataFromPDF } from "./pdf-extractor";
 import multer from "multer";
+import { sendMoodboardEmail } from "./email-service";
+import { prepareAURACRMData, sendToAURACRM } from "./aura-integration";
 
 // Validation schema for product variants
 const variantSchema = z.object({
@@ -813,17 +815,41 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     try {
       const validatedData = insertMoodboardSchema.parse(req.body);
 
-      // Save moodboard to database for AURA processing
       const moodboard = await storage.createMoodboard(validatedData);
-
       console.log(`Moodboard saved: ${moodboard.id} (${validatedData.userType})`);
 
-      // Only return success confirmation, not the full moodboard with PII
       res.json({ 
         success: true, 
         id: moodboard.id,
-        message: "Moodboard saved successfully. Our AURA team will review your submission and send you a personalized proposal within 24 hours." 
+        message: "Thank you! We're generating your personalized moodboard PDF and will send it to your email within moments." 
       });
+
+      const products = validatedData.productData 
+        ? JSON.parse(validatedData.productData) 
+        : [];
+
+      if (products.length > 0) {
+        const replyToEmail = process.env.TRESCENT_REPLY_TO_EMAIL || 'info@trescentlifestyles.com';
+        
+        try {
+          await sendMoodboardEmail({
+            moodboard,
+            products,
+            replyToEmail,
+            replyToName: 'Trescent Lifestyles Team',
+          });
+          console.log(`✅ Email sent to ${moodboard.userEmail}`);
+        } catch (emailError: any) {
+          console.error(`❌ Failed to send email:`, emailError.message);
+        }
+
+        try {
+          const auraCRMData = prepareAURACRMData(moodboard, products);
+          await sendToAURACRM(auraCRMData);
+        } catch (auraError: any) {
+          console.error(`❌ Failed to send to AURA CRM:`, auraError.message);
+        }
+      }
     } catch (error: any) {
       console.error("Error creating moodboard:", error);
       res.status(500).json({ error: error.message || "Failed to create moodboard" });
