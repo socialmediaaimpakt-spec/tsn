@@ -122,7 +122,19 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   app.get("/api/products", async (req, res) => {
     try {
       const productList = await storage.getAllProducts();
-      res.json(productList);
+      
+      // Enrich products with variant data if they have variants
+      const enrichedProducts = await Promise.all(
+        productList.map(async (product) => {
+          if (product.hasVariants) {
+            const variants = await storage.getProductVariants(product.id);
+            return { ...product, variants };
+          }
+          return product;
+        })
+      );
+      
+      res.json(enrichedProducts);
     } catch (error: any) {
       console.error("Error fetching products:", error);
       res.status(500).json({ error: error.message || "Failed to fetch products" });

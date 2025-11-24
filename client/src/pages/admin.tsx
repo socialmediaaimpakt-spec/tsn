@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { Product } from "@shared/schema";
+import type { Product, ProductVariant } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +39,11 @@ const productBrands = [
 
 // Product images are stored in attached_assets/products/
 // Fetch dynamically from API
+
+// Extended Product type with optional variants
+type ProductWithVariants = Product & {
+  variants?: ProductVariant[];
+};
 
 interface ProductFormData {
   name: string;
@@ -93,7 +98,7 @@ export default function Admin() {
   const [extractedImagesFilter, setExtractedImagesFilter] = useState<string[] | null>(null);
   const [variants, setVariants] = useState<VariantFormData[]>([]);
 
-  const { data: products = [], isLoading } = useQuery<Product[]>({
+  const { data: products = [], isLoading } = useQuery<ProductWithVariants[]>({
     queryKey: ["/api/products"],
   });
 
@@ -751,16 +756,27 @@ export default function Admin() {
               </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {products.map((product) => (
+                {products.map((product) => {
+                  // Get display image: for variant products, use default variant's first image
+                  const displayImage = product.hasVariants && product.variants && product.variants.length > 0
+                    ? product.variants.find((v) => v.isDefault)?.images?.[0] || product.variants?.[0]?.images?.[0]
+                    : product.images?.[0];
+                  
+                  return (
                   <Card key={product.id} className="glass-premium border-border/40 overflow-hidden hover-elevate">
                     <div className="aspect-video relative bg-card">
                       <img 
-                        src={product.images?.[0] || ""} 
+                        src={displayImage || ""} 
                         alt={product.name}
                         className="w-full h-full object-cover"
                       />
                       {product.featured && (
                         <Badge className="absolute top-3 right-3 bg-primary/90">Featured</Badge>
+                      )}
+                      {product.hasVariants && product.variants && product.variants.length > 0 && (
+                        <Badge className="absolute top-3 left-3 bg-accent/90 text-accent-foreground">
+                          {product.variants.length} finishes
+                        </Badge>
                       )}
                     </div>
                     <CardHeader className="pb-3">
@@ -803,7 +819,8 @@ export default function Admin() {
                       )}
                     </CardContent>
                   </Card>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
