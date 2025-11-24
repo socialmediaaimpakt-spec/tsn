@@ -6,6 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 
+// Helper function to get images from a product (handles both regular and variant products)
+function getProductImages(product: ProductWithVariants): string[] {
+  if (product.hasVariants && product.variants && product.variants.length > 0) {
+    return product.variants.map(v => v.images[0]).filter(Boolean);
+  }
+  return product.images || [];
+}
+
 type ProductVariant = {
   id: string;
   productId: string;
@@ -74,10 +82,13 @@ export default function ProductDetail() {
     // Create unique ID for this specific selection
     const moodboardItemId = `${product.id}-${selectedFinishIndex}-${Date.now()}`;
     
+    // Get the flattened images array (same way gallery does it)
+    const productImages = getProductImages(product);
+    
     // Create moodboard item with correct structure matching gallery expectations
     const moodboardItem = {
       ...product,
-      images: displayImages, // Must be 'images', not 'selectedImages'
+      images: productImages, // Must use flattened variant images array
       selectedImageIndex: selectedFinishIndex,
       moodboardItemId, // Required for list keys and removal
     };
