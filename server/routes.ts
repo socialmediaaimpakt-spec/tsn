@@ -147,6 +147,13 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       if (!product) {
         return res.status(404).json({ error: "Product not found" });
       }
+      
+      // Enrich with variant data if product has variants
+      if (product.hasVariants) {
+        const variants = await storage.getProductVariants(product.id);
+        return res.json({ ...product, variants });
+      }
+      
       res.json(product);
     } catch (error: any) {
       console.error("Error fetching product:", error);

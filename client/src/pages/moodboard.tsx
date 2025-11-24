@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import type { Product, ProductVariant } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -51,6 +52,7 @@ const productCategories = [
 
 export default function Moodboard() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState("All Products");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -426,20 +428,27 @@ export default function Moodboard() {
           <div className="max-w-7xl mx-auto">
             <div className="mb-8">
               <h2 className="text-3xl font-light text-foreground mb-2">Product Gallery</h2>
-              <p className="text-muted-foreground">Click the + icon to add products to your moodboard</p>
+              <p className="text-muted-foreground">Click any product to explore details and finishes</p>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredProducts.map((product) => {
                 const productImages = getProductImages(product);
+                const displayImage = productImages[0] || product.images[0];
+                
                 return (
-                <Card key={product.id} className="overflow-hidden border-border/40 hover-elevate transition-all group" data-testid={`card-product-${product.id}`}>
+                <Card 
+                  key={product.id} 
+                  className="overflow-hidden border-border/40 hover-elevate transition-all group cursor-pointer" 
+                  data-testid={`card-product-${product.id}`}
+                  onClick={() => setLocation(`/product/${product.id}`)}
+                >
                   <CardContent className="p-0">
-                    <div className="relative h-48 overflow-hidden bg-background/30">
+                    <div className="relative h-64 overflow-hidden bg-background/30">
                       <img 
-                        src={productImages[0]} 
+                        src={displayImage} 
                         alt={product.name} 
-                        className="w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105" 
+                        className="w-full h-full object-contain p-6 transition-transform duration-500 group-hover:scale-105" 
                       />
                       <div className="absolute top-3 right-3">
                         <Badge className="bg-primary/90 backdrop-blur-sm border-primary/30">
@@ -447,78 +456,29 @@ export default function Moodboard() {
                         </Badge>
                       </div>
                       
-                      {/* Multi-finish selection overlay */}
-                      {productImages.length > 1 ? (
-                        <div className="absolute inset-0 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-4">
-                          <p className="text-sm text-foreground mb-3 font-medium">Select Finish:</p>
-                          <div className="grid grid-cols-2 gap-3 w-full max-h-full overflow-y-auto">
-                            {product.hasVariants && product.variants ? (
-                              product.variants.map((variant, index) => (
-                                <button
-                                  key={variant.id}
-                                  onClick={() => addToMoodboard(product, index)}
-                                  className="relative rounded-md overflow-hidden border border-primary/20 hover:border-primary/60 transition-colors group/finish flex flex-col"
-                                  data-testid={`button-add-${product.id}-finish-${index}`}
-                                >
-                                  <div className="aspect-square relative">
-                                    <img 
-                                      src={variant.images[0]} 
-                                      alt={`${product.name} - ${variant.finishName}`}
-                                      className="w-full h-full object-contain p-1" 
-                                    />
-                                    <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover/finish:opacity-100 transition-opacity flex items-center justify-center">
-                                      <Plus className="w-4 h-4 text-white" />
-                                    </div>
-                                  </div>
-                                  <div className="bg-background/90 backdrop-blur-sm px-2 py-1.5">
-                                    <p className="text-xs text-foreground font-semibold text-center line-clamp-2 leading-tight">
-                                      {variant.finishName}
-                                    </p>
-                                  </div>
-                                </button>
-                              ))
-                            ) : (
-                              productImages.map((image, index) => (
-                                <button
-                                  key={index}
-                                  onClick={() => addToMoodboard(product, index)}
-                                  className="relative aspect-square rounded-md overflow-hidden border border-primary/20 hover:border-primary/60 transition-colors group/finish"
-                                  data-testid={`button-add-${product.id}-finish-${index}`}
-                                >
-                                  <img 
-                                    src={image} 
-                                    alt={`${product.name} finish ${index + 1}`}
-                                    className="w-full h-full object-contain p-1" 
-                                  />
-                                  <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover/finish:opacity-100 transition-opacity flex items-center justify-center">
-                                    <Plus className="w-4 h-4 text-white" />
-                                  </div>
-                                </button>
-                              ))
-                            )}
-                          </div>
+                      {/* Finish Indicator Badge */}
+                      {product.hasVariants && product.variants && product.variants.length > 1 && (
+                        <div className="absolute bottom-3 left-3">
+                          <Badge variant="outline" className="bg-background/90 backdrop-blur-sm border-primary/30">
+                            {product.variants.length} Finishes
+                          </Badge>
                         </div>
-                      ) : (
-                        <button
-                          onClick={() => addToMoodboard(product, 0)}
-                          className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                          data-testid={`button-add-${product.id}`}
-                        >
-                          <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center glow-primary">
-                            <Plus className="w-8 h-8 text-white" />
-                          </div>
-                        </button>
                       )}
                     </div>
-                    <div className="p-4">
-                      <h3 className="text-base font-light mb-1 text-foreground">{product.name}</h3>
-                      <p className="text-sm text-muted-foreground mb-3 line-clamp-3">{product.description}</p>
-                      <div className="flex flex-wrap gap-1">
-                        {product.tags.map((tag) => (
+                    <div className="p-5">
+                      <h3 className="text-lg font-light mb-2 text-foreground">{product.name}</h3>
+                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2 leading-relaxed">{product.description}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {product.tags.slice(0, 3).map((tag) => (
                           <Badge key={tag} variant="outline" className="text-xs border-primary/20">
                             {tag}
                           </Badge>
                         ))}
+                        {product.tags.length > 3 && (
+                          <Badge variant="outline" className="text-xs border-primary/20">
+                            +{product.tags.length - 3}
+                          </Badge>
+                        )}
                       </div>
                     </div>
                   </CardContent>
