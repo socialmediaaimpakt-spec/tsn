@@ -25,10 +25,16 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 ### Feature Specifications
 
 - **AI-Powered Product Autofill**: Extracts product descriptions and tags from images using OpenAI Vision API. Includes AVIF image format conversion.
-- **Admin Product Management**: Comprehensive CRUD operations for products at `/admin`, with a visual image gallery. Products are stored in a PostgreSQL database.
+- **Admin Product Management**: Comprehensive CRUD operations for products at `/admin`, with a visual image gallery. Products are stored in a PostgreSQL database. Includes bulk delete functionality for cleaning up multiple products at once.
+- **Image Library Management**: Separate tab in admin panel for managing raw uploaded images before they become products. Features include:
+  - Grid view of all uploaded images with "In Use" badges for images assigned to products
+  - Bulk selection with "Select All" checkbox
+  - Bulk delete for removing unwanted images (especially useful after PDF extracts)
+  - Bulk background removal for processing multiple product close-up images at once
+  - Visual indicators showing which images are already used in products vs. available for new products
 - **Adaptive Moodboard Layout**: Dynamically adjusts layout based on image orientation (landscape, portrait, square), automatically detecting orientation and aspect ratio.
 - **AI-Powered Showcase**: An interactive portfolio gallery at `/showcase` with natural language search capabilities using OpenAI GPT-4o-mini.
-- **Photoroom Background Removal**: Integration for automatic background removal of product images.
+- **Photoroom Background Removal**: Integration for automatic background removal of product close-up images (manual selection to avoid processing lifestyle images).
 - **Asset Repository**: Separated `attached_assets/website/` for static site assets and `attached_assets/products/` for product library images.
 - **Moodboard Lead Capture System**: Complete lead qualification capturing designer/architect firms and homeowner prospects. Designer submissions include client/project details for firm CRM tracking. Homeowner submissions include property qualification fields. All data saved to PostgreSQL for AURA backend processing (PDF generation, email delivery, CRM integration with deduplication).
 - **Luxury Product Detail Page**: Basalte-inspired detail pages at `/product/:id` with large hero images, horizontal finish selectors below the image, and smart finish display (images when available, text-only buttons as fallback). Fixed moodboard item structure ensures correct image display for all selected finishes.
