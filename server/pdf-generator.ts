@@ -35,24 +35,28 @@ async function imageToDataUri(imagePath: string): Promise<string> {
     }
     
     // Optimize image: resize and compress using Sharp
-    // For transparent PNGs: flatten onto navy background matching PDF
+    // For transparent PNGs: keep as PNG to preserve transparency
     // For others: convert to JPEG with 90% quality for crisp images
     const image = sharp(fullPath);
     const metadata = await image.metadata();
     
     let optimizedBuffer: Buffer;
+    let mimeType: string;
     
     // Check if image has alpha channel (transparency)
     if (metadata.hasAlpha) {
-      // Flatten transparent images onto PDF's navy background (#0A1120)
+      // Keep transparent images as PNG to preserve transparency
       optimizedBuffer = await image
         .resize(1200, null, { 
           withoutEnlargement: true,
           fit: 'inside'
         })
-        .flatten({ background: { r: 10, g: 17, b: 32 } }) // #0A1120 in RGB
-        .jpeg({ quality: 90, progressive: true })
+        .png({ 
+          compressionLevel: 9, // Maximum compression
+          quality: 90 
+        })
         .toBuffer();
+      mimeType = 'image/png';
     } else {
       // Non-transparent images: optimize as JPEG
       optimizedBuffer = await image
@@ -62,9 +66,10 @@ async function imageToDataUri(imagePath: string): Promise<string> {
         })
         .jpeg({ quality: 90, progressive: true })
         .toBuffer();
+      mimeType = 'image/jpeg';
     }
     
-    return `data:image/jpeg;base64,${optimizedBuffer.toString('base64')}`;
+    return `data:${mimeType};base64,${optimizedBuffer.toString('base64')}`;
   } catch (error) {
     console.error(`Failed to convert image ${imagePath} to data URI:`, error);
     return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ0MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMwQTExMjAiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjQ3NDhCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iMC4zZW0iPkltYWdlIE5vdCBBdmFpbGFibGU8L3RleHQ+PC9zdmc+';
