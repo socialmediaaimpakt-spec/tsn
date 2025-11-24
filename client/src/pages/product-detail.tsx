@@ -179,39 +179,48 @@ export default function ProductDetail() {
         )}
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-12">
-        <div className="space-y-8">
-          {/* Horizontal Finish Selector Above Hero (Basalte-style) */}
-          {product.hasVariants && product.variants && product.variants.length > 0 && (
-            <div className="space-y-4 pb-6 border-b border-border/20">
-              <div className="flex items-center justify-between">
-                <div className="flex items-baseline gap-3">
-                  <h3 className="text-sm uppercase tracking-wider text-muted-foreground font-medium">
+      <div className="max-w-7xl mx-auto px-6 py-6">
+        {/* Product Title & Info - Top of Page */}
+        <div className="mb-6">
+          <h1 className="text-3xl font-light text-foreground tracking-tight mb-2">
+            {product.name}
+          </h1>
+          <p className="text-sm text-muted-foreground font-light uppercase tracking-wider">
+            {product.category}
+            {product.hasVariants && product.variants && (
+              <span className="ml-3">• available in {product.variants.length} finishes</span>
+            )}
+          </p>
+        </div>
+
+        {/* Two Column Layout: Image Left, Details Right */}
+        <div className="grid lg:grid-cols-2 gap-8 items-start">
+          {/* Left Column: Hero Image */}
+          <div className="space-y-4">
+            <div className="bg-background/30 rounded-lg border border-border/40 p-6 overflow-hidden">
+              <img
+                src={displayImages[0]}
+                alt={selectedFinish ? `${product.name} - ${selectedFinish.finishName}` : product.name}
+                className="w-full h-auto object-contain max-h-[50vh]"
+                data-testid="img-product-hero"
+              />
+            </div>
+            
+            {/* Finish Selector Below Image */}
+            {product.hasVariants && product.variants && product.variants.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
                     Choose Your Finish
                   </h3>
-                  <Badge variant="outline" className="text-xs">
-                    {product.variants.length} Available
-                  </Badge>
+                  {selectedFinish && (
+                    <p className="text-xs text-foreground font-medium">
+                      {selectedFinish.finishName}
+                    </p>
+                  )}
                 </div>
                 
-                {/* Selected finish display */}
-                {selectedFinish && (
-                  <p className="text-sm text-foreground font-medium">
-                    {selectedFinish.finishName}
-                  </p>
-                )}
-              </div>
-              
-              {/* Scrollable finish container with fade indicators */}
-              <div className="relative">
-                {/* Left fade indicator */}
-                <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
-                
-                {/* Right fade indicator */}
-                <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
-                
-                {/* Scrollable container */}
-                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent hover:scrollbar-thumb-primary/40">
+                <div className="flex flex-wrap gap-2">
                   {product.variants.map((variant, index) => {
                     const hasFinishImage = variant.images && variant.images.length > 0;
                     
@@ -219,7 +228,7 @@ export default function ProductDetail() {
                       <button
                         key={variant.id}
                         onClick={() => setSelectedFinishIndex(index)}
-                        className={`group relative transition-all flex-shrink-0 ${
+                        className={`group relative transition-all ${
                           selectedFinishIndex === index
                             ? 'ring-2 ring-primary'
                             : 'hover:ring-2 hover:ring-primary/40'
@@ -227,17 +236,15 @@ export default function ProductDetail() {
                         data-testid={`button-finish-${index}`}
                       >
                         {hasFinishImage ? (
-                          // Show finish swatch image
-                          <div className="w-20 h-20 rounded-md overflow-hidden border-2 border-border/40 bg-background/20">
+                          <div className="w-16 h-16 rounded-md overflow-hidden border-2 border-border/40 bg-background/20">
                             <img
                               src={variant.images[0]}
                               alt={variant.finishName}
-                              className="w-full h-full object-contain p-2"
+                              className="w-full h-full object-contain p-1"
                             />
                           </div>
                         ) : (
-                          // Text-only fallback
-                          <div className={`px-4 py-3 rounded-md border-2 transition-colors ${
+                          <div className={`px-3 py-2 rounded-md border-2 transition-colors ${
                             selectedFinishIndex === index
                               ? 'border-primary bg-primary/10'
                               : 'border-border/40 bg-background/20 hover:border-primary/40'
@@ -248,9 +255,8 @@ export default function ProductDetail() {
                           </div>
                         )}
                         
-                        {/* Finish name label below swatch */}
                         {hasFinishImage && (
-                          <p className={`mt-2 text-xs text-center leading-tight transition-colors ${
+                          <p className={`mt-1 text-[10px] text-center leading-tight transition-colors ${
                             selectedFinishIndex === index
                               ? 'text-foreground font-semibold'
                               : 'text-muted-foreground font-normal'
@@ -263,100 +269,50 @@ export default function ProductDetail() {
                   })}
                 </div>
               </div>
-            </div>
-          )}
-
-          {/* Hero Image Section */}
-          <div className="bg-background/30 rounded-lg border border-border/40 p-8 max-h-[60vh] flex items-center justify-center">
-            <img
-              src={displayImages[0]}
-              alt={selectedFinish ? `${product.name} - ${selectedFinish.finishName}` : product.name}
-              className="max-w-full max-h-full object-contain"
-              data-testid="img-product-hero"
-            />
+            )}
           </div>
 
-          {/* Product Details Section */}
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-8">
-              {/* Product Title & Category */}
-              <div className="space-y-3">
-                <h1 className="text-4xl font-light text-foreground tracking-tight">
-                  {product.name}
-                </h1>
-                <p className="text-lg text-muted-foreground font-light">
-                  {product.category}
+          {/* Right Column: Product Details */}
+          <div className="space-y-8">
+            {/* Luxury Tagline */}
+            {product.hasVariants && (
+              <div>
+                <h2 className="text-3xl font-light text-foreground mb-4 leading-tight">
+                  Your {product.name.split(' ')[0]}, Your Style
+                </h2>
+                <p className="text-base text-muted-foreground leading-relaxed">
+                  Blend in or stand out. Our high-end finishes give you the ultimate freedom of design when it comes to your living spaces.
                 </p>
               </div>
+            )}
 
-              {/* Luxury Tagline */}
-              {product.hasVariants && (
-                <div className="py-6 border-y border-border/30">
-                  <h2 className="text-2xl font-light text-foreground mb-2">
-                    Your {product.name.split(' ')[0]}, Your Style
-                  </h2>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Blend in or stand out. Our high-end finishes give you the ultimate freedom of design when it comes to your living spaces.
-                  </p>
-                </div>
-              )}
-
-              {/* Description */}
+            {/* Description */}
+            {product.description && (
               <div className="space-y-3">
                 <h3 className="text-sm uppercase tracking-wider text-muted-foreground font-medium">
                   About This Product
                 </h3>
-                <p className="text-base text-foreground/90 leading-relaxed">
+                <p className="text-sm text-foreground/90 leading-relaxed">
                   {product.description}
                 </p>
               </div>
+            )}
 
-              {/* Tags */}
-              {product.tags.length > 0 && (
-                <div className="space-y-3">
-                  <h3 className="text-sm uppercase tracking-wider text-muted-foreground font-medium">
-                    Features
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {product.tags.map((tag) => (
-                      <Badge key={tag} variant="outline" className="border-primary/20">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
+            {/* Tags */}
+            {product.tags.length > 0 && (
+              <div className="space-y-3">
+                <h3 className="text-sm uppercase tracking-wider text-muted-foreground font-medium">
+                  Features
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {product.tags.map((tag) => (
+                    <Badge key={tag} variant="outline" className="border-primary/20 text-xs">
+                      {tag}
+                    </Badge>
+                  ))}
                 </div>
-              )}
-            </div>
-
-            {/* Right Column: Add to Moodboard */}
-            <div className="flex items-start">
-              <div className="w-full space-y-4">
-                <Button
-                  size="lg"
-                  className="w-full h-14 text-base"
-                  onClick={handleAddToMoodboard}
-                  disabled={isAdding}
-                  data-testid="button-add-to-moodboard"
-                >
-                  {isAdding ? (
-                    <>
-                      <Check className="w-5 h-5 mr-2" />
-                      Added to Moodboard
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="w-5 h-5 mr-2" />
-                      Add to Moodboard
-                    </>
-                  )}
-                </Button>
-                {selectedFinish && (
-                  <p className="text-sm text-center text-muted-foreground">
-                    Selected: {selectedFinish.finishName}
-                  </p>
-                )}
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
