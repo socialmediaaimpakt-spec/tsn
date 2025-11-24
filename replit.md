@@ -32,6 +32,7 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
   - Bulk delete for removing unwanted images (especially useful after PDF extracts)
   - Bulk background removal for processing multiple product close-up images at once
   - Visual indicators showing which images are already used in products vs. available for new products
+- **Product Image Type System**: Products can have either close-up images (product shots) or lifestyle images (in-use). Close-up products can optionally include lifestyle images that render as full-page spreads in generated PDFs, showing products in real-world settings after their detail pages.
 - **Adaptive Moodboard Layout**: Dynamically adjusts layout based on image orientation (landscape, portrait, square), automatically detecting orientation and aspect ratio.
 - **AI-Powered Showcase**: An interactive portfolio gallery at `/showcase` with natural language search capabilities using OpenAI GPT-4o-mini.
 - **Photoroom Background Removal**: Integration for automatic background removal of product close-up images (manual selection to avoid processing lifestyle images).

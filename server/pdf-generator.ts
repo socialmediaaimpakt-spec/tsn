@@ -90,9 +90,15 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
       
       const imageDataUri = await imageToDataUri(imagePath);
       
+      // Convert lifestyle images to data URIs if present
+      const lifestyleImageDataUris = product.lifestyleImages && product.lifestyleImages.length > 0
+        ? await Promise.all(product.lifestyleImages.map(img => imageToDataUri(img)))
+        : [];
+      
       return {
         ...product,
         imageDataUri,
+        lifestyleImageDataUris,
       };
     })
   );
@@ -151,6 +157,7 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
 
 interface ProductWithDataUri extends Product {
   imageDataUri: string;
+  lifestyleImageDataUris?: string[];
 }
 
 function generateMoodboardHTML(
@@ -434,6 +441,55 @@ function generateMoodboardHTML(
             border-radius: 3px;
           }
           
+          .lifestyle-page {
+            page-break-before: always;
+            width: 100%;
+            min-height: 280mm;
+            position: relative;
+            overflow: hidden;
+            padding: 0;
+            margin: 0;
+            background: #0A1120;
+          }
+          
+          .lifestyle-image {
+            width: 100%;
+            height: 280mm;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+          }
+          
+          .lifestyle-caption {
+            position: absolute;
+            bottom: 48px;
+            left: 48px;
+            right: 48px;
+            background: rgba(10, 17, 32, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 200, 255, 0.4);
+            border-radius: 16px;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+          }
+          
+          .lifestyle-product-name {
+            font-size: 18px;
+            font-weight: 300;
+            color: #E2E8F0;
+          }
+          
+          .lifestyle-brand {
+            font-size: 13px;
+            font-weight: 600;
+            color: #00C8FF;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+          }
+          
           .footer {
             margin-top: 48px;
             padding-top: 16px;
@@ -506,11 +562,15 @@ function generateMoodboardHTML(
             </div>
           </div>
           
-          ${categories.map(category => `
+          ${categories.map(category => {
+            // Separate products with and without lifestyle images for proper rendering
+            const productsInCategory = productsByCategory[category];
+            
+            return `
             <div class="category-section">
               <h2 class="category-title">${category}</h2>
               <div class="products-grid">
-                ${productsByCategory[category].map(product => {
+                ${productsInCategory.map(product => {
                   const productLink = product.manufacturerUrl || '#';
                   return `
                     <div class="product-card" style="position: relative;">
@@ -534,6 +594,22 @@ function generateMoodboardHTML(
                   `;
                 }).join('')}
               </div>
+              
+              ${productsInCategory.map(product => {
+                // Render lifestyle pages outside the grid for full-page layout
+                if (product.imageType === 'close-up' && product.lifestyleImageDataUris && product.lifestyleImageDataUris.length > 0) {
+                  return product.lifestyleImageDataUris.map((lifestyleImg: string) => `
+                    <div class="lifestyle-page">
+                      <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" class="lifestyle-image" />
+                      <div class="lifestyle-caption">
+                        <div class="lifestyle-product-name">${product.name}</div>
+                        <div class="lifestyle-brand">${product.brand}</div>
+                      </div>
+                    </div>
+                  `).join('');
+                }
+                return '';
+              }).join('')}
               
               ${(() => {
                 const manufacturerLinks = productsByCategory[category]
@@ -559,7 +635,8 @@ function generateMoodboardHTML(
                 ` : '';
               })()}
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
         
         <div class="footer">
@@ -1010,6 +1087,24 @@ function generateMagazineHTML(
               return acc;
             }, [] as Array<{ brand: string; url: string }>);
           
+          // Prepare lifestyle pages for this category
+          const lifestylePages = categoryProducts.map(product => {
+            if (product.imageType === 'close-up' && product.lifestyleImageDataUris && product.lifestyleImageDataUris.length > 0) {
+              return product.lifestyleImageDataUris.map((lifestyleImg: string) => `
+                <div class="page">
+                  <div class="lifestyle-page">
+                    <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" class="lifestyle-image" />
+                    <div class="lifestyle-caption">
+                      <div class="lifestyle-product-name">${product.name}</div>
+                      <div class="lifestyle-brand">${product.brand}</div>
+                    </div>
+                  </div>
+                </div>
+              `).join('');
+            }
+            return '';
+          }).join('');
+          
           return `
             <div class="page">
               <div class="page-content">
@@ -1098,6 +1193,8 @@ function generateMagazineHTML(
                 </div>
               </div>
             </div>
+            
+            ${lifestylePages}
           `;
         }).join('')}
       </body>
