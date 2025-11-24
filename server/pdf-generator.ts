@@ -589,9 +589,11 @@ function generateMagazineHTML(
           }
           
           .page {
-            padding: 40px 50px 60px 50px;
+            padding: 40px 50px 40px 50px;
             page-break-after: always;
-            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
           }
           
           .cover-page {
@@ -864,11 +866,12 @@ function generateMagazineHTML(
             padding-bottom: 2px;
           }
           
+          .page-content {
+            flex: 1;
+          }
+          
           .footer {
-            position: absolute;
-            bottom: 20px;
-            left: 50px;
-            right: 50px;
+            margin-top: auto;
             padding-top: 16px;
             border-top: 1px solid rgba(0, 200, 255, 0.2);
             display: flex;
@@ -950,11 +953,12 @@ function generateMagazineHTML(
           
           return `
             <div class="page">
-              <!-- Category Opener -->
-              <div class="category-opener">
-                <h2 class="category-masthead">${category}</h2>
-                <p class="category-dek">Explore our curated selection of ${category.toLowerCase()} solutions, designed to elevate your living experience with seamless integration and sophisticated control.</p>
-              </div>
+              <div class="page-content">
+                <!-- Category Opener -->
+                <div class="category-opener">
+                  <h2 class="category-masthead">${category}</h2>
+                  <p class="category-dek">Explore our curated selection of ${category.toLowerCase()} solutions, designed to elevate your living experience with seamless integration and sophisticated control.</p>
+                </div>
               
               <!-- Hero Feature Product -->
               ${heroProduct ? `
@@ -1018,6 +1022,7 @@ function generateMagazineHTML(
               ` : ''}
               
               ${categoryIndex < categories.length - 1 ? '<div class="section-divider"></div>' : ''}
+              </div>
               
               <div class="footer">
                 <div class="footer-brand">
