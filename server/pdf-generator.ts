@@ -565,6 +565,14 @@ function generateMagazineHTML(
       day: 'numeric'
     });
   };
+  
+  const formatDateFooter = () => {
+    const date = new Date();
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = String(date.getFullYear()).slice(-2);
+    return `${day}/${month}/${year}`;
+  };
 
   return `
     <!DOCTYPE html>
@@ -574,6 +582,11 @@ function generateMagazineHTML(
         <title>Trescent Moodboard - Magazine Edition</title>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
         <style>
+          @page {
+            size: A4;
+            margin: 0;
+          }
+          
           * {
             margin: 0;
             padding: 0;
@@ -589,10 +602,12 @@ function generateMagazineHTML(
           }
           
           .page {
-            padding: 40px 50px 40px 50px;
+            width: 210mm;
+            min-height: 297mm;
+            max-height: 297mm;
+            padding: 30px 40px 30px 40px;
             page-break-after: always;
-            display: flex;
-            flex-direction: column;
+            overflow: hidden;
           }
           
           .cover-page {
@@ -873,20 +888,28 @@ function generateMagazineHTML(
             margin-top: 32px;
             padding-top: 16px;
             border-top: 1px solid rgba(0, 200, 255, 0.2);
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
             align-items: center;
             font-size: 10px;
             color: #64748B;
           }
           
-          .footer-brand {
+          .footer-left {
             display: flex;
             align-items: center;
             gap: 8px;
           }
           
-          .footer-aura {
+          .footer-center {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+          }
+          
+          .footer-right {
+            text-align: right;
             color: #00C8FF;
             font-weight: 500;
           }
@@ -1024,12 +1047,14 @@ function generateMagazineHTML(
               </div>
               
               <div class="footer">
-                <div class="footer-brand">
-                  <span>TRESCENT LIFESTYLES</span>
-                  <span style="color: #475569;">•</span>
-                  <span>20 Years of Innovation</span>
+                <div class="footer-left">
+                  <span>${formatDateFooter()}</span>
                 </div>
-                <div class="footer-aura">Powered by AURA</div>
+                <div class="footer-center">
+                  ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
+                  <span>Page ${categoryIndex + 2} of ${categories.length + 1}</span>
+                </div>
+                <div class="footer-right">Powered by AURA</div>
               </div>
             </div>
           `;
