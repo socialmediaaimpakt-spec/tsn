@@ -35,7 +35,7 @@ export default function ContentSection({ reverse = false }: ContentSectionProps)
               <p className="text-lg text-muted-foreground mb-8 leading-relaxed" data-testid="text-content-description">
                 {reverse 
                   ? "AURA unifies the world's finest smart home technologies into one elegant experience. From lighting to entertainment, climate to security, everything works together in perfect harmony."
-                  : "Experience the pinnacle of smart home luxury with Trescent Lifestyles. Our AURA AI seamlessly orchestrates premium systems from the world's leading brands to create your perfect living environment."}
+                  : "Experience the pinnacle of smart home luxury with Trescent Lifestyles. AURA seamlessly orchestrates premium systems from the world's leading brands to create your perfect living environment."}
               </p>
 
               <div className="space-y-4 mb-8">

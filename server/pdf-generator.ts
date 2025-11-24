@@ -603,11 +603,12 @@ function generateMagazineHTML(
           
           .page {
             width: 210mm;
-            min-height: 297mm;
-            max-height: 297mm;
-            padding: 30px 40px 30px 40px;
+            height: 297mm;
+            padding: 25px 35px 25px 35px;
             page-break-after: always;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
           }
           
           .cover-page {
@@ -708,11 +709,11 @@ function generateMagazineHTML(
           
           .hero-image-container {
             width: 100%;
-            height: 450px;
+            height: 380px;
             background: rgba(15, 23, 42, 0.3);
             border-radius: 12px;
             overflow: hidden;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
             position: relative;
           }
           
@@ -885,13 +886,13 @@ function generateMagazineHTML(
           }
           
           .footer {
-            margin-top: 32px;
-            padding-top: 16px;
+            margin-top: auto;
+            padding-top: 12px;
             border-top: 1px solid rgba(0, 200, 255, 0.2);
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             align-items: center;
-            font-size: 10px;
+            font-size: 9px;
             color: #64748B;
           }
           
@@ -905,13 +906,15 @@ function generateMagazineHTML(
             text-align: center;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
           }
           
           .footer-right {
             text-align: right;
-            color: #00C8FF;
-            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
           }
         </style>
       </head>
@@ -1054,7 +1057,11 @@ function generateMagazineHTML(
                   ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
                   <span>Page ${categoryIndex + 2} of ${categories.length + 1}</span>
                 </div>
-                <div class="footer-right">Powered by AURA</div>
+                <div class="footer-right">
+                  <span>Trescent Lifestyles</span>
+                  <span style="color: #475569;">•</span>
+                  <span style="color: #00C8FF;">Powered by AURA</span>
+                </div>
               </div>
             </div>
           `;

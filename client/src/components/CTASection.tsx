@@ -14,7 +14,7 @@ export default function CTASection() {
             </h2>
             <p className="text-lg md:text-xl text-foreground/70 mb-10 max-w-2xl mx-auto" data-testid="text-cta-description">
               Join the elite homeowners experiencing the perfect harmony of luxury brands 
-              unified by AURA AI. Transform your home into an intelligent sanctuary.
+              unified by AURA. Transform your home into an intelligent sanctuary.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Button

@@ -20,7 +20,7 @@ export default function Footer() {
               Trescent Lifestyles
             </div>
             <p className="text-muted-foreground mb-6 leading-relaxed" data-testid="text-footer-description">
-              Architectural intelligence powered by AURA AI. Unifying luxury smart home brands into seamless living experiences.
+              Architectural intelligence powered by AURA. Unifying luxury smart home brands into seamless living experiences.
             </p>
             <div className="flex gap-3">
               {[
@@ -89,7 +89,7 @@ export default function Footer() {
         </div>
 
         <div className="pt-8 border-t border-white/10 text-center text-muted-foreground text-sm" data-testid="text-copyright">
-          © 2024 Trescent Lifestyles. Powered by AURA Intelligence. All rights reserved.
+          © 2024 Trescent Lifestyles. Powered by AURA. All rights reserved.
         </div>
       </div>
     </footer>
