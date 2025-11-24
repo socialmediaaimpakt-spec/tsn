@@ -202,66 +202,76 @@ export default function ProductDetail() {
                 )}
               </div>
               
-              <div className="flex flex-wrap gap-3">
-                {product.variants.map((variant, index) => {
-                  const hasFinishImage = variant.images && variant.images.length > 0;
-                  
-                  return (
-                    <button
-                      key={variant.id}
-                      onClick={() => setSelectedFinishIndex(index)}
-                      className={`group relative transition-all ${
-                        selectedFinishIndex === index
-                          ? 'ring-2 ring-primary'
-                          : 'hover:ring-2 hover:ring-primary/40'
-                      }`}
-                      data-testid={`button-finish-${index}`}
-                    >
-                      {hasFinishImage ? (
-                        // Show finish swatch image
-                        <div className="w-20 h-20 rounded-md overflow-hidden border-2 border-border/40 bg-background/20">
-                          <img
-                            src={variant.images[0]}
-                            alt={variant.finishName}
-                            className="w-full h-full object-contain p-2"
-                          />
-                        </div>
-                      ) : (
-                        // Text-only fallback
-                        <div className={`px-4 py-3 rounded-md border-2 transition-colors ${
+              {/* Scrollable finish container with fade indicators */}
+              <div className="relative">
+                {/* Left fade indicator */}
+                <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
+                
+                {/* Right fade indicator */}
+                <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
+                
+                {/* Scrollable container */}
+                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent hover:scrollbar-thumb-primary/40">
+                  {product.variants.map((variant, index) => {
+                    const hasFinishImage = variant.images && variant.images.length > 0;
+                    
+                    return (
+                      <button
+                        key={variant.id}
+                        onClick={() => setSelectedFinishIndex(index)}
+                        className={`group relative transition-all flex-shrink-0 ${
                           selectedFinishIndex === index
-                            ? 'border-primary bg-primary/10'
-                            : 'border-border/40 bg-background/20 hover:border-primary/40'
-                        }`}>
-                          <p className="text-xs font-medium text-foreground whitespace-nowrap">
+                            ? 'ring-2 ring-primary'
+                            : 'hover:ring-2 hover:ring-primary/40'
+                        }`}
+                        data-testid={`button-finish-${index}`}
+                      >
+                        {hasFinishImage ? (
+                          // Show finish swatch image
+                          <div className="w-20 h-20 rounded-md overflow-hidden border-2 border-border/40 bg-background/20">
+                            <img
+                              src={variant.images[0]}
+                              alt={variant.finishName}
+                              className="w-full h-full object-contain p-2"
+                            />
+                          </div>
+                        ) : (
+                          // Text-only fallback
+                          <div className={`px-4 py-3 rounded-md border-2 transition-colors ${
+                            selectedFinishIndex === index
+                              ? 'border-primary bg-primary/10'
+                              : 'border-border/40 bg-background/20 hover:border-primary/40'
+                          }`}>
+                            <p className="text-xs font-medium text-foreground whitespace-nowrap">
+                              {variant.finishName}
+                            </p>
+                          </div>
+                        )}
+                        
+                        {/* Finish name label below swatch */}
+                        {hasFinishImage && (
+                          <p className={`mt-2 text-xs text-center leading-tight transition-colors ${
+                            selectedFinishIndex === index
+                              ? 'text-foreground font-semibold'
+                              : 'text-muted-foreground font-normal'
+                          }`}>
                             {variant.finishName}
                           </p>
-                        </div>
-                      )}
-                      
-                      {/* Finish name label below swatch */}
-                      {hasFinishImage && (
-                        <p className={`mt-2 text-xs text-center leading-tight transition-colors ${
-                          selectedFinishIndex === index
-                            ? 'text-foreground font-semibold'
-                            : 'text-muted-foreground font-normal'
-                        }`}>
-                          {variant.finishName}
-                        </p>
-                      )}
-                    </button>
-                  );
-                })}
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}
 
           {/* Hero Image Section */}
-          <div className="aspect-[16/10] bg-background/30 rounded-lg overflow-hidden border border-border/40">
+          <div className="bg-background/30 rounded-lg overflow-hidden border border-border/40 flex items-center justify-center min-h-[500px] max-h-[700px]">
             <img
               src={displayImages[0]}
               alt={selectedFinish ? `${product.name} - ${selectedFinish.finishName}` : product.name}
-              className="w-full h-full object-contain p-16"
+              className="w-full h-full object-contain p-12"
               data-testid="img-product-hero"
             />
           </div>
