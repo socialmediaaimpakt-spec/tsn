@@ -180,88 +180,90 @@ export default function ProductDetail() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-12">
-        <div className="space-y-12">
-          {/* Hero Image Section */}
-          <div className="space-y-6">
-            <div className="aspect-[16/10] bg-background/30 rounded-lg overflow-hidden border border-border/40">
-              <img
-                src={displayImages[0]}
-                alt={selectedFinish ? `${product.name} - ${selectedFinish.finishName}` : product.name}
-                className="w-full h-full object-contain p-16"
-                data-testid="img-product-hero"
-              />
-            </div>
-
-            {/* Horizontal Finish Selector (Basalte-style) */}
-            {product.hasVariants && product.variants && product.variants.length > 0 && (
-              <div className="space-y-4">
+        <div className="space-y-8">
+          {/* Horizontal Finish Selector Above Hero (Basalte-style) */}
+          {product.hasVariants && product.variants && product.variants.length > 0 && (
+            <div className="space-y-4 pb-6 border-b border-border/20">
+              <div className="flex items-center justify-between">
                 <div className="flex items-baseline gap-3">
                   <h3 className="text-sm uppercase tracking-wider text-muted-foreground font-medium">
                     Choose Your Finish
                   </h3>
-                  <p className="text-sm text-muted-foreground font-light">
-                    available in {product.variants.length} finishes
-                  </p>
-                </div>
-                
-                <div className="flex flex-wrap gap-3">
-                  {product.variants.map((variant, index) => {
-                    const hasFinishImage = variant.images && variant.images.length > 0;
-                    
-                    return (
-                      <button
-                        key={variant.id}
-                        onClick={() => setSelectedFinishIndex(index)}
-                        className={`group relative transition-all ${
-                          selectedFinishIndex === index
-                            ? 'ring-2 ring-primary'
-                            : 'hover:ring-2 hover:ring-primary/40'
-                        }`}
-                        data-testid={`button-finish-${index}`}
-                      >
-                        {hasFinishImage ? (
-                          // Show finish swatch image
-                          <div className="w-20 h-20 rounded-md overflow-hidden border-2 border-border/40 bg-background/20">
-                            <img
-                              src={variant.images[0]}
-                              alt={variant.finishName}
-                              className="w-full h-full object-contain p-2"
-                            />
-                          </div>
-                        ) : (
-                          // Text-only fallback
-                          <div className={`px-4 py-3 rounded-md border-2 transition-colors ${
-                            selectedFinishIndex === index
-                              ? 'border-primary bg-primary/10'
-                              : 'border-border/40 bg-background/20 hover:border-primary/40'
-                          }`}>
-                            <p className="text-xs font-medium text-foreground whitespace-nowrap">
-                              {variant.finishName}
-                            </p>
-                          </div>
-                        )}
-                        
-                        {/* Finish name label below swatch */}
-                        {hasFinishImage && (
-                          <p className={`mt-2 text-xs text-center leading-tight transition-colors ${
-                            selectedFinishIndex === index
-                              ? 'text-foreground font-semibold'
-                              : 'text-muted-foreground font-normal'
-                          }`}>
-                            {variant.finishName}
-                          </p>
-                        )}
-                      </button>
-                    );
-                  })}
+                  <Badge variant="outline" className="text-xs">
+                    {product.variants.length} Available
+                  </Badge>
                 </div>
                 
                 {/* Selected finish display */}
-                <p className="text-base text-foreground font-medium">
-                  {selectedFinish?.finishName}
-                </p>
+                {selectedFinish && (
+                  <p className="text-sm text-foreground font-medium">
+                    {selectedFinish.finishName}
+                  </p>
+                )}
               </div>
-            )}
+              
+              <div className="flex flex-wrap gap-3">
+                {product.variants.map((variant, index) => {
+                  const hasFinishImage = variant.images && variant.images.length > 0;
+                  
+                  return (
+                    <button
+                      key={variant.id}
+                      onClick={() => setSelectedFinishIndex(index)}
+                      className={`group relative transition-all ${
+                        selectedFinishIndex === index
+                          ? 'ring-2 ring-primary'
+                          : 'hover:ring-2 hover:ring-primary/40'
+                      }`}
+                      data-testid={`button-finish-${index}`}
+                    >
+                      {hasFinishImage ? (
+                        // Show finish swatch image
+                        <div className="w-20 h-20 rounded-md overflow-hidden border-2 border-border/40 bg-background/20">
+                          <img
+                            src={variant.images[0]}
+                            alt={variant.finishName}
+                            className="w-full h-full object-contain p-2"
+                          />
+                        </div>
+                      ) : (
+                        // Text-only fallback
+                        <div className={`px-4 py-3 rounded-md border-2 transition-colors ${
+                          selectedFinishIndex === index
+                            ? 'border-primary bg-primary/10'
+                            : 'border-border/40 bg-background/20 hover:border-primary/40'
+                        }`}>
+                          <p className="text-xs font-medium text-foreground whitespace-nowrap">
+                            {variant.finishName}
+                          </p>
+                        </div>
+                      )}
+                      
+                      {/* Finish name label below swatch */}
+                      {hasFinishImage && (
+                        <p className={`mt-2 text-xs text-center leading-tight transition-colors ${
+                          selectedFinishIndex === index
+                            ? 'text-foreground font-semibold'
+                            : 'text-muted-foreground font-normal'
+                        }`}>
+                          {variant.finishName}
+                        </p>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Hero Image Section */}
+          <div className="aspect-[16/10] bg-background/30 rounded-lg overflow-hidden border border-border/40">
+            <img
+              src={displayImages[0]}
+              alt={selectedFinish ? `${product.name} - ${selectedFinish.finishName}` : product.name}
+              className="w-full h-full object-contain p-16"
+              data-testid="img-product-hero"
+            />
           </div>
 
           {/* Product Details Section */}
