@@ -143,9 +143,14 @@ export default function Moodboard() {
 
   const filteredProducts = products.filter((product) => {
     const matchesCategory = selectedCategory === "All Products" || product.category === selectedCategory;
+    
+    // Enhanced search: includes product name, tags, AND variant finish names
+    const searchLower = searchQuery.toLowerCase();
     const matchesSearch = searchQuery === "" || 
-      product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+      product.name.toLowerCase().includes(searchLower) ||
+      product.tags.some(tag => tag.toLowerCase().includes(searchLower)) ||
+      (product.hasVariants && product.variants?.some(v => v.finishName.toLowerCase().includes(searchLower)));
+    
     const matchesTags = selectedTags.length === 0 || 
       selectedTags.some(selectedTag => product.tags.includes(selectedTag));
     return matchesCategory && matchesSearch && matchesTags;
@@ -447,23 +452,50 @@ export default function Moodboard() {
                         <div className="absolute inset-0 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-3">
                           <p className="text-xs text-muted-foreground mb-2 font-light">Select Finish:</p>
                           <div className="grid grid-cols-3 gap-2 w-full">
-                            {productImages.map((image, index) => (
-                              <button
-                                key={index}
-                                onClick={() => addToMoodboard(product, index)}
-                                className="relative aspect-square rounded-md overflow-hidden border border-primary/20 hover:border-primary/60 transition-colors group/finish"
-                                data-testid={`button-add-${product.id}-finish-${index}`}
-                              >
-                                <img 
-                                  src={image} 
-                                  alt={`${product.name} finish ${index + 1}`}
-                                  className="w-full h-full object-contain p-1" 
-                                />
-                                <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover/finish:opacity-100 transition-opacity flex items-center justify-center">
-                                  <Plus className="w-4 h-4 text-white" />
-                                </div>
-                              </button>
-                            ))}
+                            {product.hasVariants && product.variants ? (
+                              product.variants.map((variant, index) => (
+                                <button
+                                  key={variant.id}
+                                  onClick={() => addToMoodboard(product, index)}
+                                  className="relative rounded-md overflow-hidden border border-primary/20 hover:border-primary/60 transition-colors group/finish flex flex-col"
+                                  data-testid={`button-add-${product.id}-finish-${index}`}
+                                >
+                                  <div className="aspect-square relative">
+                                    <img 
+                                      src={variant.images[0]} 
+                                      alt={`${product.name} - ${variant.finishName}`}
+                                      className="w-full h-full object-contain p-1" 
+                                    />
+                                    <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover/finish:opacity-100 transition-opacity flex items-center justify-center">
+                                      <Plus className="w-4 h-4 text-white" />
+                                    </div>
+                                  </div>
+                                  <div className="bg-background/60 backdrop-blur-sm px-1 py-0.5">
+                                    <p className="text-[9px] text-foreground/80 font-medium text-center truncate leading-tight">
+                                      {variant.finishName}
+                                    </p>
+                                  </div>
+                                </button>
+                              ))
+                            ) : (
+                              productImages.map((image, index) => (
+                                <button
+                                  key={index}
+                                  onClick={() => addToMoodboard(product, index)}
+                                  className="relative aspect-square rounded-md overflow-hidden border border-primary/20 hover:border-primary/60 transition-colors group/finish"
+                                  data-testid={`button-add-${product.id}-finish-${index}`}
+                                >
+                                  <img 
+                                    src={image} 
+                                    alt={`${product.name} finish ${index + 1}`}
+                                    className="w-full h-full object-contain p-1" 
+                                  />
+                                  <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover/finish:opacity-100 transition-opacity flex items-center justify-center">
+                                    <Plus className="w-4 h-4 text-white" />
+                                  </div>
+                                </button>
+                              ))
+                            )}
                           </div>
                         </div>
                       ) : (
