@@ -764,11 +764,11 @@ export default function Admin() {
                   
                   return (
                   <Card key={product.id} className="glass-premium border-border/40 overflow-hidden hover-elevate">
-                    <div className="aspect-video relative bg-card">
+                    <div className="aspect-video relative bg-background/30">
                       <img 
                         src={displayImage || ""} 
                         alt={product.name}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain p-4"
                       />
                       {product.featured && (
                         <Badge className="absolute top-3 right-3 bg-primary/90">Featured</Badge>
@@ -916,7 +916,7 @@ export default function Admin() {
                           <img 
                             src={currentSrc} 
                             alt={image}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain p-2"
                           />
                         </button>
                         
@@ -1275,7 +1275,7 @@ export default function Admin() {
                           <img 
                             src={currentSrc} 
                             alt={image}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain p-2"
                           />
                         </button>
                         
