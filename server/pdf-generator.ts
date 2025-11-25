@@ -1082,9 +1082,17 @@ function generateMagazineHTML(
             height: 100%;
             position: relative;
             display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #0A1120 0%, #0D1528 50%, #0A1120 100%);
+            padding: 25px 35px;
+          }
+          
+          .lifestyle-image-container {
+            flex: 1;
+            display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #0A1120 0%, #0D1528 50%, #0A1120 100%);
+            min-height: 0;
           }
           
           .lifestyle-image {
@@ -1097,19 +1105,15 @@ function generateMagazineHTML(
           }
           
           .lifestyle-caption {
-            position: absolute;
-            bottom: 60px;
-            left: 30px;
-            right: 30px;
-            background: rgba(10, 17, 32, 0.9);
+            margin-top: 16px;
+            background: rgba(15, 23, 42, 0.6);
             backdrop-filter: blur(20px);
-            border: 1px solid rgba(0, 200, 255, 0.3);
+            border: 1px solid rgba(0, 200, 255, 0.2);
             border-radius: 10px;
-            padding: 12px 20px;
+            padding: 14px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            z-index: 10;
           }
           
           .lifestyle-product-name {
@@ -1121,8 +1125,33 @@ function generateMagazineHTML(
           .lifestyle-brand {
             font-size: 12px;
             font-weight: 600;
+            color: #0A1120;
+            background: rgba(0, 200, 255, 0.95);
+            padding: 6px 14px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+          }
+          
+          .lifestyle-header {
+            margin-bottom: 16px;
+            padding-left: 16px;
+            border-left: 3px solid #00C8FF;
+          }
+          
+          .lifestyle-header-label {
+            font-size: 11px;
             color: #00C8FF;
             text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+          }
+          
+          .lifestyle-header-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 24px;
+            font-weight: 300;
+            color: #E2E8F0;
             letter-spacing: 0.5px;
           }
         </style>
@@ -1201,14 +1230,27 @@ function generateMagazineHTML(
               return product.lifestyleImageDataUris.map((lifestyleImg: string) => {
                 lifestylePageIndex++;
                 return `
-                <div class="page" style="position: relative; overflow: hidden;">
+                <div class="page">
                   <div class="lifestyle-page">
-                    <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" class="lifestyle-image" />
+                    <!-- Lifestyle Header -->
+                    <div class="lifestyle-header">
+                      <div class="lifestyle-header-label">Envision Your Space</div>
+                      <div class="lifestyle-header-title">${product.name}</div>
+                    </div>
+                    
+                    <!-- Lifestyle Image -->
+                    <div class="lifestyle-image-container">
+                      <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" class="lifestyle-image" />
+                    </div>
+                    
+                    <!-- Caption Bar -->
                     <div class="lifestyle-caption">
-                      <div class="lifestyle-product-name">${product.name}</div>
+                      <div class="lifestyle-product-name">As installed in a luxury residence</div>
                       <div class="lifestyle-brand">${product.brand}</div>
                     </div>
-                    <div class="cover-footer" style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(10,17,32,0.95) 0%, rgba(10,17,32,0.7) 70%, transparent 100%); padding: 20px 30px 15px;">
+                    
+                    <!-- Footer - matching other pages -->
+                    <div class="footer">
                       <div class="footer-left">
                         <span>${formatDateFooter()}</span>
                       </div>
