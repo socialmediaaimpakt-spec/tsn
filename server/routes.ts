@@ -1193,23 +1193,20 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         return res.status(404).json({ error: "Moodboard not found" });
       }
       
-      // Extract product links from moodboard items (guard against null/undefined)
-      const items = (moodboard.items as any[]) || [];
-      const productLinks = [];
-      
-      for (const item of items) {
-        if (!item || !item.productId) continue;
-        // Get full product details for each item
-        const product = await storage.getProduct(item.productId);
-        if (product) {
-          productLinks.push({
-            name: product.name,
-            brand: product.brand,
-            specSheetUrl: product.specSheetUrl || null,
-            manufacturerUrl: product.manufacturerUrl || null,
-          });
-        }
+      // Extract product links from productData JSON (contains full product info)
+      let productData: any[] = [];
+      try {
+        productData = moodboard.productData ? JSON.parse(moodboard.productData as string) : [];
+      } catch (e) {
+        productData = [];
       }
+      
+      const productLinks = productData.map((product: any) => ({
+        name: product.name || 'Unknown Product',
+        brand: product.brand || 'Unknown Brand',
+        specSheetUrl: product.specSheetUrl || null,
+        manufacturerUrl: product.manufacturerUrl || null,
+      }));
       
       res.json(productLinks);
     } catch (error: any) {

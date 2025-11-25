@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRoute } from 'wouter';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { Card } from '@/components/ui/card';
@@ -11,18 +11,59 @@ pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/b
 
 type ViewMode = 'single' | 'spread';
 
+interface MoodboardData {
+  id: string;
+  flipbookUrl?: string | null;
+  projectName?: string | null;
+}
+
 export default function MoodboardViewer() {
   const [, params] = useRoute('/view/:token');
   const token = params?.token;
   
+  const [moodboardData, setMoodboardData] = useState<MoodboardData | null>(null);
   const [numPages, setNumPages] = useState<number>(0);
   const [currentSpread, setCurrentSpread] = useState<number>(0);
   const [scale, setScale] = useState<number>(1.0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('spread');
+  const [useHeyzine, setUseHeyzine] = useState(false);
 
   const pdfUrl = token ? `/api/pdf/${token}` : '';
+
+  useEffect(() => {
+    if (!token) {
+      setError('Invalid share link');
+      setIsLoading(false);
+      return;
+    }
+
+    fetch(`/api/moodboards/share/${token}`)
+      .then(res => {
+        if (!res.ok) {
+          throw new Error('Moodboard not found');
+        }
+        return res.json();
+      })
+      .then(data => {
+        if (data.error) {
+          setError(data.error);
+          setIsLoading(false);
+          return;
+        }
+        setMoodboardData(data);
+        if (data.flipbookUrl && data.flipbookUrl.includes('heyzine.com')) {
+          setUseHeyzine(true);
+          setIsLoading(false);
+        }
+      })
+      .catch(err => {
+        console.error('Failed to fetch moodboard data:', err);
+        setError('Unable to load moodboard. Please try again.');
+        setIsLoading(false);
+      });
+  }, [token]);
 
   const getSpreadPages = useCallback((spreadIndex: number): number[] => {
     if (numPages === 0) return [];
@@ -54,13 +95,6 @@ export default function MoodboardViewer() {
   }, [viewMode, numPages]);
 
   const currentPages = useMemo(() => getSpreadPages(currentSpread), [currentSpread, getSpreadPages]);
-
-  useEffect(() => {
-    if (!token) {
-      setError('Invalid share link');
-      setIsLoading(false);
-    }
-  }, [token]);
 
   useEffect(() => {
     const updateWidth = () => {
@@ -107,8 +141,9 @@ export default function MoodboardViewer() {
     return `${currentPages[0]}-${currentPages[1]}`;
   };
 
-  // Keyboard navigation
   useEffect(() => {
+    if (useHeyzine) return;
+    
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowLeft') {
         goToPrevSpread();
@@ -118,7 +153,7 @@ export default function MoodboardViewer() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentSpread, totalSpreads]);
+  }, [currentSpread, totalSpreads, useHeyzine]);
 
   if (!token) {
     return (
@@ -148,6 +183,41 @@ export default function MoodboardViewer() {
             Try Again
           </Button>
         </Card>
+      </div>
+    );
+  }
+
+  if (useHeyzine && moodboardData?.flipbookUrl) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col">
+        <header className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-black/30 backdrop-blur-sm">
+          <div className="flex items-center gap-3">
+            <h1 className="text-lg font-semibold text-white">
+              <span className="text-cyan-400">Architectural Intelligence</span>
+            </h1>
+            <span className="text-xs text-white/50 hidden sm:inline">Powered by AURA</span>
+          </div>
+          
+          <Button 
+            onClick={handleDownload}
+            variant="outline"
+            className="gap-2 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
+            data-testid="button-download-pdf"
+          >
+            <Download className="h-4 w-4" />
+            <span className="hidden sm:inline">Download PDF</span>
+          </Button>
+        </header>
+
+        <main className="flex-1 overflow-hidden">
+          <iframe
+            src={moodboardData.flipbookUrl}
+            className="w-full h-full border-0"
+            allowFullScreen
+            title={moodboardData.projectName || 'Moodboard Flipbook'}
+            data-testid="heyzine-flipbook-iframe"
+          />
+        </main>
       </div>
     );
   }
@@ -230,7 +300,6 @@ export default function MoodboardViewer() {
           </div>
         )}
         
-        {/* Navigation arrows with higher z-index */}
         {numPages > 0 && (
           <button
             onClick={goToPrevSpread}
@@ -243,7 +312,6 @@ export default function MoodboardViewer() {
           </button>
         )}
         
-        {/* PDF Document - render all pages, show only current spread */}
         <Document
           file={pdfUrl}
           onLoadSuccess={onDocumentLoadSuccess}
@@ -251,7 +319,6 @@ export default function MoodboardViewer() {
           loading={null}
           className="flex justify-center items-center"
         >
-          {/* Render all pages but only show current ones */}
           {numPages > 0 && Array.from({ length: numPages }, (_, i) => i + 1).map((pageNum) => {
             const isVisible = currentPages.includes(pageNum);
             return (
