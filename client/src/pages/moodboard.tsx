@@ -171,11 +171,11 @@ export default function Moodboard() {
       
       let message = "";
       if (userType === "designer") {
-        message = `Perfect! Your client's moodboard for ${projectName || "this project"} has been saved. Our AURA team will generate a magazine-style PDF proposal and email it to both you and ${clientName || "your client"} within 24 hours.`;
-      } else if (sendToDesigner) {
-        message = `Thank you! Your moodboard has been saved and will be shared with ${designerName} at ${designerEmail}. Our AURA team will send you both a professional PDF proposal and coordinate next steps.`;
+        message = `Perfect! Your client's moodboard for ${projectName || "this project"} has been saved. A magazine-style PDF proposal will be emailed to both you and ${clientName || "your client"}.`;
+      } else if (sendToDesigner && designerEmail) {
+        message = `Thank you! Your moodboard has been saved and sent to both you and your designer ${designerName ? designerName + ' ' : ''}at ${designerEmail}.`;
       } else {
-        message = `Thank you! Your moodboard and project details have been received. Please get in touch with us for any further information at sales-team@trescent.in`;
+        message = `Thank you! Your moodboard has been saved and sent to your email.`;
       }
       
       setSuccessMessage(message);
