@@ -401,3 +401,37 @@ export const insertSiteSettingSchema = createInsertSchema(siteSettings).omit({
 
 export type InsertSiteSetting = z.infer<typeof insertSiteSettingSchema>;
 export type SiteSetting = typeof siteSettings.$inferSelect;
+
+// Consultation Requests
+export const consultations = pgTable("consultations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userType: text("user_type").notNull(), // "designer" or "homeowner"
+  userName: text("user_name").notNull(),
+  userEmail: text("user_email").notNull(),
+  userPhone: text("user_phone"),
+  clientName: text("client_name"), // For designers
+  projectName: text("project_name").notNull(),
+  projectLocation: text("project_location"),
+  projectDetails: text("project_details"),
+  // Homeowner qualification fields
+  propertyType: text("property_type"),
+  propertySize: text("property_size"),
+  projectTimeline: text("project_timeline"),
+  budgetRange: text("budget_range"),
+  primaryInterests: text("primary_interests").array().default(sql`'{}'::text[]`),
+  status: text("status").default("new").notNull(), // "new", "contacted", "scheduled", "completed"
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertConsultationSchema = createInsertSchema(consultations).omit({
+  id: true,
+  status: true,
+  notes: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertConsultation = z.infer<typeof insertConsultationSchema>;
+export type Consultation = typeof consultations.$inferSelect;

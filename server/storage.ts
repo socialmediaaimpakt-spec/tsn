@@ -15,6 +15,8 @@ import {
   type InsertMoodboardPresentation,
   type SiteSetting,
   type InsertSiteSetting,
+  type Consultation,
+  type InsertConsultation,
   users, 
   projects,
   passwordResets,
@@ -22,7 +24,8 @@ import {
   productVariants,
   moodboards,
   moodboardPresentations,
-  siteSettings
+  siteSettings,
+  consultations
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -81,6 +84,12 @@ export interface IStorage {
   getAllSettings(): Promise<SiteSetting[]>;
   upsertSetting(key: string, value: string, description?: string): Promise<SiteSetting>;
   deleteSetting(key: string): Promise<void>;
+  
+  // Consultation methods
+  getConsultations(): Promise<Consultation[]>;
+  getConsultation(id: string): Promise<Consultation | undefined>;
+  createConsultation(consultation: InsertConsultation): Promise<Consultation>;
+  updateConsultation(id: string, consultation: Partial<{ status: string; notes: string }>): Promise<Consultation>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -333,6 +342,33 @@ export class DatabaseStorage implements IStorage {
   
   async deleteSetting(key: string): Promise<void> {
     await db.delete(siteSettings).where(eq(siteSettings.key, key));
+  }
+  
+  // Consultation methods
+  async getConsultations(): Promise<Consultation[]> {
+    return await db.select().from(consultations).orderBy(desc(consultations.createdAt));
+  }
+  
+  async getConsultation(id: string): Promise<Consultation | undefined> {
+    const [consultation] = await db.select().from(consultations).where(eq(consultations.id, id));
+    return consultation || undefined;
+  }
+  
+  async createConsultation(insertConsultation: InsertConsultation): Promise<Consultation> {
+    const [consultation] = await db
+      .insert(consultations)
+      .values(insertConsultation)
+      .returning();
+    return consultation;
+  }
+  
+  async updateConsultation(id: string, updateData: Partial<{ status: string; notes: string }>): Promise<Consultation> {
+    const [consultation] = await db
+      .update(consultations)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(consultations.id, id))
+      .returning();
+    return consultation;
   }
 }
 

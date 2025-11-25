@@ -13,7 +13,7 @@ import sharp from "sharp";
 import { scrapeProductPage } from "./scraper";
 import { extractProductDataFromPDF } from "./pdf-extractor";
 import multer from "multer";
-import { sendMoodboardEmail, sendInternalTeamNotification, sendTestShareEmails } from "./email-service";
+import { sendMoodboardEmail, sendInternalTeamNotification, sendTestShareEmails, sendConsultationNotification } from "./email-service";
 import { prepareAURACRMData, sendToAURACRM } from "./aura-integration";
 import crypto from "crypto";
 
@@ -1366,6 +1366,87 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     } catch (error: any) {
       console.error("Error deleting setting:", error);
       res.status(500).json({ error: error.message || "Failed to delete setting" });
+    }
+  });
+  
+  // ============================================
+  // Consultation Requests API Routes
+  // ============================================
+  
+  // Create new consultation request
+  app.post("/api/consultations", async (req, res) => {
+    try {
+      const { 
+        userType, userName, userEmail, userPhone, clientName, 
+        projectName, projectLocation, projectDetails,
+        propertyType, propertySize, budgetRange, projectTimeline, primaryInterests
+      } = req.body;
+      
+      if (!userType || !userName || !userEmail || !projectName) {
+        return res.status(400).json({ error: "Required fields missing" });
+      }
+      
+      const consultation = await storage.createConsultation({
+        userType,
+        userName,
+        userEmail,
+        userPhone: userPhone || null,
+        clientName: clientName || null,
+        projectName,
+        projectLocation: projectLocation || null,
+        projectDetails: projectDetails || null,
+        propertyType: propertyType || null,
+        propertySize: propertySize || null,
+        budgetRange: budgetRange || null,
+        projectTimeline: projectTimeline || null,
+        primaryInterests: primaryInterests || [],
+      });
+      
+      // Send internal team notification for consultation request
+      try {
+        const teamEmailsSetting = await storage.getSetting(SETTINGS_KEYS.TEAM_NOTIFICATION_EMAILS);
+        const teamEmails = teamEmailsSetting?.value ? JSON.parse(teamEmailsSetting.value) : [];
+        
+        if (teamEmails.length > 0) {
+          // Send consultation notification email
+          console.log('Sending consultation notification to team:', teamEmails);
+          await sendConsultationNotification({
+            consultation,
+            teamEmails
+          });
+        }
+      } catch (notificationError) {
+        console.error('Failed to send consultation notification:', notificationError);
+        // Don't fail the request if notification fails
+      }
+      
+      res.status(201).json(consultation);
+    } catch (error: any) {
+      console.error("Error creating consultation:", error);
+      res.status(500).json({ error: error.message || "Failed to create consultation request" });
+    }
+  });
+  
+  // Get all consultations (admin)
+  app.get("/api/consultations", async (req, res) => {
+    try {
+      const consultations = await storage.getConsultations();
+      res.json(consultations);
+    } catch (error: any) {
+      console.error("Error fetching consultations:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch consultations" });
+    }
+  });
+  
+  // Update consultation status (admin)
+  app.patch("/api/consultations/:id", async (req, res) => {
+    try {
+      const { status, notes } = req.body;
+      const consultation = await storage.updateConsultation(req.params.id, { status, notes });
+      res.json(consultation);
+    } catch (error: any) {
+      console.error("Error updating consultation:", error);
+      res.status(500).json({ error: error.message || "Failed to update consultation" });
     }
   });
 

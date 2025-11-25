@@ -930,3 +930,251 @@ export async function sendTestShareEmails(recipientEmail: string): Promise<{ des
   
   return { designerEmailSent, clientEmailSent };
 }
+
+// ============================================
+// Consultation Request Notifications
+// ============================================
+
+interface ConsultationNotificationOptions {
+  consultation: {
+    id: string;
+    userType: string;
+    userName: string;
+    userEmail: string;
+    userPhone: string | null;
+    clientName: string | null;
+    projectName: string;
+    projectLocation: string | null;
+    projectDetails: string | null;
+    propertyType: string | null;
+    propertySize: string | null;
+    budgetRange: string | null;
+    projectTimeline: string | null;
+    primaryInterests: string[] | null;
+    createdAt: Date;
+  };
+  teamEmails: string[];
+}
+
+export async function sendConsultationNotification(options: ConsultationNotificationOptions): Promise<void> {
+  const { consultation, teamEmails } = options;
+  
+  if (teamEmails.length === 0) {
+    console.log('[Email] No team emails configured for consultation notifications');
+    return;
+  }
+  
+  const { client, fromEmail } = await getUncachableResendClient();
+  
+  const isDesigner = consultation.userType === 'designer';
+  const userTypeLabel = isDesigner ? 'Designer/Architect' : 'Homeowner';
+  const userTypeColor = isDesigner ? '#10b981' : '#00C8FF';
+  
+  const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background-color: #0a0f1a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #0a0f1a; padding: 40px 20px;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(10, 15, 26, 0.98) 100%); border-radius: 16px; border: 1px solid rgba(0, 200, 255, 0.2); overflow: hidden;">
+          <!-- Header -->
+          <tr>
+            <td style="background: linear-gradient(135deg, rgba(0, 200, 255, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%); padding: 30px 40px; border-bottom: 1px solid rgba(0, 200, 255, 0.2);">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td>
+                    <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 300; letter-spacing: 0.05em;">
+                      New Consultation Request
+                    </h1>
+                    <p style="margin: 8px 0 0 0; color: rgba(255, 255, 255, 0.6); font-size: 14px;">
+                      ${new Date(consultation.createdAt).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                    </p>
+                  </td>
+                  <td align="right">
+                    <span style="display: inline-block; background: ${userTypeColor}20; color: ${userTypeColor}; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;">
+                      ${userTypeLabel}
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          
+          <!-- Contact Details -->
+          <tr>
+            <td style="padding: 30px 40px;">
+              <h2 style="margin: 0 0 20px 0; color: #ffffff; font-size: 16px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;">
+                Contact Information
+              </h2>
+              <table width="100%" cellpadding="0" cellspacing="0" style="background: rgba(0, 200, 255, 0.05); border-radius: 12px; border: 1px solid rgba(0, 200, 255, 0.1);">
+                <tr>
+                  <td style="padding: 20px;">
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Name</span>
+                          <p style="margin: 4px 0 0 0; color: #ffffff; font-size: 16px;">${consultation.userName}</p>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Email</span>
+                          <p style="margin: 4px 0 0 0;"><a href="mailto:${consultation.userEmail}" style="color: #00C8FF; text-decoration: none; font-size: 16px;">${consultation.userEmail}</a></p>
+                        </td>
+                      </tr>
+                      ${consultation.userPhone ? `
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Phone</span>
+                          <p style="margin: 4px 0 0 0;"><a href="tel:${consultation.userPhone}" style="color: #00C8FF; text-decoration: none; font-size: 16px;">${consultation.userPhone}</a></p>
+                        </td>
+                      </tr>
+                      ` : ''}
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          
+          <!-- Project Details -->
+          <tr>
+            <td style="padding: 0 40px 30px 40px;">
+              <h2 style="margin: 0 0 20px 0; color: #ffffff; font-size: 16px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;">
+                Project Details
+              </h2>
+              <table width="100%" cellpadding="0" cellspacing="0" style="background: rgba(139, 92, 246, 0.05); border-radius: 12px; border: 1px solid rgba(139, 92, 246, 0.1);">
+                <tr>
+                  <td style="padding: 20px;">
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Project Name</span>
+                          <p style="margin: 4px 0 0 0; color: #ffffff; font-size: 16px;">${consultation.projectName}</p>
+                        </td>
+                      </tr>
+                      ${consultation.projectLocation ? `
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Location</span>
+                          <p style="margin: 4px 0 0 0; color: #ffffff; font-size: 16px;">${consultation.projectLocation}</p>
+                        </td>
+                      </tr>
+                      ` : ''}
+                      ${isDesigner && consultation.clientName ? `
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Client Name</span>
+                          <p style="margin: 4px 0 0 0; color: #ffffff; font-size: 16px;">${consultation.clientName}</p>
+                        </td>
+                      </tr>
+                      ` : ''}
+                      ${!isDesigner && consultation.propertyType ? `
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Property Type</span>
+                          <p style="margin: 4px 0 0 0; color: #ffffff; font-size: 16px;">${consultation.propertyType}</p>
+                        </td>
+                      </tr>
+                      ` : ''}
+                      ${!isDesigner && consultation.propertySize ? `
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Property Size</span>
+                          <p style="margin: 4px 0 0 0; color: #ffffff; font-size: 16px;">${consultation.propertySize}</p>
+                        </td>
+                      </tr>
+                      ` : ''}
+                      ${!isDesigner && consultation.budgetRange ? `
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Budget Range</span>
+                          <p style="margin: 4px 0 0 0; color: #ffffff; font-size: 16px;">${consultation.budgetRange}</p>
+                        </td>
+                      </tr>
+                      ` : ''}
+                      ${!isDesigner && consultation.projectTimeline ? `
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Timeline</span>
+                          <p style="margin: 4px 0 0 0; color: #ffffff; font-size: 16px;">${consultation.projectTimeline}</p>
+                        </td>
+                      </tr>
+                      ` : ''}
+                      ${!isDesigner && consultation.primaryInterests && consultation.primaryInterests.length > 0 ? `
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Areas of Interest</span>
+                          <p style="margin: 4px 0 0 0; color: #00C8FF; font-size: 14px;">${consultation.primaryInterests.join(' • ')}</p>
+                        </td>
+                      </tr>
+                      ` : ''}
+                      ${consultation.projectDetails ? `
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Additional Details</span>
+                          <p style="margin: 4px 0 0 0; color: rgba(255, 255, 255, 0.8); font-size: 14px; line-height: 1.6;">${consultation.projectDetails}</p>
+                        </td>
+                      </tr>
+                      ` : ''}
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          
+          <!-- Action Button -->
+          <tr>
+            <td style="padding: 0 40px 40px 40px;">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center">
+                    <a href="mailto:${consultation.userEmail}?subject=Re: Consultation Request - ${encodeURIComponent(consultation.projectName)}" style="display: inline-block; background: linear-gradient(135deg, #00C8FF 0%, #0ea5e9 100%); color: #0a0f1a; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; letter-spacing: 0.05em;">
+                      Reply to ${consultation.userName.split(' ')[0]}
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          
+          <!-- Footer -->
+          <tr>
+            <td style="background: rgba(0, 0, 0, 0.3); padding: 20px 40px; border-top: 1px solid rgba(255, 255, 255, 0.05);">
+              <p style="margin: 0; color: rgba(255, 255, 255, 0.4); font-size: 12px; text-align: center;">
+                This is an automated notification from Trescent Lifestyles
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `;
+  
+  // Send to all team members
+  for (const email of teamEmails) {
+    try {
+      const result = await client.emails.send({
+        from: fromEmail,
+        to: email,
+        subject: `New Consultation Request: ${consultation.projectName}`,
+        html: htmlContent,
+      });
+      
+      if (result.data?.id) {
+        console.log(`✅ Consultation notification sent to ${email} (Resend ID: ${result.data.id})`);
+      }
+    } catch (error) {
+      console.error(`Failed to send consultation notification to ${email}:`, error);
+    }
+  }
+}

@@ -2,9 +2,11 @@ import { Menu, X, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import TrescentLogo from "./TrescentLogo";
+import ConsultationModal from "./ConsultationModal";
 
 export default function GlassNavbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [showConsultationModal, setShowConsultationModal] = useState(false);
 
   const navLinks = [
     { name: "Intelligence", href: "/" },
@@ -12,7 +14,7 @@ export default function GlassNavbar() {
     { name: "Moodboard", href: "/moodboard" },
     { name: "Showcase", href: "/showcase" },
     { name: "About", href: "/about" },
-    { name: "Contact", href: "#contact" },
+    { name: "Contact", href: "/contact" },
   ];
 
   return (
@@ -41,6 +43,7 @@ export default function GlassNavbar() {
 
           <div className="hidden md:block">
             <Button
+              onClick={() => setShowConsultationModal(true)}
               className="glass-heavy bg-gradient-to-r from-primary/80 to-cyan-500/80 border border-primary/60 glow-primary-hover hover-elevate active-elevate-2 font-normal tracking-wide text-white"
               data-testid="button-get-started"
             >
@@ -71,6 +74,10 @@ export default function GlassNavbar() {
               </a>
             ))}
             <Button
+              onClick={() => {
+                setIsOpen(false);
+                setShowConsultationModal(true);
+              }}
               className="glass-heavy bg-gradient-to-r from-primary/80 to-cyan-500/80 border border-primary/60 font-normal text-white"
               data-testid="button-mobile-get-started"
             >
@@ -79,6 +86,11 @@ export default function GlassNavbar() {
           </div>
         )}
       </div>
+      
+      <ConsultationModal 
+        open={showConsultationModal} 
+        onOpenChange={setShowConsultationModal} 
+      />
     </nav>
   );
 }
