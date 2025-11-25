@@ -116,30 +116,30 @@ export default function FlipbookViewer() {
     loadPdf();
   }, [pdfUrl]);
 
-  // Calculate page dimensions based on viewport size
+  // Calculate page dimensions based on viewport size - prioritize filling height
   useEffect(() => {
     const updateDimensions = () => {
       // Use viewport dimensions directly for reliable sizing
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
       
-      // Reserve space for header (60px) and footer (60px) and some padding
-      const availableHeight = viewportHeight - 140;
+      // Reserve minimal space: header (50px) + footer nav (50px) + small padding (20px)
+      const availableHeight = viewportHeight - 120;
       
-      // For 2-page spread, each page gets roughly 45% of viewport width
-      const availableWidthPerPage = (viewportWidth * 0.45);
-      
-      // A4 aspect ratio is 1:1.414
-      // Calculate max width that fits within available height
+      // A4 aspect ratio is 1:1.414 (width:height)
+      // Calculate width that fills the available height
       const widthFromHeight = availableHeight / 1.414;
       
-      // Use the smaller to ensure it fits, minimum 350px
-      const baseWidth = Math.max(Math.min(availableWidthPerPage, widthFromHeight), 350);
+      // For 2-page spread, max width per page is ~48% of viewport
+      const maxWidthPerPage = viewportWidth * 0.48;
+      
+      // Use height-based width, but cap at max width, minimum 400px
+      const baseWidth = Math.max(Math.min(widthFromHeight, maxWidthPerPage), 400);
       
       // Apply zoom scale
       const finalWidth = baseWidth * scale;
       
-      console.log('Flipbook dimensions:', { viewportWidth, viewportHeight, baseWidth, scale, finalWidth });
+      console.log('Flipbook dimensions:', { viewportWidth, viewportHeight, availableHeight, widthFromHeight, baseWidth, scale, finalWidth });
       setPageWidth(finalWidth);
     };
 
@@ -243,7 +243,7 @@ export default function FlipbookViewer() {
   return (
     <div 
       ref={containerRef}
-      className="min-h-screen bg-gradient-to-br from-[#0A1120] via-[#0D1528] to-[#0A1120] flex flex-col"
+      className="min-h-screen bg-white flex flex-col"
     >
       {/* Header with controls */}
       <header className="flex items-center justify-between p-4 border-b border-white/10 bg-black/20 backdrop-blur-sm">
@@ -254,7 +254,7 @@ export default function FlipbookViewer() {
             </span>
           </h1>
           <span className="text-xs text-white/50 hidden sm:inline">Powered by AURA</span>
-          <span className="text-[10px] text-cyan-400/70 hidden sm:inline ml-2">v2.2</span>
+          <span className="text-[10px] text-cyan-400/70 hidden sm:inline ml-2">v2.3</span>
         </div>
         
         <div className="flex items-center gap-2">
