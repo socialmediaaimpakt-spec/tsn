@@ -139,9 +139,10 @@ export default function Moodboard() {
   // Create moodboard mutation
   const createMoodboard = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("POST", "/api/moodboards", data);
+      const res = await apiRequest("POST", "/api/moodboards", data);
+      return await res.json();
     },
-    onSuccess: async (data) => {
+    onSuccess: async (data: any) => {
       const effectiveClientName = userType === "homeowner" ? userName : clientName;
       
       // Create default magazine presentation for this moodboard
