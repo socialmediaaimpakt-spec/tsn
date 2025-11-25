@@ -1216,7 +1216,8 @@ function generateMagazineHTML(
         <!-- Cover Page -->
         <div class="page cover-page" style="position: relative;">
           <div class="magazine-title">TRESCENT</div>
-          <div class="magazine-subtitle">Architectural Intelligence Collection</div>
+          <div class="magazine-subtitle">Architectural Intelligence</div>
+          <div style="font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 200; color: #00C8FF; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 48px; opacity: 0.85;">— Moodboard —</div>
           <div class="cover-info">
             ${projectName ? `
               <div class="info-row" style="padding: 14px 0; border-bottom: 2px solid rgba(0, 200, 255, 0.3);">
