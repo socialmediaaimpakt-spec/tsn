@@ -170,6 +170,7 @@ export const moodboards = pgTable("moodboards", {
   // PDF and Flipbook Links
   pdfUrl: text("pdf_url"), // Path to generated PDF file
   flipbookUrl: text("flipbook_url"), // Unique shareable flipbook link
+  shareToken: text("share_token").unique(), // Unique token for public shareable links (e.g., /view/abc123xyz)
   layoutStyle: text("layout_style").default("standard"), // "standard" or "magazine"
   
   // AURA Processing Status (PDF/Email handled by AURA backend)
@@ -318,3 +319,66 @@ export type InsertMoodboardAnalytics = z.infer<typeof insertMoodboardAnalyticsSc
 export type MoodboardAnalytics = typeof moodboardAnalytics.$inferSelect;
 export type InsertMoodboardViewSession = z.infer<typeof insertMoodboardViewSessionSchema>;
 export type MoodboardViewSession = typeof moodboardViewSessions.$inferSelect;
+
+// Page-level analytics - track which pages were viewed and for how long
+export const pageViews = pgTable("page_views", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull().references(() => moodboardViewSessions.id, { onDelete: 'cascade' }),
+  moodboardId: varchar("moodboard_id").notNull().references(() => moodboards.id, { onDelete: 'cascade' }),
+  
+  pageNumber: integer("page_number").notNull(),
+  timeSpent: integer("time_spent").default(0), // in seconds
+  viewedAt: timestamp("viewed_at").defaultNow().notNull(),
+});
+
+// Product click tracking - track which products were clicked from the flipbook
+export const productClicks = pgTable("product_clicks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull().references(() => moodboardViewSessions.id, { onDelete: 'cascade' }),
+  moodboardId: varchar("moodboard_id").notNull().references(() => moodboards.id, { onDelete: 'cascade' }),
+  productId: varchar("product_id").notNull().references(() => products.id, { onDelete: 'cascade' }),
+  
+  pageNumber: integer("page_number").notNull(), // Which page they clicked from
+  clickedAt: timestamp("clicked_at").defaultNow().notNull(),
+});
+
+export const pageViewsRelations = relations(pageViews, ({ one }) => ({
+  session: one(moodboardViewSessions, {
+    fields: [pageViews.sessionId],
+    references: [moodboardViewSessions.id],
+  }),
+  moodboard: one(moodboards, {
+    fields: [pageViews.moodboardId],
+    references: [moodboards.id],
+  }),
+}));
+
+export const productClicksRelations = relations(productClicks, ({ one }) => ({
+  session: one(moodboardViewSessions, {
+    fields: [productClicks.sessionId],
+    references: [moodboardViewSessions.id],
+  }),
+  moodboard: one(moodboards, {
+    fields: [productClicks.moodboardId],
+    references: [moodboards.id],
+  }),
+  product: one(products, {
+    fields: [productClicks.productId],
+    references: [products.id],
+  }),
+}));
+
+export const insertPageViewSchema = createInsertSchema(pageViews).omit({
+  id: true,
+  viewedAt: true,
+});
+
+export const insertProductClickSchema = createInsertSchema(productClicks).omit({
+  id: true,
+  clickedAt: true,
+});
+
+export type InsertPageView = z.infer<typeof insertPageViewSchema>;
+export type PageView = typeof pageViews.$inferSelect;
+export type InsertProductClick = z.infer<typeof insertProductClickSchema>;
+export type ProductClick = typeof productClicks.$inferSelect;
