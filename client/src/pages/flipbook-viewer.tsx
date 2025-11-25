@@ -124,13 +124,18 @@ export default function FlipbookViewer() {
         const containerHeight = containerRef.current.clientHeight;
         
         // For flipbook, we show 2 pages side by side
-        const maxPageWidth = Math.min((containerWidth - 100) / 2, 500);
-        const maxPageHeight = containerHeight - 150;
+        // Use more of the available space with better padding
+        const availableWidth = (containerWidth - 80) / 2;
+        const availableHeight = containerHeight - 120;
         
         // A4 aspect ratio is 1:1.414
-        const widthFromHeight = maxPageHeight / 1.414;
+        const widthFromHeight = availableHeight / 1.414;
         
-        setPageWidth(Math.min(maxPageWidth, widthFromHeight) * scale);
+        // Use the smaller of the two to ensure it fits, with minimum size
+        const baseWidth = Math.max(Math.min(availableWidth, widthFromHeight), 300);
+        
+        // Apply zoom scale
+        setPageWidth(baseWidth * scale);
       }
     };
 
