@@ -409,6 +409,7 @@ export const consultations = pgTable("consultations", {
   userName: text("user_name").notNull(),
   userEmail: text("user_email").notNull(),
   userPhone: text("user_phone"),
+  firmName: text("firm_name"), // For designers - their firm/studio name
   clientName: text("client_name"), // For designers
   projectName: text("project_name").notNull(),
   projectLocation: text("project_location"),

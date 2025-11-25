@@ -13,7 +13,7 @@ import sharp from "sharp";
 import { scrapeProductPage } from "./scraper";
 import { extractProductDataFromPDF } from "./pdf-extractor";
 import multer from "multer";
-import { sendMoodboardEmail, sendInternalTeamNotification, sendTestShareEmails, sendConsultationNotification } from "./email-service";
+import { sendMoodboardEmail, sendInternalTeamNotification, sendTestShareEmails, sendConsultationNotification, sendConsultationAcknowledgement } from "./email-service";
 import { prepareAURACRMData, sendToAURACRM } from "./aura-integration";
 import crypto from "crypto";
 
@@ -1377,7 +1377,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   app.post("/api/consultations", async (req, res) => {
     try {
       const { 
-        userType, userName, userEmail, userPhone, clientName, 
+        userType, userName, userEmail, userPhone, firmName, clientName, 
         projectName, projectLocation, projectDetails,
         propertyType, propertySize, budgetRange, projectTimeline, primaryInterests
       } = req.body;
@@ -1391,6 +1391,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         userName,
         userEmail,
         userPhone: userPhone || null,
+        firmName: firmName || null,
         clientName: clientName || null,
         projectName,
         projectLocation: projectLocation || null,
@@ -1418,6 +1419,26 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       } catch (notificationError) {
         console.error('Failed to send consultation notification:', notificationError);
         // Don't fail the request if notification fails
+      }
+      
+      // Send acknowledgement email to the submitter
+      try {
+        console.log('Sending acknowledgement email to:', consultation.userEmail);
+        await sendConsultationAcknowledgement({
+          consultation: {
+            userType: consultation.userType,
+            userName: consultation.userName,
+            userEmail: consultation.userEmail,
+            firmName: consultation.firmName,
+            projectName: consultation.projectName,
+            projectLocation: consultation.projectLocation,
+            primaryInterests: consultation.primaryInterests,
+          },
+          replyToEmail: process.env.TRESCENT_REPLY_TO_EMAIL || 'info@trescentlifestyles.com',
+        });
+      } catch (ackError) {
+        console.error('Failed to send acknowledgement email:', ackError);
+        // Don't fail the request if acknowledgement fails
       }
       
       res.status(201).json(consultation);

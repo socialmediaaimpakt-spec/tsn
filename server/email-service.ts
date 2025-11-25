@@ -942,6 +942,7 @@ interface ConsultationNotificationOptions {
     userName: string;
     userEmail: string;
     userPhone: string | null;
+    firmName: string | null;
     clientName: string | null;
     projectName: string;
     projectLocation: string | null;
@@ -1066,6 +1067,14 @@ export async function sendConsultationNotification(options: ConsultationNotifica
                         </td>
                       </tr>
                       ` : ''}
+                      ${isDesigner && consultation.firmName ? `
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Firm / Studio</span>
+                          <p style="margin: 4px 0 0 0; color: #ffffff; font-size: 16px;">${consultation.firmName}</p>
+                        </td>
+                      </tr>
+                      ` : ''}
                       ${isDesigner && consultation.clientName ? `
                       <tr>
                         <td style="padding: 8px 0;">
@@ -1176,5 +1185,240 @@ export async function sendConsultationNotification(options: ConsultationNotifica
     } catch (error) {
       console.error(`Failed to send consultation notification to ${email}:`, error);
     }
+  }
+}
+
+// ============================================
+// Consultation Acknowledgement Email
+// ============================================
+
+interface ConsultationAcknowledgementOptions {
+  consultation: {
+    userType: string;
+    userName: string;
+    userEmail: string;
+    firmName: string | null;
+    projectName: string;
+    projectLocation: string | null;
+    primaryInterests: string[] | null;
+  };
+  replyToEmail?: string;
+}
+
+export async function sendConsultationAcknowledgement(options: ConsultationAcknowledgementOptions): Promise<void> {
+  const { consultation, replyToEmail } = options;
+  
+  const { client, fromEmail } = await getUncachableResendClient();
+  
+  const isDesigner = consultation.userType === 'designer';
+  const firstName = consultation.userName.split(' ')[0];
+  
+  const interestsSection = consultation.primaryInterests && consultation.primaryInterests.length > 0 
+    ? `
+      <tr>
+        <td style="padding: 16px 0 0 0;">
+          <p style="margin: 0 0 8px 0; color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Systems of Interest</p>
+          <p style="margin: 0; color: #00C8FF; font-size: 14px;">${consultation.primaryInterests.join(' • ')}</p>
+        </td>
+      </tr>
+    ` : '';
+
+  const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0A1120 0%, #0D1528 100%); color: #E2E8F0;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background: linear-gradient(135deg, #0A1120 0%, #0D1528 100%);">
+    <tr>
+      <td align="center" style="padding: 40px 20px;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(0, 200, 255, 0.2); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);">
+          
+          <!-- Header -->
+          <tr>
+            <td style="padding: 40px 40px 32px; text-align: center; background: linear-gradient(135deg, rgba(0, 200, 255, 0.15) 0%, rgba(15, 23, 42, 0.9) 100%); border-bottom: 1px solid rgba(0, 200, 255, 0.3);">
+              <div style="margin-bottom: 12px;">
+                <span style="display: inline-block; background: rgba(16, 185, 129, 0.15); color: #10B981; padding: 6px 16px; border-radius: 8px; font-size: 11px; font-weight: 500; letter-spacing: 0.8px; border: 1px solid rgba(16, 185, 129, 0.3); text-transform: uppercase;">Consultation Confirmed</span>
+              </div>
+              <h1 style="margin: 0 0 8px 0; font-size: 32px; font-weight: 300; letter-spacing: 2px; color: #E2E8F0; font-family: 'Poppins', sans-serif;">TRESCENT</h1>
+              <p style="margin: 0; font-size: 11px; color: #00C8FF; letter-spacing: 1px; text-transform: uppercase; font-weight: 400;">Architectural Intelligence</p>
+            </td>
+          </tr>
+          
+          <!-- Greeting -->
+          <tr>
+            <td style="padding: 40px 40px 24px 40px;">
+              <h2 style="margin: 0 0 16px 0; color: #ffffff; font-size: 24px; font-weight: 300;">
+                Thank you, ${firstName}!
+              </h2>
+              <p style="margin: 0; color: rgba(255, 255, 255, 0.7); font-size: 15px; line-height: 1.7;">
+                ${isDesigner 
+                  ? `We've received your consultation request for <strong style="color: #00C8FF;">${consultation.projectName}</strong>. Our team is excited to learn more about your client's vision and explore how we can bring it to life with our smart home solutions.`
+                  : `We've received your consultation request for <strong style="color: #00C8FF;">${consultation.projectName}</strong>. Our team is excited to learn more about your vision and help you create the intelligent home of your dreams.`
+                }
+              </p>
+            </td>
+          </tr>
+          
+          <!-- What's Next -->
+          <tr>
+            <td style="padding: 0 40px 30px 40px;">
+              <table width="100%" cellpadding="0" cellspacing="0" style="background: rgba(0, 200, 255, 0.05); border-radius: 12px; border: 1px solid rgba(0, 200, 255, 0.1);">
+                <tr>
+                  <td style="padding: 24px;">
+                    <h3 style="margin: 0 0 16px 0; color: #00C8FF; font-size: 14px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;">What Happens Next</h3>
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <table cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td style="width: 28px; vertical-align: top;">
+                                <div style="width: 20px; height: 20px; background: rgba(0, 200, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #00C8FF; font-size: 11px; font-weight: 600; text-align: center; line-height: 20px;">1</div>
+                              </td>
+                              <td style="color: rgba(255, 255, 255, 0.8); font-size: 14px; line-height: 1.5;">
+                                Our team will review your request within 24 hours
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <table cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td style="width: 28px; vertical-align: top;">
+                                <div style="width: 20px; height: 20px; background: rgba(0, 200, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #00C8FF; font-size: 11px; font-weight: 600; text-align: center; line-height: 20px;">2</div>
+                              </td>
+                              <td style="color: rgba(255, 255, 255, 0.8); font-size: 14px; line-height: 1.5;">
+                                We'll reach out to schedule your 30-minute discovery call
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <table cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td style="width: 28px; vertical-align: top;">
+                                <div style="width: 20px; height: 20px; background: rgba(0, 200, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #00C8FF; font-size: 11px; font-weight: 600; text-align: center; line-height: 20px;">3</div>
+                              </td>
+                              <td style="color: rgba(255, 255, 255, 0.8); font-size: 14px; line-height: 1.5;">
+                                Receive personalized recommendations tailored to your project
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          
+          <!-- Request Summary -->
+          <tr>
+            <td style="padding: 0 40px 30px 40px;">
+              <h3 style="margin: 0 0 16px 0; color: rgba(255, 255, 255, 0.5); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;">Your Request Summary</h3>
+              <table width="100%" cellpadding="0" cellspacing="0" style="background: rgba(139, 92, 246, 0.05); border-radius: 12px; border: 1px solid rgba(139, 92, 246, 0.1);">
+                <tr>
+                  <td style="padding: 20px;">
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Project</span>
+                          <p style="margin: 4px 0 0 0; color: #00C8FF; font-size: 16px; font-weight: 500;">${consultation.projectName}</p>
+                        </td>
+                      </tr>
+                      ${consultation.projectLocation ? `
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Location</span>
+                          <p style="margin: 4px 0 0 0; color: #ffffff; font-size: 14px;">${consultation.projectLocation}</p>
+                        </td>
+                      </tr>
+                      ` : ''}
+                      ${isDesigner && consultation.firmName ? `
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Firm</span>
+                          <p style="margin: 4px 0 0 0; color: #ffffff; font-size: 14px;">${consultation.firmName}</p>
+                        </td>
+                      </tr>
+                      ` : ''}
+                      ${interestsSection}
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          
+          <!-- Explore CTA -->
+          <tr>
+            <td style="padding: 0 40px 40px 40px; text-align: center;">
+              <p style="margin: 0 0 20px 0; color: rgba(255, 255, 255, 0.6); font-size: 14px;">
+                While you wait, explore our curated smart home solutions
+              </p>
+              <a href="https://trescentlifestyles.com/moodboard" style="display: inline-block; background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 14px 32px; box-shadow: 0 4px 16px rgba(0, 200, 255, 0.3); color: #0A1120; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
+                Browse Our Product Gallery
+              </a>
+            </td>
+          </tr>
+          
+          <!-- Footer -->
+          <tr>
+            <td style="background: rgba(0, 0, 0, 0.3); padding: 30px 40px; border-top: 1px solid rgba(255, 255, 255, 0.05);">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="text-align: center;">
+                    <p style="margin: 0 0 8px 0; color: rgba(255, 255, 255, 0.6); font-size: 13px;">Questions? We're here to help</p>
+                    <p style="margin: 0; color: #00C8FF; font-size: 14px;">
+                      <a href="mailto:info@trescentlifestyles.com" style="color: #00C8FF; text-decoration: none;">info@trescentlifestyles.com</a>
+                      &nbsp;•&nbsp;
+                      <a href="tel:+912248888800" style="color: #00C8FF; text-decoration: none;">+91 22 4888 8800</a>
+                    </p>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="text-align: center; padding-top: 20px;">
+                    <p style="margin: 0; color: rgba(255, 255, 255, 0.3); font-size: 11px;">
+                      Trescent Lifestyles Pvt. Ltd. • Mumbai, India
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `;
+  
+  try {
+    const emailOptions: any = {
+      from: fromEmail,
+      to: consultation.userEmail,
+      subject: `Your Consultation Request - ${consultation.projectName}`,
+      html: htmlContent,
+    };
+    
+    if (replyToEmail) {
+      emailOptions.reply_to = replyToEmail;
+    }
+    
+    const result = await client.emails.send(emailOptions);
+    
+    if (result.data?.id) {
+      console.log(`✅ Consultation acknowledgement sent to ${consultation.userEmail} (Resend ID: ${result.data.id})`);
+    }
+  } catch (error) {
+    console.error(`Failed to send consultation acknowledgement to ${consultation.userEmail}:`, error);
   }
 }

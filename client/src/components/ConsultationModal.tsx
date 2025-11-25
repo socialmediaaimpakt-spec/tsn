@@ -79,6 +79,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
   const [userPhone, setUserPhone] = useState("");
+  const [firmName, setFirmName] = useState("");
   const [clientName, setClientName] = useState("");
   const [projectName, setProjectName] = useState("");
   const [projectLocation, setProjectLocation] = useState("");
@@ -96,6 +97,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
     setUserName("");
     setUserEmail("");
     setUserPhone("");
+    setFirmName("");
     setClientName("");
     setProjectName("");
     setProjectLocation("");
@@ -149,6 +151,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
       userName,
       userEmail,
       userPhone: userPhone || null,
+      firmName: userType === "designer" ? firmName || null : null,
       clientName: userType === "designer" ? clientName || null : null,
       projectName,
       projectLocation: projectLocation || null,
@@ -179,7 +182,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
             </div>
             <h2 className="text-2xl font-light text-foreground mb-2">Thank You!</h2>
             <p className="text-muted-foreground mb-6">
-              Your consultation request has been received. Our team will contact you within 24 hours to schedule your personalized session.
+              Your consultation request has been received. We've sent a confirmation to your email, and our team will contact you within 24 hours.
             </p>
             <Button onClick={() => handleClose(false)} data-testid="button-close-success">
               Close
@@ -300,6 +303,22 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
                     data-testid="input-consult-phone"
                   />
                 </div>
+
+                {/* Firm Name - only for designers */}
+                {userType === "designer" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="consult-firm" className="text-xs text-muted-foreground">Firm / Studio Name <span className="text-muted-foreground/60">(Optional)</span></Label>
+                    <Input
+                      id="consult-firm"
+                      type="text"
+                      placeholder="e.g., Studio XYZ Design"
+                      value={firmName}
+                      onChange={(e) => setFirmName(e.target.value)}
+                      className="bg-background/50 border-border/50"
+                      data-testid="input-consult-firm"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Benefits */}
