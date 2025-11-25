@@ -1223,45 +1223,41 @@ function generateMagazineHTML(
               return acc;
             }, [] as Array<{ brand: string; url: string }>);
           
-          // Prepare lifestyle pages for this category (with footer)
-          let lifestylePageIndex = 0;
+          // Prepare lifestyle pages for this category
           const lifestylePages = categoryProducts.map(product => {
             if (product.imageType === 'close-up' && product.lifestyleImageDataUris && product.lifestyleImageDataUris.length > 0) {
               return product.lifestyleImageDataUris.map((lifestyleImg: string) => {
-                lifestylePageIndex++;
                 return `
                 <div class="page">
-                  <div class="lifestyle-page">
-                    <!-- Lifestyle Header -->
-                    <div class="lifestyle-header">
-                      <div class="lifestyle-header-label">Envision Your Space</div>
-                      <div class="lifestyle-header-title">${product.name}</div>
+                  <div class="page-content">
+                    <!-- Lifestyle Header - matching category opener style -->
+                    <div class="category-opener" style="padding: 24px 0 20px 0; margin-bottom: 20px;">
+                      <p class="category-dek" style="margin-bottom: 8px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase;">Envision Your Space</p>
+                      <h2 class="category-masthead" style="font-size: 28px;">${product.name}</h2>
                     </div>
                     
-                    <!-- Lifestyle Image -->
-                    <div class="lifestyle-image-container">
-                      <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" class="lifestyle-image" />
+                    <!-- Lifestyle Image with Brand Badge -->
+                    <div class="hero-image-container" style="height: 480px; margin-bottom: 16px;">
+                      <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" style="width: 100%; height: 100%; object-fit: contain;" />
+                      <div class="brand-badge">${product.brand}</div>
                     </div>
                     
-                    <!-- Caption Bar -->
-                    <div class="lifestyle-caption">
-                      <div class="lifestyle-product-name">As installed in a luxury residence</div>
-                      <div class="lifestyle-brand">${product.brand}</div>
+                    <!-- Caption -->
+                    <p style="font-size: 13px; color: #94A3B8; text-align: center; font-style: italic;">As installed in a luxury residence</p>
+                  </div>
+                  
+                  <!-- Footer - matching other pages exactly -->
+                  <div class="footer">
+                    <div class="footer-left">
+                      <span>${formatDateFooter()}</span>
                     </div>
-                    
-                    <!-- Footer - matching other pages -->
-                    <div class="footer">
-                      <div class="footer-left">
-                        <span>${formatDateFooter()}</span>
-                      </div>
-                      <div class="footer-center">
-                        ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
-                      </div>
-                      <div class="footer-right">
-                        <span>Trescent Lifestyles</span>
-                        <span style="color: #475569;">•</span>
-                        <span style="color: #00C8FF;">Powered by AURA</span>
-                      </div>
+                    <div class="footer-center">
+                      ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
+                    </div>
+                    <div class="footer-right">
+                      <span>Trescent Lifestyles</span>
+                      <span style="color: #475569;">•</span>
+                      <span style="color: #00C8FF;">Powered by AURA</span>
                     </div>
                   </div>
                 </div>
