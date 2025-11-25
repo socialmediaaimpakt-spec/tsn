@@ -1,6 +1,8 @@
 import { getUncachableResendClient } from './resend-client';
 import type { Product, Moodboard } from '@shared/schema';
 import { generateMoodboardPDF } from './pdf-generator';
+import { convertPDFToFlipbook, getPublicPdfUrl } from './heyzine-service';
+import { storage } from './storage';
 import fs from 'fs';
 
 interface MoodboardItem extends Product {
@@ -17,7 +19,6 @@ interface EmailMoodboardOptions {
 export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promise<void> {
   const { moodboard, products, replyToEmail, replyToName = 'Trescent Lifestyles' } = options;
   
-  // Generate PDF with share token filename for flipbook access
   const pdfFilepath = await generateMoodboardPDF({
     products,
     userName: moodboard.userName,
@@ -25,8 +26,8 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
     clientName: moodboard.clientName || undefined,
     projectName: moodboard.projectName || undefined,
     projectLocation: moodboard.projectLocation || undefined,
-    layoutStyle: 'magazine', // Always use magazine style for email PDFs
-    shareToken: moodboard.shareToken || undefined, // Enable flipbook access
+    layoutStyle: 'magazine',
+    shareToken: moodboard.shareToken || undefined,
   });
 
   if (!fs.existsSync(pdfFilepath)) {
@@ -40,6 +41,36 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
   
   const pdfBase64 = pdfBuffer.toString('base64');
   
+  let heyzineFlipbookUrl: string | null = null;
+  
+  if (moodboard.shareToken && process.env.HEYZINE_API_KEY) {
+    try {
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+        : process.env.REPL_SLUG 
+          ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
+          : 'http://localhost:5000';
+      
+      const pdfPublicUrl = getPublicPdfUrl(moodboard.shareToken, baseUrl);
+      console.log(`[Email] Converting PDF to Heyzine flipbook: ${pdfPublicUrl}`);
+      
+      const heyzineResult = await convertPDFToFlipbook(pdfPublicUrl);
+      
+      if (heyzineResult.success && heyzineResult.flipbookUrl) {
+        heyzineFlipbookUrl = heyzineResult.flipbookUrl;
+        console.log(`[Email] Heyzine flipbook created: ${heyzineFlipbookUrl}`);
+        
+        await storage.updateMoodboard(moodboard.id, {
+          flipbookUrl: heyzineFlipbookUrl,
+        });
+      } else {
+        console.warn('[Email] Heyzine conversion failed:', heyzineResult.error);
+      }
+    } catch (heyzineError) {
+      console.error('[Email] Heyzine integration error:', heyzineError);
+    }
+  }
+  
   const { client, fromEmail } = await getUncachableResendClient();
   
   const isDesigner = moodboard.userType === 'designer';
@@ -47,15 +78,15 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
     ? `AURA: Your Personalized Moodboard for ${moodboard.projectName || 'Your Project'}`
     : `AURA: Your Luxury Smart Home Moodboard`;
   
-  // Generate flipbook URL (using REPLIT_DEV_DOMAIN or fallback)
   const baseUrl = process.env.REPLIT_DEV_DOMAIN 
     ? `https://${process.env.REPLIT_DEV_DOMAIN}`
     : 'https://trescentlifestyles.com';
-  const flipbookUrl = moodboard.shareToken 
-    ? `${baseUrl}/view/${moodboard.shareToken}`
-    : null;
   
-  const htmlContent = generateEmailHTML(moodboard, isDesigner, flipbookUrl);
+  const flipbookUrl = heyzineFlipbookUrl || (moodboard.shareToken 
+    ? `${baseUrl}/view/${moodboard.shareToken}`
+    : null);
+  
+  const htmlContent = generateEmailHTML(moodboard, isDesigner, flipbookUrl, !!heyzineFlipbookUrl);
   
   const emailOptions: any = {
     from: fromEmail,
@@ -84,20 +115,23 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
   console.log(`✅ Email sent successfully to ${moodboard.userEmail} (Resend ID: ${result.data.id})`);
 }
 
-function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean, flipbookUrl: string | null): string {
+function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean, flipbookUrl: string | null, isHeyzineFlipbook: boolean): string {
   const greeting = `Hello ${moodboard.userName},`;
   
   const projectDetails = isDesigner && moodboard.projectName
     ? `<p style="color: #64748B; margin: 16px 0;">Project: <strong style="color: #E2E8F0;">${moodboard.projectName}</strong>${moodboard.projectLocation ? ` | ${moodboard.projectLocation}` : ''}</p>`
     : '';
   
-  // Flipbook viewer button (if share token available)
+  const flipbookButtonText = isHeyzineFlipbook 
+    ? 'View Interactive Magazine'
+    : 'View Interactive Flipbook';
+  
   const flipbookButton = flipbookUrl ? `
     <table cellpadding="0" cellspacing="0" style="margin: 24px 0;">
       <tr>
         <td style="background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 14px 32px; box-shadow: 0 4px 16px rgba(0, 200, 255, 0.3);">
           <a href="${flipbookUrl}" style="color: #0A1120; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
-            View Interactive Flipbook
+            ${flipbookButtonText}
           </a>
         </td>
       </tr>

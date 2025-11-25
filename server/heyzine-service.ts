@@ -1,0 +1,127 @@
+import fetch from 'node-fetch';
+
+interface HeyzineConversionResult {
+  success: boolean;
+  flipbookUrl?: string;
+  thumbnailUrl?: string;
+  heyzineId?: string;
+  error?: string;
+}
+
+interface HeyzineAPIResponse {
+  flipbook?: string;
+  thumbnail?: string;
+  pdf?: string;
+  id?: string;
+  status?: string;
+  error?: string;
+}
+
+export async function convertPDFToFlipbook(pdfPublicUrl: string): Promise<HeyzineConversionResult> {
+  const apiKey = process.env.HEYZINE_API_KEY;
+  
+  if (!apiKey) {
+    console.error('HEYZINE_API_KEY not configured');
+    return { success: false, error: 'Heyzine API key not configured' };
+  }
+
+  try {
+    console.log(`[Heyzine] Converting PDF to flipbook: ${pdfPublicUrl}`);
+    
+    const encodedPdfUrl = encodeURIComponent(pdfPublicUrl);
+    const apiUrl = `https://heyzine.com/api1/rest?k=${apiKey}&pdf=${encodedPdfUrl}`;
+    
+    const response = await fetch(apiUrl, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`[Heyzine] API error: ${response.status} - ${errorText}`);
+      return { success: false, error: `Heyzine API error: ${response.status}` };
+    }
+
+    const data = await response.json() as HeyzineAPIResponse;
+    console.log('[Heyzine] API response:', JSON.stringify(data, null, 2));
+
+    if (data.status === 'failed' || data.error) {
+      return { success: false, error: data.error || 'Conversion failed' };
+    }
+
+    if (data.status === 'started') {
+      console.log('[Heyzine] Conversion started, polling for completion...');
+      return await pollForCompletion(apiUrl);
+    }
+
+    if (data.flipbook) {
+      console.log(`[Heyzine] Flipbook created: ${data.flipbook}`);
+      return {
+        success: true,
+        flipbookUrl: data.flipbook,
+        thumbnailUrl: data.thumbnail,
+        heyzineId: data.id,
+      };
+    }
+
+    return { success: false, error: 'Unexpected API response format' };
+  } catch (error: any) {
+    console.error('[Heyzine] Conversion error:', error);
+    return { success: false, error: error.message || 'Conversion failed' };
+  }
+}
+
+async function pollForCompletion(apiUrl: string, maxAttempts = 30, delayMs = 2000): Promise<HeyzineConversionResult> {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, delayMs));
+    
+    console.log(`[Heyzine] Polling attempt ${attempt}/${maxAttempts}...`);
+    
+    try {
+      const response = await fetch(apiUrl, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+      });
+
+      if (!response.ok) {
+        continue;
+      }
+
+      const data = await response.json() as HeyzineAPIResponse;
+
+      if (data.status === 'processed' && data.flipbook) {
+        console.log(`[Heyzine] Flipbook ready: ${data.flipbook}`);
+        return {
+          success: true,
+          flipbookUrl: data.flipbook,
+          thumbnailUrl: data.thumbnail,
+          heyzineId: data.id,
+        };
+      }
+
+      if (data.status === 'failed') {
+        return { success: false, error: data.error || 'Conversion failed' };
+      }
+
+      if (data.flipbook) {
+        return {
+          success: true,
+          flipbookUrl: data.flipbook,
+          thumbnailUrl: data.thumbnail,
+          heyzineId: data.id,
+        };
+      }
+    } catch (error) {
+      console.error(`[Heyzine] Poll attempt ${attempt} failed:`, error);
+    }
+  }
+
+  return { success: false, error: 'Conversion timeout - flipbook may still be processing' };
+}
+
+export function getPublicPdfUrl(shareToken: string, baseUrl?: string): string {
+  const base = baseUrl || process.env.REPLIT_URL || 'http://localhost:5000';
+  return `${base}/api/pdf/${shareToken}`;
+}
