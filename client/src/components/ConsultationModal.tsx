@@ -157,7 +157,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
       propertySize: userType === "homeowner" ? propertySize || null : null,
       budgetRange: userType === "homeowner" ? budgetRange || null : null,
       projectTimeline: userType === "homeowner" ? projectTimeline || null : null,
-      primaryInterests: userType === "homeowner" ? primaryInterests : [],
+      primaryInterests: primaryInterests,
     };
     submitConsultation.mutate(data);
   };
@@ -289,7 +289,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="consult-phone" className="text-xs text-muted-foreground">Phone Number (Optional)</Label>
+                  <Label htmlFor="consult-phone" className="text-xs text-muted-foreground">Phone Number <span className="text-muted-foreground/60">(Optional)</span></Label>
                   <Input
                     id="consult-phone"
                     type="tel"
@@ -332,7 +332,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
                   disabled={!canProceedStep1}
                   data-testid="button-consult-next"
                 >
-                  Next Step →
+                  Next Step
                 </Button>
               </div>
             </>
@@ -340,7 +340,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
 
           {step === 2 && (
             <>
-              {/* Designer: Client Info */}
+              {/* Designer: Simple Project Info */}
               {userType === "designer" && (
                 <div className="space-y-4 p-4 glass-card rounded-lg border border-primary/20">
                   <div className="flex items-center gap-2 mb-2">
@@ -349,7 +349,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
                   </div>
                   
                   <div>
-                    <Label htmlFor="consult-client-name" className="text-xs text-muted-foreground">Client Name</Label>
+                    <Label htmlFor="consult-client-name" className="text-xs text-muted-foreground">Client Name <span className="text-muted-foreground/60">(Optional)</span></Label>
                     <Input
                       id="consult-client-name"
                       value={clientName}
@@ -373,7 +373,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
                   </div>
                   
                   <div>
-                    <Label htmlFor="consult-project-location" className="text-xs text-muted-foreground">Project Location</Label>
+                    <Label htmlFor="consult-project-location" className="text-xs text-muted-foreground">Project Location <span className="text-muted-foreground/60">(Optional)</span></Label>
                     <Input
                       id="consult-project-location"
                       value={projectLocation}
@@ -407,7 +407,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
                   </div>
                   
                   <div>
-                    <Label htmlFor="consult-property-location" className="text-xs text-muted-foreground">Property Location</Label>
+                    <Label htmlFor="consult-property-location" className="text-xs text-muted-foreground">Property Location <span className="text-muted-foreground/60">(Optional)</span></Label>
                     <Input
                       id="consult-property-location"
                       value={projectLocation}
@@ -420,7 +420,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label className="text-xs text-muted-foreground">Property Type</Label>
+                      <Label className="text-xs text-muted-foreground">Property Type <span className="text-muted-foreground/60">(Optional)</span></Label>
                       <Select value={propertyType} onValueChange={setPropertyType}>
                         <SelectTrigger className="mt-1" data-testid="select-property-type">
                           <SelectValue placeholder="Select type" />
@@ -434,7 +434,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
                     </div>
 
                     <div>
-                      <Label className="text-xs text-muted-foreground">Property Size</Label>
+                      <Label className="text-xs text-muted-foreground">Property Size <span className="text-muted-foreground/60">(Optional)</span></Label>
                       <Select value={propertySize} onValueChange={setPropertySize}>
                         <SelectTrigger className="mt-1" data-testid="select-property-size">
                           <SelectValue placeholder="Select size" />
@@ -450,7 +450,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label className="text-xs text-muted-foreground">Budget Range</Label>
+                      <Label className="text-xs text-muted-foreground">Budget Range <span className="text-muted-foreground/60">(Optional)</span></Label>
                       <Select value={budgetRange} onValueChange={setBudgetRange}>
                         <SelectTrigger className="mt-1" data-testid="select-budget-range">
                           <SelectValue placeholder="Select budget" />
@@ -464,7 +464,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
                     </div>
 
                     <div>
-                      <Label className="text-xs text-muted-foreground">Project Timeline</Label>
+                      <Label className="text-xs text-muted-foreground">Project Timeline <span className="text-muted-foreground/60">(Optional)</span></Label>
                       <Select value={projectTimeline} onValueChange={setProjectTimeline}>
                         <SelectTrigger className="mt-1" data-testid="select-timeline">
                           <SelectValue placeholder="Select timeline" />
@@ -477,35 +477,35 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
                       </Select>
                     </div>
                   </div>
-
-                  {/* Primary Interests */}
-                  <div>
-                    <Label className="text-xs text-muted-foreground mb-2 block">Areas of Interest</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {interestOptions.map((interest) => (
-                        <button
-                          key={interest}
-                          type="button"
-                          onClick={() => toggleInterest(interest)}
-                          className={`px-3 py-1.5 text-xs rounded-full border transition-all ${
-                            primaryInterests.includes(interest)
-                              ? "bg-primary/20 border-primary/60 text-primary"
-                              : "bg-background/50 border-border/50 text-muted-foreground hover:border-primary/30"
-                          }`}
-                          data-testid={`interest-${interest.toLowerCase().replace(/\s+/g, '-')}`}
-                        >
-                          {interest}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                 </div>
               )}
+
+              {/* Systems of Interest - shown for BOTH user types */}
+              <div className="space-y-3">
+                <Label className="text-sm text-foreground">Systems of Interest <span className="text-muted-foreground/60 text-xs">(Optional - select all that apply)</span></Label>
+                <div className="flex flex-wrap gap-2">
+                  {interestOptions.map((interest) => (
+                    <button
+                      key={interest}
+                      type="button"
+                      onClick={() => toggleInterest(interest)}
+                      className={`px-3 py-1.5 text-xs rounded-full border transition-all ${
+                        primaryInterests.includes(interest)
+                          ? "bg-primary/20 border-primary/60 text-primary"
+                          : "bg-background/50 border-border/50 text-muted-foreground hover:border-primary/30"
+                      }`}
+                      data-testid={`interest-${interest.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      {interest}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               {/* Additional Details */}
               <div className="space-y-2">
                 <Label htmlFor="consult-details" className="text-sm text-muted-foreground">
-                  Anything specific you'd like to discuss? (Optional)
+                  Anything specific you'd like to discuss? <span className="text-muted-foreground/60">(Optional)</span>
                 </Label>
                 <Textarea
                   id="consult-details"
@@ -520,7 +520,7 @@ export default function ConsultationModal({ open, onOpenChange }: ConsultationMo
               {/* Action Buttons */}
               <div className="flex gap-3">
                 <Button variant="outline" onClick={() => setStep(1)} className="flex-1">
-                  ← Back
+                  Back
                 </Button>
                 <Button 
                   onClick={handleSubmit}

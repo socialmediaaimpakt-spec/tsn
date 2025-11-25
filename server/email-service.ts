@@ -1106,10 +1106,10 @@ export async function sendConsultationNotification(options: ConsultationNotifica
                         </td>
                       </tr>
                       ` : ''}
-                      ${!isDesigner && consultation.primaryInterests && consultation.primaryInterests.length > 0 ? `
+                      ${consultation.primaryInterests && consultation.primaryInterests.length > 0 ? `
                       <tr>
                         <td style="padding: 8px 0;">
-                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Areas of Interest</span>
+                          <span style="color: rgba(255, 255, 255, 0.5); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Systems of Interest</span>
                           <p style="margin: 4px 0 0 0; color: #00C8FF; font-size: 14px;">${consultation.primaryInterests.join(' • ')}</p>
                         </td>
                       </tr>
