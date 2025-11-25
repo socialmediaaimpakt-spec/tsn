@@ -984,12 +984,14 @@ function generateMagazineHTML(
           }
           
           .manufacturer-section {
-            margin-top: 32px;
-            margin-bottom: 24px;
+            margin-top: 0;
+            margin-bottom: 0;
             padding: 24px;
             background: rgba(15, 23, 42, 0.4);
             border: 1px solid rgba(0, 200, 255, 0.15);
             border-radius: 12px;
+            width: 100%;
+            box-sizing: border-box;
           }
           
           .manufacturer-title {
@@ -1036,7 +1038,10 @@ function generateMagazineHTML(
           
           /* Zone 3: Manufacturers - fixed height at bottom */
           .zone-manufacturers {
-            margin-top: auto;
+            height: 100px;
+            margin-top: 16px;
+            display: flex;
+            align-items: flex-end;
           }
           
           .footer {
