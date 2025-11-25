@@ -180,6 +180,47 @@ export default function MoodboardPreview({
                   })}
                 </div>
                 
+                {/* Lifestyle Images Section */}
+                {(() => {
+                  const lifestyleProducts = categoryProducts.filter(
+                    p => p.imageType === 'close-up' && p.lifestyleImages && p.lifestyleImages.length > 0
+                  );
+                  
+                  if (lifestyleProducts.length > 0) {
+                    return (
+                      <div className="mt-6 space-y-4">
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider">In Real Spaces</p>
+                        <div className="grid grid-cols-2 gap-4">
+                          {lifestyleProducts.flatMap(product => 
+                            (product.lifestyleImages || []).map((lifestyleImg, idx) => {
+                              const imgPath = lifestyleImg.startsWith('/') || lifestyleImg.startsWith('attached_assets')
+                                ? lifestyleImg
+                                : `/attached_assets/products/${lifestyleImg}`;
+                              return (
+                                <div 
+                                  key={`${product.id}-lifestyle-${idx}`}
+                                  className="relative aspect-video rounded-xl overflow-hidden border border-primary/20"
+                                >
+                                  <img 
+                                    src={imgPath}
+                                    alt={`${product.name} - Lifestyle`}
+                                    className="w-full h-full object-cover"
+                                  />
+                                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                                    <p className="text-xs font-light text-white">{product.name}</p>
+                                    <p className="text-[10px] text-white/70">{product.brand}</p>
+                                  </div>
+                                </div>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
+
                 {/* Manufacturer Links Section */}
                 {(() => {
                   const manufacturerLinks = categoryProducts
