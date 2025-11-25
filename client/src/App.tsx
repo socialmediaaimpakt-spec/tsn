@@ -9,6 +9,7 @@ import Showcase from "@/pages/showcase";
 import Moodboard from "@/pages/moodboard";
 import ProductDetail from "@/pages/product-detail";
 import Admin from "@/pages/admin";
+import FlipbookViewer from "@/pages/flipbook-viewer";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/showcase" component={Showcase} />
       <Route path="/moodboard" component={Moodboard} />
       <Route path="/product/:id" component={ProductDetail} />
+      <Route path="/view/:token" component={FlipbookViewer} />
       <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>

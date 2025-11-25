@@ -15,6 +15,12 @@ import { extractProductDataFromPDF } from "./pdf-extractor";
 import multer from "multer";
 import { sendMoodboardEmail } from "./email-service";
 import { prepareAURACRMData, sendToAURACRM } from "./aura-integration";
+import crypto from "crypto";
+
+// Helper function to generate unique share token for moodboards
+function generateShareToken(): string {
+  return crypto.randomBytes(16).toString('base64url');
+}
 
 // Validation schema for product variants
 const variantSchema = z.object({
@@ -788,6 +794,8 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
           category: "Lighting Control",
           description: "Elegant lighting control keypad designed for smart homes",
           images: ["/attached_assets/products/Basalte_Sentido_switch_brushed_aluminium_1764005707350_nobg.png"],
+          imageType: "close-up",
+          lifestyleImages: [],
           orientation: "square",
           aspectRatio: "1.0",
           sku: null,
@@ -811,6 +819,8 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
           category: "Audio Systems",
           description: "Premium in-wall speakers for distributed audio",
           images: ["/attached_assets/products/Basalte_Sentido_switch_brushed_aluminium_1764005707350_nobg.png"],
+          imageType: "close-up",
+          lifestyleImages: [],
           orientation: "square",
           aspectRatio: "1.0",
           sku: null,
@@ -834,6 +844,8 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
           category: "Home Theater",
           description: "Motorized projection screen for luxury home theaters",
           images: ["/attached_assets/products/Basalte_Sentido_switch_brushed_aluminium_1764005707350_nobg.png"],
+          imageType: "close-up",
+          lifestyleImages: [],
           orientation: "square",
           aspectRatio: "1.0",
           sku: null,
@@ -878,9 +890,13 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   app.post("/api/moodboards", async (req, res) => {
     try {
       const validatedData = insertMoodboardSchema.parse(req.body);
+      
+      // Generate unique share token for flipbook viewing
+      const shareToken = generateShareToken();
+      const dataWithToken = { ...validatedData, shareToken };
 
-      const moodboard = await storage.createMoodboard(validatedData);
-      console.log(`✅ Moodboard saved: ${moodboard.id} (${validatedData.userType})`);
+      const moodboard = await storage.createMoodboard(dataWithToken);
+      console.log(`✅ Moodboard saved: ${moodboard.id} (${validatedData.userType}) - Share Token: ${shareToken}`);
 
       const products = validatedData.productData 
         ? JSON.parse(validatedData.productData) 
@@ -950,6 +966,48 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     } catch (error: any) {
       console.error("❌ Error creating moodboard:", error);
       res.status(500).json({ error: error.message || "Failed to create moodboard" });
+    }
+  });
+  
+  // Public route: Get moodboard by share token (for flipbook viewer)
+  // This is intentionally public to allow prospects to view their moodboards
+  // IMPORTANT: Only returns sanitized data (NO PII) for public viewing
+  app.get("/api/moodboards/share/:token", async (req, res) => {
+    try {
+      const { token } = req.params;
+      const moodboard = await storage.getMoodboardByShareToken(token);
+      
+      if (!moodboard) {
+        return res.status(404).json({ error: "Moodboard not found" });
+      }
+      
+      // Sanitize response: ONLY return data needed for public flipbook viewing
+      // Exclude all PII and internal fields to protect user privacy
+      const sanitizedResponse = {
+        id: moodboard.id,
+        // Project/presentation info (safe for public viewing)
+        projectName: moodboard.projectName,
+        projectLocation: moodboard.projectLocation,
+        layoutStyle: moodboard.layoutStyle,
+        // Product data for flipbook rendering
+        productData: moodboard.productData,
+        // Public display fields only
+        userType: moodboard.userType, // "designer" or "homeowner" (generic type, no personal info)
+        
+        // EXCLUDED FIELDS (contain PII):
+        // - userName, userEmail (contact details)
+        // - clientName (client privacy)
+        // - projectDetails (may contain sensitive info)
+        // - propertyType, propertySize, budgetRange (homeowner financial info)
+        // - designerEmail, designerName, sendToDesigner (contact details)
+        // - crmStatus, crmNotes, auraProcessed (internal fields)
+        // - All other internal/tracking fields
+      };
+      
+      res.json(sanitizedResponse);
+    } catch (error: any) {
+      console.error("Error fetching moodboard by share token:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch moodboard" });
     }
   });
 

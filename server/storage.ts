@@ -62,6 +62,7 @@ export interface IStorage {
   // Moodboard methods
   getAllMoodboards(): Promise<Moodboard[]>;
   getMoodboard(id: string): Promise<Moodboard | undefined>;
+  getMoodboardByShareToken(shareToken: string): Promise<Moodboard | undefined>;
   createMoodboard(moodboard: InsertMoodboard): Promise<Moodboard>;
   updateMoodboard(id: string, moodboard: Partial<InsertMoodboard>): Promise<Moodboard>;
   deleteMoodboard(id: string): Promise<void>;
@@ -234,6 +235,11 @@ export class DatabaseStorage implements IStorage {
 
   async getMoodboard(id: string): Promise<Moodboard | undefined> {
     const [moodboard] = await db.select().from(moodboards).where(eq(moodboards.id, id));
+    return moodboard || undefined;
+  }
+  
+  async getMoodboardByShareToken(shareToken: string): Promise<Moodboard | undefined> {
+    const [moodboard] = await db.select().from(moodboards).where(eq(moodboards.shareToken, shareToken));
     return moodboard || undefined;
   }
 

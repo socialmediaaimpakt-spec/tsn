@@ -41,6 +41,15 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 - **Luxury Product Detail Page**: Basalte-inspired detail pages at `/product/:id` with large hero images, horizontal finish selectors below the image, and smart finish display (images when available, text-only buttons as fallback). Fixed moodboard item structure ensures correct image display for all selected finishes.
 - **Sectional Moodboard Organization (Phase 1)**: Products automatically grouped by category (Lighting Control, Audio Systems, Home Theater, etc.) with professional section headers and gradient dividers. Applied to both main moodboard view and preview/PDF modal. Foundation for Phase 2 (magazine-style presentation mode) and Phase 3 (PDF enhancements).
 - **Automated Email Delivery**: Upon moodboard submission, the system automatically generates a personalized magazine-style PDF (with client/project details, products by category, spec sheet links, and grouped manufacturer links) and sends it via Resend email service. Emails include customizable reply-to address (`TRESCENT_REPLY_TO_EMAIL` env var) for direct prospect communication.
+- **Interactive PDF Flipbook Viewer**: Magazine-style flipbook viewer at `/view/:token` with page-turning animations using react-pageflip library. Each moodboard automatically receives a unique shareable token for public access. Features include:
+  - Secure shareable links with cryptographic tokens (stored in `share_token` column)
+  - Cover page with project/client details and AURA branding
+  - Category header pages with elegant section dividers
+  - Product detail pages showing images, descriptions, finishes, and brand information
+  - Full-page lifestyle image spreads (16:9 aspect ratio with product/brand overlay)
+  - Navigation controls (prev/next buttons) with page counter
+  - Mobile-responsive with touch gestures for page flipping
+  - Foundation for analytics tracking (page views, time spent, product clicks)
 - **AURA CRM Data Integration**: Structured data payload prepared for each moodboard submission including customer info (name, email, type, property details), architect/designer info (firm, client, project details), moodboard items organized by category as "Interests" fields, and activity logging ("moodboard_sent" timestamp). Ready for AURA backend CRM processing with lead tracking and deduplication.
 
 ## External Dependencies
@@ -49,7 +58,7 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 - **UI Libraries**: Radix UI, shadcn/ui, Embla Carousel, cmdk, Lucide React.
 - **Form & Validation**: React Hook Form, Zod, @hookform/resolvers.
 - **AI/Image Processing**: OpenAI Vision API, Sharp (for image conversion), Photoroom API (for background removal).
-- **PDF Generation & Email**: Puppeteer (for headless browser PDF rendering), Resend (for transactional email delivery).
+- **PDF Generation & Email**: Puppeteer (for headless browser PDF rendering), Resend (for transactional email delivery), react-pageflip (for interactive flipbook animations), react-pdf (for PDF rendering).
 - **Styling**: Tailwind CSS, PostCSS, class-variance-authority (CVA), clsx, tailwind-merge.
 - **Fonts**: Google Fonts (Inter, Poppins, DM Sans, Fira Code, Geist Mono).
 - **Development Tools**: Vite, TypeScript, ESBuild.
