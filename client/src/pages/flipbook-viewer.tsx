@@ -1,10 +1,22 @@
 import { useEffect, useRef, useState, forwardRef, useCallback } from 'react';
 import { useRoute } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
 import * as pdfjsLib from 'pdfjs-dist';
 import HTMLFlipBook from 'react-pageflip';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, Download, Loader2, AlertCircle, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Loader2, AlertCircle, ZoomIn, ZoomOut, Link2, ExternalLink, X } from 'lucide-react';
+
+interface ProductLink {
+  name: string;
+  brand: string;
+  specSheetUrl?: string;
+  manufacturerUrl?: string;
+}
+
+interface MoodboardData {
+  products?: ProductLink[];
+}
 
 // Configure PDF.js worker
 pdfjsLib.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
@@ -51,8 +63,15 @@ export default function FlipbookViewer() {
   const [error, setError] = useState<string | null>(null);
   const [pageWidth, setPageWidth] = useState(400);
   const [scale, setScale] = useState(1);
+  const [showLinksPanel, setShowLinksPanel] = useState(false);
 
   const pdfUrl = token ? `/api/pdf/${token}` : '';
+
+  // Fetch moodboard links data
+  const { data: linksData } = useQuery<ProductLink[]>({
+    queryKey: ['/api/moodboard-links', token],
+    enabled: !!token,
+  });
 
   // Load and render PDF pages to images
   useEffect(() => {
@@ -304,19 +323,85 @@ export default function FlipbookViewer() {
             </Button>
           </div>
           
-          {/* Download button with tooltip about clickable links */}
+          {/* Quick Links button */}
+          {linksData && linksData.length > 0 && (
+            <Button 
+              onClick={() => setShowLinksPanel(!showLinksPanel)}
+              variant={showLinksPanel ? "default" : "outline"}
+              className={showLinksPanel 
+                ? "gap-2 bg-cyan-500 text-black hover:bg-cyan-400" 
+                : "gap-2 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
+              }
+              data-testid="button-quick-links"
+            >
+              <Link2 className="h-4 w-4" />
+              <span className="hidden sm:inline">Quick Links</span>
+            </Button>
+          )}
+          
+          {/* Download button */}
           <Button 
             onClick={handleDownload}
             variant="outline"
             className="gap-2 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
             data-testid="button-download-pdf"
-            title="Download PDF for clickable links"
           >
             <Download className="h-4 w-4" />
             <span className="hidden sm:inline">Download PDF</span>
           </Button>
         </div>
       </header>
+
+      {/* Quick Links Panel */}
+      {showLinksPanel && linksData && linksData.length > 0 && (
+        <div className="absolute top-16 right-4 z-50 w-80 max-h-[60vh] overflow-y-auto bg-slate-900/95 backdrop-blur-lg border border-cyan-500/30 rounded-xl shadow-2xl">
+          <div className="sticky top-0 flex items-center justify-between p-4 border-b border-white/10 bg-slate-900/95">
+            <h3 className="text-sm font-semibold text-white">Quick Links</h3>
+            <Button 
+              size="icon" 
+              variant="ghost" 
+              onClick={() => setShowLinksPanel(false)}
+              className="h-6 w-6 text-white/50 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+          <div className="p-4 space-y-4">
+            {linksData.map((product, index) => (
+              <div key={index} className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-white">{product.name}</span>
+                  <span className="text-xs text-cyan-400">{product.brand}</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {product.specSheetUrl && (
+                    <a 
+                      href={product.specSheetUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 rounded-lg hover:bg-cyan-500/20 transition-colors"
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      Specifications
+                    </a>
+                  )}
+                  {product.manufacturerUrl && (
+                    <a 
+                      href={product.manufacturerUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs bg-white/5 text-white/70 border border-white/10 rounded-lg hover:bg-white/10 transition-colors"
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      Visit {product.brand}
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Main flipbook area - flexbox handles height */}
       <main className="flex-1 flex items-center justify-center overflow-hidden min-h-0">

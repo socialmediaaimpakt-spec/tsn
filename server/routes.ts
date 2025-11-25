@@ -1118,6 +1118,47 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
   
+  // Get moodboard product links for Quick Links panel in flipbook viewer
+  app.get("/api/moodboard-links/:token", async (req, res) => {
+    try {
+      const { token } = req.params;
+      
+      // Sanitize token
+      if (!token || !/^[a-zA-Z0-9_-]+$/.test(token)) {
+        return res.status(400).json({ error: "Invalid token format" });
+      }
+      
+      // Get moodboard by share token
+      const moodboard = await storage.getMoodboardByShareToken(token);
+      if (!moodboard) {
+        return res.status(404).json({ error: "Moodboard not found" });
+      }
+      
+      // Extract product links from moodboard items (guard against null/undefined)
+      const items = (moodboard.items as any[]) || [];
+      const productLinks = [];
+      
+      for (const item of items) {
+        if (!item || !item.productId) continue;
+        // Get full product details for each item
+        const product = await storage.getProduct(item.productId);
+        if (product) {
+          productLinks.push({
+            name: product.name,
+            brand: product.brand,
+            specSheetUrl: product.specSheetUrl || null,
+            manufacturerUrl: product.manufacturerUrl || null,
+          });
+        }
+      }
+      
+      res.json(productLinks);
+    } catch (error: any) {
+      console.error("Error fetching moodboard links:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch links" });
+    }
+  });
+  
   // Moodboard Presentation routes (admin only - for magazine template authoring)
   app.get("/api/moodboards", async (req, res) => {
     try {
