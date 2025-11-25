@@ -1258,8 +1258,8 @@ function generateMagazineHTML(
                     
                     <!-- Featured Manufacturers Section - matching close-up page format exactly -->
                     ${productManufacturer ? `
-                      <div class="manufacturer-block">
-                        <div class="manufacturer-label">FEATURED MANUFACTURERS</div>
+                      <div class="manufacturer-section">
+                        <div class="manufacturer-title">FEATURED MANUFACTURERS</div>
                         <div class="manufacturer-links">
                           <a href="${productManufacturer.url}" target="_blank" class="manufacturer-link">${productManufacturer.brand}</a>
                         </div>
