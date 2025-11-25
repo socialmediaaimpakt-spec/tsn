@@ -1372,6 +1372,7 @@ export default function Admin() {
                     return (
                       <div key={image} className="relative group">
                         <button
+                          type="button"
                           onClick={() => handleSelectImage(image)}
                           className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
                             selectedImages.includes(image) ? 'border-primary ring-2 ring-primary/20' : 'border-border/40'
@@ -1738,7 +1739,7 @@ export default function Admin() {
                       {formData.tags.map((tag) => (
                         <Badge key={tag} variant="outline">
                           {tag}
-                          <button onClick={() => handleRemoveTag(tag)} className="ml-1">
+                          <button type="button" onClick={() => handleRemoveTag(tag)} className="ml-1">
                             <X className="w-3 h-3" />
                           </button>
                         </Badge>
@@ -1905,6 +1906,7 @@ export default function Admin() {
                     return (
                       <div key={image} className="relative group">
                         <button
+                          type="button"
                           onClick={() => handleSelectImage(image)}
                           className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
                             selectedImages.includes(image) ? 'border-primary ring-2 ring-primary/20' : 'border-border/40'
@@ -2263,7 +2265,7 @@ export default function Admin() {
                       {formData.tags.map((tag) => (
                         <Badge key={tag} variant="outline">
                           {tag}
-                          <button onClick={() => handleRemoveTag(tag)} className="ml-1">
+                          <button type="button" onClick={() => handleRemoveTag(tag)} className="ml-1">
                             <X className="w-3 h-3" />
                           </button>
                         </Badge>
