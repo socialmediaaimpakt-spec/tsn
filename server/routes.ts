@@ -921,9 +921,10 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       let auraSuccess = false;
       let emailError: string | null = null;
       let auraError: string | null = null;
+      let emailResult: { pdfBase64: string; flipbookUrl: string | null } | null = null;
       
       try {
-        await sendMoodboardEmail({
+        emailResult = await sendMoodboardEmail({
           moodboard,
           products,
           replyToEmail,
@@ -944,7 +945,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         console.error(`❌ AURA CRM sync failed for moodboard ${moodboard.id}:`, error.message);
       }
       
-      // Send internal team notification (non-blocking)
+      // Send internal team notification (non-blocking) - includes PDF attachment and flipbook link
       try {
         const teamEmailsSetting = await storage.getSetting(SETTINGS_KEYS.TEAM_NOTIFICATION_EMAILS);
         if (teamEmailsSetting && teamEmailsSetting.value) {
@@ -954,6 +955,8 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
               moodboard,
               products,
               recipientEmails: teamEmails,
+              pdfBase64: emailResult?.pdfBase64,
+              flipbookUrl: emailResult?.flipbookUrl,
             });
             console.log(`✅ Internal team notification sent for moodboard ${moodboard.id}`);
           }

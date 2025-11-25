@@ -16,7 +16,12 @@ interface EmailMoodboardOptions {
   replyToName?: string;
 }
 
-export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promise<void> {
+interface MoodboardEmailResult {
+  pdfBase64: string;
+  flipbookUrl: string | null;
+}
+
+export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promise<MoodboardEmailResult> {
   const { moodboard, products, replyToEmail, replyToName = 'Trescent Lifestyles' } = options;
   
   const pdfFilepath = await generateMoodboardPDF({
@@ -102,14 +107,16 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
     ],
   };
   
-  // CC designer if homeowner chose to share
+  // Build CC list - can include designer (for homeowners) or client (for designers)
+  const ccRecipients: string[] = [];
   if (moodboard.sendToDesigner && moodboard.designerEmail) {
-    emailOptions.cc = moodboard.designerEmail;
+    ccRecipients.push(moodboard.designerEmail);
   }
-  
-  // CC client if designer chose to share
   if (moodboard.sendToClient && moodboard.clientEmail) {
-    emailOptions.cc = moodboard.clientEmail;
+    ccRecipients.push(moodboard.clientEmail);
+  }
+  if (ccRecipients.length > 0) {
+    emailOptions.cc = ccRecipients;
   }
   
   const result = await client.emails.send(emailOptions);
@@ -119,16 +126,23 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
   }
   
   console.log(`✅ Email sent successfully to ${moodboard.userEmail} (Resend ID: ${result.data.id})`);
+  
+  return {
+    pdfBase64,
+    flipbookUrl,
+  };
 }
 
 interface InternalNotificationOptions {
   moodboard: Moodboard;
   products: MoodboardItem[];
   recipientEmails: string[];
+  pdfBase64?: string;
+  flipbookUrl?: string | null;
 }
 
 export async function sendInternalTeamNotification(options: InternalNotificationOptions): Promise<void> {
-  const { moodboard, products, recipientEmails } = options;
+  const { moodboard, products, recipientEmails, pdfBase64, flipbookUrl } = options;
   
   if (!recipientEmails || recipientEmails.length === 0) {
     console.log('[Internal Email] No team recipients configured, skipping notification');
@@ -142,14 +156,27 @@ export async function sendInternalTeamNotification(options: InternalNotification
   
   const subject = `🔔 New Lead: ${moodboard.userName} (${leadType}) - ${products.length} Products`;
   
-  const htmlContent = generateInternalEmailHTML(moodboard, products);
+  const htmlContent = generateInternalEmailHTML(moodboard, products, flipbookUrl);
   
-  const result = await client.emails.send({
+  const emailOptions: any = {
     from: fromEmail,
     to: recipientEmails,
     subject,
     html: htmlContent,
-  });
+  };
+  
+  // Attach PDF if available
+  if (pdfBase64) {
+    emailOptions.attachments = [
+      {
+        filename: `Moodboard-${moodboard.userName.replace(/\s+/g, '-')}-${Date.now()}.pdf`,
+        content: pdfBase64,
+        content_type: 'application/pdf',
+      },
+    ];
+  }
+  
+  const result = await client.emails.send(emailOptions);
   
   if (!result.data?.id) {
     throw new Error(`Internal email delivery failed: ${JSON.stringify(result.error || 'Unknown error')}`);
@@ -158,7 +185,7 @@ export async function sendInternalTeamNotification(options: InternalNotification
   console.log(`✅ Internal team notification sent to ${recipientEmails.join(', ')} (Resend ID: ${result.data.id})`);
 }
 
-function generateInternalEmailHTML(moodboard: Moodboard, products: MoodboardItem[]): string {
+function generateInternalEmailHTML(moodboard: Moodboard, products: MoodboardItem[], flipbookUrl?: string | null): string {
   const isDesigner = moodboard.userType === 'designer';
   const submittedAt = new Date().toLocaleString('en-IN', { 
     dateStyle: 'full', 
@@ -391,6 +418,18 @@ function generateInternalEmailHTML(moodboard: Moodboard, products: MoodboardItem
               </table>
             </td>
           </tr>
+          
+          ${flipbookUrl ? `
+          <!-- Flipbook Link -->
+          <tr>
+            <td style="padding: 24px 40px; text-align: center; border-top: 1px solid rgba(0, 200, 255, 0.1);">
+              <h2 style="margin: 0 0 16px 0; font-size: 16px; color: #E2E8F0; font-weight: 500;">📖 Interactive Flipbook</h2>
+              <p style="margin: 0 0 16px 0; font-size: 13px; color: #94A3B8;">View the moodboard as an interactive magazine-style flipbook:</p>
+              <a href="${flipbookUrl}" style="display: inline-block; background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); color: #0A1120; padding: 12px 32px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; letter-spacing: 0.5px;">View Flipbook</a>
+              <p style="margin: 16px 0 0 0; font-size: 11px; color: #64748B; word-break: break-all;">${flipbookUrl}</p>
+            </td>
+          </tr>
+          ` : ''}
           
           <!-- Footer -->
           <tr>
