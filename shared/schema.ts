@@ -147,6 +147,8 @@ export const moodboards = pgTable("moodboards", {
   
   // Client/Project Info (for designers)
   clientName: text("client_name"),
+  clientEmail: text("client_email"),
+  sendToClient: boolean("send_to_client").default(false),
   projectName: text("project_name"),
   projectLocation: text("project_location"),
   projectDetails: text("project_details"),

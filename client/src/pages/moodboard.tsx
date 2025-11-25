@@ -29,7 +29,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Search, Plus, Trash2, Save, Share2, Sparkles, X, Download, Building2, Home, Eye, BookOpen } from "lucide-react";
+import { Search, Plus, Trash2, Save, Share2, Sparkles, X, Download, Building2, Home, Eye, BookOpen, Mail } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 
 // MoodboardItem type for tracking selected finishes
@@ -81,8 +82,10 @@ export default function Moodboard() {
     }
   }, [saveStep]);
   
-  // Client/Project personalization fields
+  // Client/Project personalization fields (for designers)
   const [clientName, setClientName] = useState("");
+  const [clientEmail, setClientEmail] = useState("");
+  const [sendToClient, setSendToClient] = useState(false);
   const [projectName, setProjectName] = useState("");
   const [projectLocation, setProjectLocation] = useState("");
   const [projectDetails, setProjectDetails] = useState("");
@@ -171,7 +174,11 @@ export default function Moodboard() {
       
       let message = "";
       if (userType === "designer") {
-        message = `Perfect! Your client's moodboard for ${projectName || "this project"} has been saved. A magazine-style PDF proposal will be emailed to both you and ${clientName || "your client"}.`;
+        if (sendToClient && clientEmail) {
+          message = `Perfect! Your client's moodboard for ${projectName || "this project"} has been saved and sent to both you and ${clientName || "your client"} at ${clientEmail}.`;
+        } else {
+          message = `Perfect! Your client's moodboard for ${projectName || "this project"} has been saved and sent to your email.`;
+        }
       } else if (sendToDesigner && designerEmail) {
         message = `Thank you! Your moodboard has been saved and sent to both you and your designer ${designerName ? designerName + ' ' : ''}at ${designerEmail}.`;
       } else {
@@ -191,6 +198,8 @@ export default function Moodboard() {
       setDesignerEmail("");
       setDesignerName("");
       setClientName("");
+      setClientEmail("");
+      setSendToClient(false);
       setProjectName("");
       setProjectLocation("");
       setProjectDetails("");
@@ -300,6 +309,8 @@ export default function Moodboard() {
       userEmail,
       userType,
       clientName: effectiveClientName || null,
+      clientEmail: userType === "designer" && sendToClient ? clientEmail || null : null,
+      sendToClient: userType === "designer" ? sendToClient : false,
       projectName: projectName || null,
       projectLocation: projectLocation || null,
       projectDetails: projectDetails || null,
@@ -753,6 +764,40 @@ export default function Moodboard() {
                     />
                   </div>
                   
+                  {/* Send copy to client toggle */}
+                  <div className="flex items-center justify-between p-3 bg-primary/5 border border-primary/20 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <Mail className="w-4 h-4 text-primary" />
+                      <Label htmlFor="send-to-client" className="text-sm text-foreground cursor-pointer">
+                        Send a copy to my client
+                      </Label>
+                    </div>
+                    <Switch
+                      id="send-to-client"
+                      checked={sendToClient}
+                      onCheckedChange={setSendToClient}
+                      data-testid="switch-send-to-client"
+                    />
+                  </div>
+                  
+                  {/* Client email field - shown when sendToClient is true */}
+                  {sendToClient && (
+                    <div className="space-y-3 p-3 bg-muted/30 rounded-lg border border-border/40">
+                      <div>
+                        <Label htmlFor="client-email" className="text-xs text-muted-foreground">Client Email *</Label>
+                        <Input
+                          id="client-email"
+                          type="email"
+                          value={clientEmail}
+                          onChange={(e) => setClientEmail(e.target.value)}
+                          placeholder="client@email.com"
+                          className="mt-1"
+                          data-testid="input-client-email"
+                        />
+                      </div>
+                    </div>
+                  )}
+                  
                   <div>
                     <Label htmlFor="project-name" className="text-xs text-muted-foreground">Project Name *</Label>
                     <Input
@@ -877,7 +922,8 @@ export default function Moodboard() {
                     !userEmail || 
                     !userName || 
                     !userType ||
-                    (userType === "designer" && (!clientName || !projectName))
+                    (userType === "designer" && (!clientName || !projectName)) ||
+                    (userType === "designer" && sendToClient && !clientEmail)
                   }
                   data-testid="button-next-step"
                 >

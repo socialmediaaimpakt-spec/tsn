@@ -102,8 +102,14 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
     ],
   };
   
+  // CC designer if homeowner chose to share
   if (moodboard.sendToDesigner && moodboard.designerEmail) {
     emailOptions.cc = moodboard.designerEmail;
+  }
+  
+  // CC client if designer chose to share
+  if (moodboard.sendToClient && moodboard.clientEmail) {
+    emailOptions.cc = moodboard.clientEmail;
   }
   
   const result = await client.emails.send(emailOptions);
@@ -205,6 +211,15 @@ function generateInternalEmailHTML(moodboard: Moodboard, products: MoodboardItem
     <tr>
       <td style="padding: 8px 16px; color: #94A3B8; font-size: 13px; vertical-align: top;">Project Details</td>
       <td style="padding: 8px 16px; color: #E2E8F0; font-size: 13px;">${moodboard.projectDetails}</td>
+    </tr>` : ''}
+    ${moodboard.clientEmail ? `
+    <tr>
+      <td style="padding: 8px 16px; color: #94A3B8; font-size: 13px; border-bottom: 1px solid rgba(0, 200, 255, 0.1);">Client Email</td>
+      <td style="padding: 8px 16px; color: #E2E8F0; font-size: 13px; border-bottom: 1px solid rgba(0, 200, 255, 0.1);"><a href="mailto:${moodboard.clientEmail}" style="color: #00C8FF;">${moodboard.clientEmail}</a></td>
+    </tr>
+    <tr>
+      <td style="padding: 8px 16px; color: #94A3B8; font-size: 13px; border-bottom: 1px solid rgba(0, 200, 255, 0.1);">Client CC'd</td>
+      <td style="padding: 8px 16px; color: ${moodboard.sendToClient ? '#10B981' : '#64748B'}; font-size: 13px; border-bottom: 1px solid rgba(0, 200, 255, 0.1);">${moodboard.sendToClient ? 'Yes - Client received copy' : 'No - Not copied on email'}</td>
     </tr>` : ''}
   ` : `
     <tr>
