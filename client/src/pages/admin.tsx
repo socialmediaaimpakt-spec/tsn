@@ -12,12 +12,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles, FileDown, Settings, Mail, LayoutDashboard } from "lucide-react";
+import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles, FileDown, Settings, Mail, LayoutDashboard, LogOut } from "lucide-react";
 import GlassNavbar from "@/components/GlassNavbar";
 import AmbientBackground from "@/components/AmbientBackground";
 import VariantManager from "@/components/VariantManager";
 import MagazineTemplateEditor from "@/components/MagazineTemplateEditor";
 import CMSPanel from "@/components/CMSPanel";
+import AdminLogin from "@/components/AdminLogin";
 
 const productCategories = [
   "Lighting Control",
@@ -265,6 +266,39 @@ export default function Admin() {
       });
     }
   });
+
+  // Auth status check
+  const { data: authStatus, isLoading: authLoading, refetch: refetchAuth } = useQuery<{ isAdmin: boolean }>({
+    queryKey: ["/api/auth/status"],
+  });
+  
+  // Logout mutation
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/auth/logout", {});
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/status"] });
+      toast({
+        title: "Logged out",
+        description: "You have been logged out successfully.",
+      });
+    },
+  });
+  
+  // Show login screen if not authenticated
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-pulse text-muted-foreground">Loading...</div>
+      </div>
+    );
+  }
+  
+  if (!authStatus?.isAdmin) {
+    return <AdminLogin onLoginSuccess={() => refetchAuth()} />;
+  }
 
   const toggleProductSelection = (productId: string) => {
     setSelectedProductIds(prev => {
@@ -918,10 +952,21 @@ export default function Admin() {
                 <h1 className="text-4xl font-light mb-2 text-foreground">Product Management</h1>
                 <p className="text-muted-foreground">Manage your moodboard product catalog and image library</p>
               </div>
-              <Button onClick={() => setShowCreateDialog(true)} data-testid="button-create-product">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Product
-              </Button>
+              <div className="flex items-center gap-3">
+                <Button onClick={() => setShowCreateDialog(true)} data-testid="button-create-product">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Product
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => logoutMutation.mutate()}
+                  disabled={logoutMutation.isPending}
+                  data-testid="button-logout"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  {logoutMutation.isPending ? "Logging out..." : "Logout"}
+                </Button>
+              </div>
             </div>
 
             {/* Tabs for Products, Image Library, Magazine Templates, and PDF Downloads */}

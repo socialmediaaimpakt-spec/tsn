@@ -66,6 +66,15 @@ const upload = multer({
   }
 });
 
+// Admin authentication middleware
+function requireAdmin(req: express.Request, res: express.Response, next: express.NextFunction) {
+  if (req.session?.isAdmin) {
+    next();
+  } else {
+    res.status(401).json({ error: "Unauthorized - Admin login required" });
+  }
+}
+
 // Helper function to recursively scan directory for image files
 async function scanDirectoryForImages(dir: string, baseDir: string): Promise<string[]> {
   const fs = await import("fs/promises");
@@ -93,8 +102,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve static files from attached_assets
   app.use('/attached_assets', express.static(path.join(process.cwd(), 'attached_assets')));
   
+  // ============================================
+  // Admin Authentication Routes
+  // ============================================
+  
+  // Check if user is logged in as admin
+  app.get("/api/auth/status", (req, res) => {
+    res.json({ isAdmin: req.session?.isAdmin || false });
+  });
+  
+  // Admin login
+  app.post("/api/auth/login", (req, res) => {
+    const { password } = req.body;
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    
+    if (!adminPassword) {
+      console.error("ADMIN_PASSWORD environment variable not set");
+      return res.status(500).json({ error: "Admin authentication not configured" });
+    }
+    
+    if (password === adminPassword) {
+      req.session.isAdmin = true;
+      res.json({ success: true, message: "Logged in successfully" });
+    } else {
+      res.status(401).json({ error: "Invalid password" });
+    }
+  });
+  
+  // Admin logout
+  app.post("/api/auth/logout", (req, res) => {
+    req.session.isAdmin = false;
+    req.session.destroy((err) => {
+      if (err) {
+        console.error("Error destroying session:", err);
+      }
+      res.json({ success: true, message: "Logged out successfully" });
+    });
+  });
+  
   // Test endpoint for share email templates (admin only)
-  app.post("/api/test-share-emails", async (req, res) => {
+  app.post("/api/test-share-emails", requireAdmin, async (req, res) => {
     try {
       const { email } = req.body;
       if (!email) {

@@ -6,8 +6,17 @@ import express, {
   Response,
   NextFunction,
 } from "express";
+import session from "express-session";
+import MemoryStore from "memorystore";
 
 import { registerRoutes } from "./routes";
+
+// Extend session with admin auth
+declare module 'express-session' {
+  interface SessionData {
+    isAdmin: boolean;
+  }
+}
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -21,6 +30,24 @@ export function log(message: string, source = "express") {
 }
 
 export const app = express();
+
+// Session store for production use
+const MemoryStoreSession = MemoryStore(session);
+
+// Configure session middleware
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'trescent-admin-secret-change-in-production',
+  resave: false,
+  saveUninitialized: false,
+  store: new MemoryStoreSession({
+    checkPeriod: 86400000 // prune expired entries every 24h
+  }),
+  cookie: {
+    secure: process.env.NODE_ENV === 'production',
+    httpOnly: true,
+    maxAge: 24 * 60 * 60 * 1000 // 24 hours
+  }
+}));
 
 declare module 'http' {
   interface IncomingMessage {
