@@ -454,36 +454,40 @@ function generateMoodboardHTML(
           .lifestyle-page {
             page-break-before: always;
             width: 100%;
-            height: calc(297mm - 80px);
-            position: relative;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
             overflow: hidden;
-            padding: 25px 35px 0 35px;
+            padding: 0;
             margin: 0;
             background: #0A1120;
-            display: flex;
-            flex-direction: column;
           }
           
           .lifestyle-image {
             width: 100%;
-            flex: 1;
-            object-fit: contain;
+            height: 100%;
+            object-fit: cover;
             object-position: center;
             display: block;
-            max-height: calc(297mm - 160px);
           }
           
           .lifestyle-caption {
-            margin-top: 16px;
-            background: rgba(10, 17, 32, 0.9);
+            position: absolute;
+            bottom: 60px;
+            left: 30px;
+            right: 30px;
+            background: rgba(10, 17, 32, 0.85);
             backdrop-filter: blur(20px);
-            border: 1px solid rgba(0, 200, 255, 0.4);
-            border-radius: 12px;
-            padding: 16px 24px;
+            border: 1px solid rgba(0, 200, 255, 0.3);
+            border-radius: 10px;
+            padding: 14px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
           }
           
           .lifestyle-product-name {
@@ -1139,25 +1143,25 @@ function generateMagazineHTML(
               return product.lifestyleImageDataUris.map((lifestyleImg: string) => {
                 lifestylePageIndex++;
                 return `
-                <div class="page" style="position: relative;">
+                <div class="page" style="position: relative; overflow: hidden;">
                   <div class="lifestyle-page">
                     <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" class="lifestyle-image" />
                     <div class="lifestyle-caption">
                       <div class="lifestyle-product-name">${product.name}</div>
                       <div class="lifestyle-brand">${product.brand}</div>
                     </div>
-                  </div>
-                  <div class="cover-footer">
-                    <div class="footer-left">
-                      <span>${formatDateFooter()}</span>
-                    </div>
-                    <div class="footer-center">
-                      ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
-                    </div>
-                    <div class="footer-right">
-                      <span>Trescent Lifestyles</span>
-                      <span style="color: #475569;">•</span>
-                      <span style="color: #00C8FF;">Powered by AURA</span>
+                    <div class="cover-footer" style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(10,17,32,0.95) 0%, rgba(10,17,32,0.7) 70%, transparent 100%); padding: 20px 30px 15px;">
+                      <div class="footer-left">
+                        <span>${formatDateFooter()}</span>
+                      </div>
+                      <div class="footer-center">
+                        ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
+                      </div>
+                      <div class="footer-right">
+                        <span>Trescent Lifestyles</span>
+                        <span style="color: #475569;">•</span>
+                        <span style="color: #00C8FF;">Powered by AURA</span>
+                      </div>
                     </div>
                   </div>
                 </div>

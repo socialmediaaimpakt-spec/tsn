@@ -1011,6 +1011,61 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
+  // Admin endpoint: Regenerate PDF for a moodboard (used for development/testing)
+  app.post("/api/regenerate-pdf/:token", async (req, res) => {
+    try {
+      const { token } = req.params;
+      
+      // Validate token format
+      if (!token || !/^[a-zA-Z0-9_-]+$/.test(token)) {
+        return res.status(400).json({ error: "Invalid token format" });
+      }
+      
+      // Get moodboard by share token
+      const moodboard = await storage.getMoodboardByShareToken(token);
+      if (!moodboard) {
+        return res.status(404).json({ error: "Moodboard not found" });
+      }
+      
+      // Get product data from moodboard
+      const items = (moodboard.items as any[]) || [];
+      const productsWithVariants = [];
+      
+      for (const item of items) {
+        if (!item || !item.productId) continue;
+        const product = await storage.getProduct(item.productId);
+        if (product) {
+          productsWithVariants.push({
+            ...product,
+            selectedImageIndex: item.selectedImageIndex || 0
+          });
+        }
+      }
+      
+      // Import and call PDF generator
+      const { generateMoodboardPDF } = await import('./pdf-generator');
+      const pdfPath = await generateMoodboardPDF({
+        products: productsWithVariants,
+        userName: moodboard.userName || undefined,
+        userEmail: moodboard.userEmail || undefined,
+        clientName: moodboard.clientName || undefined,
+        projectName: moodboard.projectName || undefined,
+        projectLocation: moodboard.projectLocation || undefined,
+        layoutStyle: (moodboard.layoutStyle as 'standard' | 'magazine') || 'magazine',
+        shareToken: token
+      });
+      
+      res.json({ 
+        success: true, 
+        message: "PDF regenerated successfully",
+        pdfPath 
+      });
+    } catch (error: any) {
+      console.error("Error regenerating PDF:", error);
+      res.status(500).json({ error: error.message || "Failed to regenerate PDF" });
+    }
+  });
+  
   // Note: GET/PATCH/DELETE endpoints for moodboards are intentionally not exposed to prevent PII exposure
   // AURA backend business intelligence platform accesses the database directly to:
   // - Process moodboards (generate PDFs, send emails with attachments)
