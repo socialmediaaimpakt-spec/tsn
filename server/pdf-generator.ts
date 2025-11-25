@@ -455,39 +455,38 @@ function generateMoodboardHTML(
             page-break-before: always;
             width: 100%;
             height: 100%;
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            position: relative;
             overflow: hidden;
             padding: 0;
             margin: 0;
             background: #0A1120;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
           }
           
           .lifestyle-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+            max-width: 100%;
+            max-height: calc(100% - 100px);
+            object-fit: contain;
             object-position: center;
             display: block;
           }
           
           .lifestyle-caption {
             position: absolute;
-            bottom: 60px;
+            bottom: 50px;
             left: 30px;
             right: 30px;
-            background: rgba(10, 17, 32, 0.85);
+            background: rgba(10, 17, 32, 0.9);
             backdrop-filter: blur(20px);
             border: 1px solid rgba(0, 200, 255, 0.3);
             border-radius: 10px;
-            padding: 14px 20px;
+            padding: 12px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
           }
           
           .lifestyle-product-name {
