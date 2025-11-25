@@ -174,7 +174,7 @@ export default function Moodboard() {
       } else if (sendToDesigner) {
         message = `Thank you! Your moodboard has been saved and will be shared with ${designerName} at ${designerEmail}. Our AURA team will send you both a professional PDF proposal and coordinate next steps.`;
       } else {
-        message = `Thank you! Your moodboard and project details have been received. Our AURA team will create a personalized PDF proposal and email it to ${userEmail} within 24 hours.`;
+        message = `Thank you! Your moodboard and project details have been received. Please get in touch with us for any further information at sales-team@trescent.in`;
       }
       
       setSuccessMessage(message);
