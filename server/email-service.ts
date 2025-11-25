@@ -17,6 +17,7 @@ interface EmailMoodboardOptions {
 export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promise<void> {
   const { moodboard, products, replyToEmail, replyToName = 'Trescent Lifestyles' } = options;
   
+  // Generate PDF with share token filename for flipbook access
   const pdfFilepath = await generateMoodboardPDF({
     products,
     userName: moodboard.userName,
@@ -24,6 +25,8 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
     clientName: moodboard.clientName || undefined,
     projectName: moodboard.projectName || undefined,
     projectLocation: moodboard.projectLocation || undefined,
+    layoutStyle: 'magazine', // Always use magazine style for email PDFs
+    shareToken: moodboard.shareToken || undefined, // Enable flipbook access
   });
 
   if (!fs.existsSync(pdfFilepath)) {
@@ -44,7 +47,15 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
     ? `AURA: Your Personalized Moodboard for ${moodboard.projectName || 'Your Project'}`
     : `AURA: Your Luxury Smart Home Moodboard`;
   
-  const htmlContent = generateEmailHTML(moodboard, isDesigner);
+  // Generate flipbook URL (using REPLIT_DEV_DOMAIN or fallback)
+  const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+    ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+    : 'https://trescentlifestyles.com';
+  const flipbookUrl = moodboard.shareToken 
+    ? `${baseUrl}/view/${moodboard.shareToken}`
+    : null;
+  
+  const htmlContent = generateEmailHTML(moodboard, isDesigner, flipbookUrl);
   
   const emailOptions: any = {
     from: fromEmail,
@@ -73,12 +84,28 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
   console.log(`✅ Email sent successfully to ${moodboard.userEmail} (Resend ID: ${result.data.id})`);
 }
 
-function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean): string {
+function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean, flipbookUrl: string | null): string {
   const greeting = `Hello ${moodboard.userName},`;
   
   const projectDetails = isDesigner && moodboard.projectName
     ? `<p style="color: #64748B; margin: 16px 0;">Project: <strong style="color: #E2E8F0;">${moodboard.projectName}</strong>${moodboard.projectLocation ? ` | ${moodboard.projectLocation}` : ''}</p>`
     : '';
+  
+  // Flipbook viewer button (if share token available)
+  const flipbookButton = flipbookUrl ? `
+    <table cellpadding="0" cellspacing="0" style="margin: 24px 0;">
+      <tr>
+        <td style="background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 14px 32px; box-shadow: 0 4px 16px rgba(0, 200, 255, 0.3);">
+          <a href="${flipbookUrl}" style="color: #0A1120; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
+            View Interactive Flipbook
+          </a>
+        </td>
+      </tr>
+    </table>
+    <p style="margin: 0 0 16px; font-size: 13px; color: #64748B; text-align: center;">
+      Or download the PDF attached to this email
+    </p>
+  ` : '';
   
   return `
     <!DOCTYPE html>
@@ -115,11 +142,13 @@ function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean): string {
                 I'll be analyzing your preferences and coordinating with our design team to provide tailored recommendations. Expect to hear from me within 24 hours with insights specific to your project.
               </p>
               
+              ${flipbookButton}
+              
               <!-- CTA Button -->
               <table cellpadding="0" cellspacing="0" style="margin: 32px 0;">
                 <tr>
-                  <td style="background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 14px 32px; box-shadow: 0 4px 16px rgba(0, 200, 255, 0.3);">
-                    <a href="mailto:sales-team@trescent.in?subject=Re: My Trescent Moodboard" style="color: #0A1120; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
+                  <td style="background: rgba(0, 200, 255, 0.1); border: 1px solid rgba(0, 200, 255, 0.3); border-radius: 8px; padding: 14px 32px;">
+                    <a href="mailto:sales-team@trescent.in?subject=Re: My Trescent Moodboard" style="color: #00C8FF; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
                       Questions? Reply to this email
                     </a>
                   </td>

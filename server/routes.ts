@@ -1016,6 +1016,71 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   // - Process moodboards (generate PDFs, send emails with attachments)
   // - Manage CRM (create Firms from designers, create Leads from homeowners)
   // - Update lead status, add notes, track follow-ups
+
+  // Public route: Serve PDF by share token (for flipbook viewer and downloads)
+  // Security: Only serves PDFs that have a corresponding moodboard with matching share token
+  app.get("/api/pdf/:token", async (req, res) => {
+    try {
+      const { token } = req.params;
+      
+      // Verify the share token exists in the database
+      const moodboard = await storage.getMoodboardByShareToken(token);
+      if (!moodboard) {
+        return res.status(404).json({ error: "PDF not found" });
+      }
+      
+      // Construct the PDF file path
+      const pdfPath = path.join(process.cwd(), 'private', 'moodboard-pdfs', `moodboard-${token}.pdf`);
+      
+      // Check if PDF file exists
+      if (!fs.existsSync(pdfPath)) {
+        return res.status(404).json({ error: "PDF not yet generated" });
+      }
+      
+      // Serve the PDF with appropriate headers
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename="moodboard-${moodboard.projectName || token}.pdf"`);
+      
+      // Stream the PDF file
+      const stream = fs.createReadStream(pdfPath);
+      stream.pipe(res);
+    } catch (error: any) {
+      console.error("Error serving PDF:", error);
+      res.status(500).json({ error: error.message || "Failed to serve PDF" });
+    }
+  });
+
+  // Public route: Download PDF by share token
+  app.get("/api/pdf/:token/download", async (req, res) => {
+    try {
+      const { token } = req.params;
+      
+      // Verify the share token exists in the database
+      const moodboard = await storage.getMoodboardByShareToken(token);
+      if (!moodboard) {
+        return res.status(404).json({ error: "PDF not found" });
+      }
+      
+      // Construct the PDF file path
+      const pdfPath = path.join(process.cwd(), 'private', 'moodboard-pdfs', `moodboard-${token}.pdf`);
+      
+      // Check if PDF file exists
+      if (!fs.existsSync(pdfPath)) {
+        return res.status(404).json({ error: "PDF not yet generated" });
+      }
+      
+      // Sanitize project name for filename
+      const safeName = (moodboard.projectName || 'moodboard')
+        .replace(/[^a-zA-Z0-9-_\s]/g, '')
+        .replace(/\s+/g, '-')
+        .toLowerCase();
+      
+      res.download(pdfPath, `${safeName}-selection.pdf`);
+    } catch (error: any) {
+      console.error("Error downloading PDF:", error);
+      res.status(500).json({ error: error.message || "Failed to download PDF" });
+    }
+  });
   
   // Moodboard Presentation routes (admin only - for magazine template authoring)
   app.get("/api/moodboards", async (req, res) => {

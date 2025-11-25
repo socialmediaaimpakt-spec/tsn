@@ -16,6 +16,7 @@ interface PDFGeneratorOptions {
   projectName?: string;
   projectLocation?: string;
   layoutStyle?: 'standard' | 'magazine';
+  shareToken?: string; // Optional: if provided, saves PDF with this token for flipbook access
 }
 
 async function imageToDataUri(imagePath: string): Promise<string> {
@@ -77,7 +78,7 @@ async function imageToDataUri(imagePath: string): Promise<string> {
 }
 
 export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promise<string> {
-  const { products, userName, userEmail, clientName, projectName, projectLocation, layoutStyle = 'standard' } = options;
+  const { products, userName, userEmail, clientName, projectName, projectLocation, layoutStyle = 'standard', shareToken } = options;
 
   // Convert all product images to data URIs
   // Note: Frontend flattens variant images before sending, so images array contains all variants
@@ -139,8 +140,11 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
       fs.mkdirSync(pdfDir, { recursive: true });
     }
 
-    const timestamp = Date.now();
-    const filename = `moodboard-${timestamp}.pdf`;
+    // Use share token for filename if provided (enables flipbook access)
+    // Otherwise fall back to timestamp-based naming
+    const filename = shareToken 
+      ? `moodboard-${shareToken}.pdf`
+      : `moodboard-${Date.now()}.pdf`;
     const filepath = path.join(pdfDir, filename);
 
     await page.pdf({
