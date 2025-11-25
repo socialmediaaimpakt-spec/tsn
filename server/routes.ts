@@ -13,7 +13,7 @@ import sharp from "sharp";
 import { scrapeProductPage } from "./scraper";
 import { extractProductDataFromPDF } from "./pdf-extractor";
 import multer from "multer";
-import { sendMoodboardEmail, sendInternalTeamNotification } from "./email-service";
+import { sendMoodboardEmail, sendInternalTeamNotification, sendTestShareEmails } from "./email-service";
 import { prepareAURACRMData, sendToAURACRM } from "./aura-integration";
 import crypto from "crypto";
 
@@ -92,6 +92,27 @@ async function scanDirectoryForImages(dir: string, baseDir: string): Promise<str
 export async function registerRoutes(app: Express): Promise<Server> {
   // Serve static files from attached_assets
   app.use('/attached_assets', express.static(path.join(process.cwd(), 'attached_assets')));
+  
+  // Test endpoint for share email templates (admin only)
+  app.post("/api/test-share-emails", async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ error: "Email address required" });
+      }
+      
+      const result = await sendTestShareEmails(email);
+      res.json({ 
+        success: true, 
+        message: `Test emails sent to ${email}`,
+        ...result 
+      });
+    } catch (error: any) {
+      console.error("Test email error:", error);
+      res.status(500).json({ error: error.message || "Failed to send test emails" });
+    }
+  });
+  
   // AI-powered showcase search
   app.post("/api/showcase/search", async (req, res) => {
     try {

@@ -811,3 +811,122 @@ function generateClientNotificationHTML(moodboard: Moodboard, flipbookUrl: strin
     </html>
   `;
 }
+
+// Test function to send sample emails for both share scenarios
+export async function sendTestShareEmails(recipientEmail: string): Promise<{ designerEmailSent: boolean; clientEmailSent: boolean }> {
+  const { client, fromEmail } = await getUncachableResendClient();
+  
+  // Sample moodboard data for testing - homeowner scenario
+  const homeownerMoodboard = {
+    id: 'test-homeowner-001',
+    userName: 'Priya Sharma',
+    userEmail: 'priya.sharma@example.com',
+    userType: 'homeowner',
+    propertyType: 'Luxury Penthouse',
+    propertySize: '5000+ sq ft',
+    budgetRange: '₹1 Crore+',
+    projectTimeline: 'Within 6 months',
+    primaryInterests: ['Lighting Control', 'Home Theater', 'Audio Systems'],
+    designerName: 'Rahul Kapoor',
+    designerEmail: recipientEmail,
+    sendToDesigner: true,
+    clientName: null,
+    projectName: null,
+    projectLocation: null,
+    projectDetails: null,
+    productData: null,
+    productIds: [],
+    layoutStyle: 'magazine',
+    shareToken: 'test-token-123',
+    flipbookUrl: null,
+    pdfUrl: null,
+    auraProcessed: false,
+    auraProcessedAt: null,
+    crmStatus: null,
+    crmNotes: null,
+    clientEmail: null,
+    sendToClient: false,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  } as unknown as Moodboard;
+  
+  const sampleFlipbookUrl = 'https://heyzine.com/flip-book/example-flipbook';
+  
+  let designerEmailSent = false;
+  let clientEmailSent = false;
+  
+  // Test 1: Designer notification (homeowner shares with designer)
+  try {
+    const designerSubject = `[TEST] ${homeownerMoodboard.userName} shared their Smart Home Moodboard with you`;
+    const designerHtml = generateDesignerNotificationHTML(homeownerMoodboard, sampleFlipbookUrl, true);
+    
+    const designerResult = await client.emails.send({
+      from: fromEmail,
+      to: recipientEmail,
+      subject: designerSubject,
+      html: designerHtml,
+    });
+    
+    if (designerResult.data?.id) {
+      console.log(`✅ Test designer email sent to ${recipientEmail} (Resend ID: ${designerResult.data.id})`);
+      designerEmailSent = true;
+    }
+  } catch (error) {
+    console.error('Failed to send test designer email:', error);
+  }
+  
+  // Test 2: Client notification (designer shares with client)
+  const designerMoodboard = {
+    id: 'test-designer-001',
+    userName: 'Rahul Kapoor',
+    userEmail: 'rahul@designstudio.com',
+    userType: 'designer',
+    clientName: 'Priya Sharma',
+    clientEmail: recipientEmail,
+    projectName: 'Sharma Residence - Smart Living',
+    projectLocation: 'Bandra West, Mumbai',
+    sendToClient: true,
+    sendToDesigner: false,
+    designerName: null,
+    designerEmail: null,
+    propertyType: null,
+    propertySize: null,
+    budgetRange: null,
+    projectTimeline: null,
+    primaryInterests: null,
+    projectDetails: null,
+    productData: null,
+    productIds: [],
+    layoutStyle: 'magazine',
+    shareToken: 'test-token-456',
+    flipbookUrl: null,
+    pdfUrl: null,
+    auraProcessed: false,
+    auraProcessedAt: null,
+    crmStatus: null,
+    crmNotes: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  } as unknown as Moodboard;
+  
+  try {
+    const clientSubject = `[TEST] ${designerMoodboard.userName} shared a Moodboard for ${designerMoodboard.projectName}`;
+    const clientHtml = generateClientNotificationHTML(designerMoodboard, sampleFlipbookUrl, true);
+    
+    const clientResult = await client.emails.send({
+      from: fromEmail,
+      to: recipientEmail,
+      subject: clientSubject,
+      html: clientHtml,
+    });
+    
+    if (clientResult.data?.id) {
+      console.log(`✅ Test client email sent to ${recipientEmail} (Resend ID: ${clientResult.data.id})`);
+      clientEmailSent = true;
+    }
+  } catch (error) {
+    console.error('Failed to send test client email:', error);
+  }
+  
+  return { designerEmailSent, clientEmailSent };
+}
