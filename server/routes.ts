@@ -1023,26 +1023,50 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     try {
       const { token } = req.params;
       
+      // Sanitize token to prevent directory traversal
+      if (!token || !/^[a-zA-Z0-9_-]+$/.test(token)) {
+        return res.status(400).json({ error: "Invalid token format" });
+      }
+      
       // Verify the share token exists in the database
       const moodboard = await storage.getMoodboardByShareToken(token);
       if (!moodboard) {
         return res.status(404).json({ error: "PDF not found" });
       }
       
-      // Construct the PDF file path
-      const pdfPath = path.join(process.cwd(), 'private', 'moodboard-pdfs', `moodboard-${token}.pdf`);
+      // Construct the PDF file path (sanitized filename)
+      const pdfDir = path.join(process.cwd(), 'private', 'moodboard-pdfs');
+      const pdfPath = path.join(pdfDir, `moodboard-${token}.pdf`);
+      
+      // Security: Ensure the resolved path is within the expected directory
+      const resolvedPath = path.resolve(pdfPath);
+      if (!resolvedPath.startsWith(path.resolve(pdfDir))) {
+        return res.status(400).json({ error: "Invalid path" });
+      }
       
       // Check if PDF file exists
       if (!fs.existsSync(pdfPath)) {
         return res.status(404).json({ error: "PDF not yet generated" });
       }
       
-      // Serve the PDF with appropriate headers
+      // Get file stats for caching and Content-Length
+      const stats = fs.statSync(pdfPath);
+      
+      // Set caching headers (cache for 1 hour, revalidate)
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `inline; filename="moodboard-${moodboard.projectName || token}.pdf"`);
+      res.setHeader('Content-Length', stats.size);
+      res.setHeader('Cache-Control', 'private, max-age=3600, must-revalidate');
+      res.setHeader('ETag', `"${stats.mtime.getTime()}-${stats.size}"`);
+      res.setHeader('Content-Disposition', `inline; filename="moodboard.pdf"`);
       
       // Stream the PDF file
       const stream = fs.createReadStream(pdfPath);
+      stream.on('error', (err) => {
+        console.error('PDF stream error:', err);
+        if (!res.headersSent) {
+          res.status(500).json({ error: "Failed to stream PDF" });
+        }
+      });
       stream.pipe(res);
     } catch (error: any) {
       console.error("Error serving PDF:", error);
@@ -1055,14 +1079,26 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     try {
       const { token } = req.params;
       
+      // Sanitize token to prevent directory traversal
+      if (!token || !/^[a-zA-Z0-9_-]+$/.test(token)) {
+        return res.status(400).json({ error: "Invalid token format" });
+      }
+      
       // Verify the share token exists in the database
       const moodboard = await storage.getMoodboardByShareToken(token);
       if (!moodboard) {
         return res.status(404).json({ error: "PDF not found" });
       }
       
-      // Construct the PDF file path
-      const pdfPath = path.join(process.cwd(), 'private', 'moodboard-pdfs', `moodboard-${token}.pdf`);
+      // Construct the PDF file path (sanitized filename)
+      const pdfDir = path.join(process.cwd(), 'private', 'moodboard-pdfs');
+      const pdfPath = path.join(pdfDir, `moodboard-${token}.pdf`);
+      
+      // Security: Ensure the resolved path is within the expected directory
+      const resolvedPath = path.resolve(pdfPath);
+      if (!resolvedPath.startsWith(path.resolve(pdfDir))) {
+        return res.status(400).json({ error: "Invalid path" });
+      }
       
       // Check if PDF file exists
       if (!fs.existsSync(pdfPath)) {

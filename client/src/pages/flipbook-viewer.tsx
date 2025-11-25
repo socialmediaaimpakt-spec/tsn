@@ -1,41 +1,42 @@
-import { useEffect, useRef, useState, forwardRef } from 'react';
+import { useEffect, useRef, useState, forwardRef, useCallback } from 'react';
 import { useRoute } from 'wouter';
-import { Document, Page, pdfjs } from 'react-pdf';
+import * as pdfjsLib from 'pdfjs-dist';
 import HTMLFlipBook from 'react-pageflip';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, Download, Loader2, AlertCircle, ZoomIn, ZoomOut } from 'lucide-react';
 
-import 'react-pdf/dist/Page/AnnotationLayer.css';
-import 'react-pdf/dist/Page/TextLayer.css';
-
 // Configure PDF.js worker
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+pdfjsLib.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
 
-// Forwarded ref page component for react-pageflip compatibility
-const PDFPageWrapper = forwardRef<HTMLDivElement, { pageNumber: number; width: number; pdfUrl: string }>(
-  ({ pageNumber, width, pdfUrl }, ref) => {
+// Page component that displays a pre-rendered image
+const FlipbookPage = forwardRef<HTMLDivElement, { imageUrl: string; width: number; pageNumber: number }>(
+  ({ imageUrl, width, pageNumber }, ref) => {
     return (
       <div 
         ref={ref} 
-        className="bg-[#0A1120] flex items-center justify-center"
+        className="bg-[#0A1120] flex items-center justify-center overflow-hidden"
         style={{ width, height: width * 1.414 }}
         data-testid={`flipbook-page-${pageNumber}`}
       >
-        <Document file={pdfUrl} loading={null}>
-          <Page 
-            pageNumber={pageNumber} 
-            width={width}
-            renderTextLayer={false}
-            renderAnnotationLayer={false}
+        {imageUrl ? (
+          <img 
+            src={imageUrl} 
+            alt={`Page ${pageNumber}`}
+            className="w-full h-full object-contain"
+            draggable={false}
           />
-        </Document>
+        ) : (
+          <div className="flex items-center justify-center w-full h-full">
+            <Loader2 className="w-8 h-8 animate-spin text-cyan-400/50" />
+          </div>
+        )}
       </div>
     );
   }
 );
 
-PDFPageWrapper.displayName = 'PDFPageWrapper';
+FlipbookPage.displayName = 'FlipbookPage';
 
 export default function FlipbookViewer() {
   const [, params] = useRoute('/view/:token');
@@ -43,14 +44,77 @@ export default function FlipbookViewer() {
   const bookRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   
-  const [numPages, setNumPages] = useState<number>(0);
+  const [pageImages, setPageImages] = useState<string[]>([]);
   const [currentPage, setCurrentPage] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadingProgress, setLoadingProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [pageWidth, setPageWidth] = useState(400);
   const [scale, setScale] = useState(1);
 
   const pdfUrl = token ? `/api/pdf/${token}` : '';
+
+  // Load and render PDF pages to images
+  useEffect(() => {
+    if (!pdfUrl) return;
+
+    const loadPdf = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        // Load the PDF document
+        const loadingTask = pdfjsLib.getDocument(pdfUrl);
+        const pdf = await loadingTask.promise;
+        
+        const numPages = pdf.numPages;
+        const images: string[] = [];
+        
+        // Render each page to canvas and convert to image
+        for (let i = 1; i <= numPages; i++) {
+          const page = await pdf.getPage(i);
+          
+          // Use higher scale for better quality
+          const renderScale = 2;
+          const viewport = page.getViewport({ scale: renderScale });
+          
+          // Create canvas
+          const canvas = document.createElement('canvas');
+          const context = canvas.getContext('2d');
+          
+          if (!context) {
+            throw new Error('Could not get canvas context');
+          }
+          
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          
+          // Render page to canvas
+          await page.render({
+            canvasContext: context,
+            viewport: viewport,
+            canvas: canvas,
+          } as any).promise;
+          
+          // Convert canvas to data URL
+          const imageUrl = canvas.toDataURL('image/jpeg', 0.9);
+          images.push(imageUrl);
+          
+          // Update loading progress
+          setLoadingProgress(Math.round((i / numPages) * 100));
+        }
+        
+        setPageImages(images);
+        setIsLoading(false);
+      } catch (err: any) {
+        console.error('PDF load error:', err);
+        setError('Failed to load PDF. The moodboard may not have been generated yet.');
+        setIsLoading(false);
+      }
+    };
+
+    loadPdf();
+  }, [pdfUrl]);
 
   // Calculate page dimensions based on container size
   useEffect(() => {
@@ -60,7 +124,6 @@ export default function FlipbookViewer() {
         const containerHeight = containerRef.current.clientHeight;
         
         // For flipbook, we show 2 pages side by side
-        // Each page should fit within half the container width
         const maxPageWidth = Math.min((containerWidth - 100) / 2, 500);
         const maxPageHeight = containerHeight - 150;
         
@@ -76,48 +139,35 @@ export default function FlipbookViewer() {
     return () => window.removeEventListener('resize', updateDimensions);
   }, [scale]);
 
-  // Handle PDF load success
-  const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
-    setNumPages(numPages);
-    setIsLoading(false);
-  };
-
-  // Handle PDF load error
-  const onDocumentLoadError = (err: Error) => {
-    console.error('PDF load error:', err);
-    setError('Failed to load PDF. The moodboard may not have been generated yet.');
-    setIsLoading(false);
-  };
-
   // Navigation handlers
-  const goToPrevPage = () => {
+  const goToPrevPage = useCallback(() => {
     if (bookRef.current) {
       bookRef.current.pageFlip().flipPrev();
     }
-  };
+  }, []);
 
-  const goToNextPage = () => {
+  const goToNextPage = useCallback(() => {
     if (bookRef.current) {
       bookRef.current.pageFlip().flipNext();
     }
-  };
+  }, []);
 
-  const onFlip = (e: any) => {
+  const onFlip = useCallback((e: any) => {
     setCurrentPage(e.data);
-  };
+  }, []);
 
   // Zoom handlers
-  const zoomIn = () => setScale(prev => Math.min(prev + 0.25, 2));
-  const zoomOut = () => setScale(prev => Math.max(prev - 0.25, 0.5));
+  const zoomIn = useCallback(() => setScale(prev => Math.min(prev + 0.25, 2)), []);
+  const zoomOut = useCallback(() => setScale(prev => Math.max(prev - 0.25, 0.5)), []);
 
   // Download handler
-  const handleDownload = () => {
+  const handleDownload = useCallback(() => {
     if (token) {
       window.open(`/api/pdf/${token}/download`, '_blank');
     }
-  };
+  }, [token]);
 
-  // Loading state
+  // Invalid token
   if (!token) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
@@ -132,6 +182,7 @@ export default function FlipbookViewer() {
     );
   }
 
+  // Error state
   if (error) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
@@ -143,6 +194,25 @@ export default function FlipbookViewer() {
             Try Again
           </Button>
         </Card>
+      </div>
+    );
+  }
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#0A1120] via-[#0D1528] to-[#0A1120] p-4">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="w-12 h-12 animate-spin text-cyan-400" />
+          <p className="text-white/70">Loading your moodboard...</p>
+          <div className="w-48 h-2 bg-white/10 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-300"
+              style={{ width: `${loadingProgress}%` }}
+            />
+          </div>
+          <p className="text-white/50 text-sm">{loadingProgress}%</p>
+        </div>
       </div>
     );
   }
@@ -204,26 +274,7 @@ export default function FlipbookViewer() {
 
       {/* Main flipbook area */}
       <main className="flex-1 flex items-center justify-center p-4 overflow-hidden">
-        {isLoading && (
-          <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-12 h-12 animate-spin text-cyan-400" />
-            <p className="text-white/70">Loading your moodboard...</p>
-          </div>
-        )}
-
-        {/* Hidden document loader to get page count */}
-        <Document 
-          file={pdfUrl} 
-          onLoadSuccess={onDocumentLoadSuccess}
-          onLoadError={onDocumentLoadError}
-          loading={null}
-          className="hidden"
-        >
-          <Page pageNumber={1} width={1} />
-        </Document>
-
-        {/* Flipbook with PDF pages */}
-        {numPages > 0 && (
+        {pageImages.length > 0 && (
           <div className="relative">
             <HTMLFlipBook
               ref={bookRef}
@@ -252,12 +303,12 @@ export default function FlipbookViewer() {
               clickEventForward={true}
               useMouseEvents={true}
             >
-              {Array.from({ length: numPages }, (_, index) => (
-                <PDFPageWrapper 
-                  key={index}
-                  pageNumber={index + 1} 
+              {pageImages.map((imageUrl, index) => (
+                <FlipbookPage 
+                  key={`page-${index}`}
+                  imageUrl={imageUrl}
                   width={pageWidth}
-                  pdfUrl={pdfUrl}
+                  pageNumber={index + 1}
                 />
               ))}
             </HTMLFlipBook>
@@ -266,39 +317,41 @@ export default function FlipbookViewer() {
       </main>
 
       {/* Navigation footer */}
-      <footer className="flex items-center justify-center gap-4 p-4 border-t border-white/10 bg-black/20 backdrop-blur-sm">
-        <Button
-          size="icon"
-          variant="ghost"
-          onClick={goToPrevPage}
-          disabled={currentPage === 0}
-          className="h-10 w-10 text-white/70 hover:text-white disabled:opacity-30"
-          data-testid="button-prev-page"
-        >
-          <ChevronLeft className="h-6 w-6" />
-        </Button>
-        
-        <div className="flex items-center gap-2 min-w-[120px] justify-center">
-          <span className="text-white/90 font-medium" data-testid="text-current-page">
-            {currentPage + 1}
-          </span>
-          <span className="text-white/50">/</span>
-          <span className="text-white/50" data-testid="text-total-pages">
-            {numPages}
-          </span>
-        </div>
-        
-        <Button
-          size="icon"
-          variant="ghost"
-          onClick={goToNextPage}
-          disabled={currentPage >= numPages - 1}
-          className="h-10 w-10 text-white/70 hover:text-white disabled:opacity-30"
-          data-testid="button-next-page"
-        >
-          <ChevronRight className="h-6 w-6" />
-        </Button>
-      </footer>
+      {pageImages.length > 0 && (
+        <footer className="flex items-center justify-center gap-4 p-4 border-t border-white/10 bg-black/20 backdrop-blur-sm">
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={goToPrevPage}
+            disabled={currentPage === 0}
+            className="h-10 w-10 text-white/70 hover:text-white disabled:opacity-30"
+            data-testid="button-prev-page"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </Button>
+          
+          <div className="flex items-center gap-2 min-w-[120px] justify-center">
+            <span className="text-white/90 font-medium" data-testid="text-current-page">
+              {currentPage + 1}
+            </span>
+            <span className="text-white/50">/</span>
+            <span className="text-white/50" data-testid="text-total-pages">
+              {pageImages.length}
+            </span>
+          </div>
+          
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={goToNextPage}
+            disabled={currentPage >= pageImages.length - 1}
+            className="h-10 w-10 text-white/70 hover:text-white disabled:opacity-30"
+            data-testid="button-next-page"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </Button>
+        </footer>
+      )}
     </div>
   );
 }
