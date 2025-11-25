@@ -93,39 +93,75 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
   
   const htmlContent = generateEmailHTML(moodboard, isDesigner, flipbookUrl, !!heyzineFlipbookUrl);
   
-  const emailOptions: any = {
+  const pdfFilename = `Trescent-Moodboard-${Date.now()}.pdf`;
+  const attachments = [
+    {
+      filename: pdfFilename,
+      content: pdfBase64,
+    },
+  ];
+  
+  // Send primary email to the submitter
+  const primaryResult = await client.emails.send({
     from: fromEmail,
     to: moodboard.userEmail,
     subject,
     html: htmlContent,
     replyTo: replyToEmail,
-    attachments: [
-      {
-        filename: `Trescent-Moodboard-${Date.now()}.pdf`,
-        content: pdfBase64,
-      },
-    ],
-  };
+    attachments,
+  });
   
-  // Build CC list - can include designer (for homeowners) or client (for designers)
-  const ccRecipients: string[] = [];
+  if (!primaryResult.data?.id) {
+    throw new Error(`Email delivery failed: ${JSON.stringify(primaryResult.error || 'Unknown error')}`);
+  }
+  
+  console.log(`✅ Email sent successfully to ${moodboard.userEmail} (Resend ID: ${primaryResult.data.id})`);
+  
+  // Send separate personalized email to designer if homeowner chose to share
   if (moodboard.sendToDesigner && moodboard.designerEmail) {
-    ccRecipients.push(moodboard.designerEmail);
+    try {
+      const designerSubject = `${moodboard.userName} shared their Smart Home Moodboard with you`;
+      const designerHtml = generateDesignerNotificationHTML(moodboard, flipbookUrl, !!heyzineFlipbookUrl);
+      
+      const designerResult = await client.emails.send({
+        from: fromEmail,
+        to: moodboard.designerEmail,
+        subject: designerSubject,
+        html: designerHtml,
+        replyTo: replyToEmail,
+        attachments,
+      });
+      
+      if (designerResult.data?.id) {
+        console.log(`✅ Designer notification sent to ${moodboard.designerEmail} (Resend ID: ${designerResult.data.id})`);
+      }
+    } catch (designerError) {
+      console.error(`⚠️ Failed to send designer notification:`, designerError);
+    }
   }
+  
+  // Send separate personalized email to client if designer chose to share
   if (moodboard.sendToClient && moodboard.clientEmail) {
-    ccRecipients.push(moodboard.clientEmail);
+    try {
+      const clientSubject = `${moodboard.userName} shared a Moodboard for ${moodboard.projectName || 'Your Project'}`;
+      const clientHtml = generateClientNotificationHTML(moodboard, flipbookUrl, !!heyzineFlipbookUrl);
+      
+      const clientResult = await client.emails.send({
+        from: fromEmail,
+        to: moodboard.clientEmail,
+        subject: clientSubject,
+        html: clientHtml,
+        replyTo: replyToEmail,
+        attachments,
+      });
+      
+      if (clientResult.data?.id) {
+        console.log(`✅ Client notification sent to ${moodboard.clientEmail} (Resend ID: ${clientResult.data.id})`);
+      }
+    } catch (clientError) {
+      console.error(`⚠️ Failed to send client notification:`, clientError);
+    }
   }
-  if (ccRecipients.length > 0) {
-    emailOptions.cc = ccRecipients;
-  }
-  
-  const result = await client.emails.send(emailOptions);
-  
-  if (!result.data?.id) {
-    throw new Error(`Email delivery failed: ${JSON.stringify(result.error || 'Unknown error')}`);
-  }
-  
-  console.log(`✅ Email sent successfully to ${moodboard.userEmail} (Resend ID: ${result.data.id})`);
   
   return {
     pdfBase64,
@@ -515,6 +551,243 @@ function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean, flipbookUr
                 Best regards,<br>
                 <strong style="color: #00C8FF;">AURA</strong><br>
                 <span style="font-size: 12px; color: #64748B;">Your AI Design Intelligence Assistant</span>
+              </p>
+            </td>
+          </tr>
+          
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 28px 40px; text-align: center; background: linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%); border-top: 1px solid rgba(0, 200, 255, 0.2);">
+              <p style="margin: 0 0 8px 0; font-size: 13px; color: #E2E8F0; font-weight: 300; line-height: 1.5;">
+                <strong style="color: #00C8FF;">Trescent Lifestyles</strong> | Architectural Intelligence
+              </p>
+              <p style="margin: 0 0 12px 0; font-size: 11px; color: #64748B; line-height: 1.5;">
+                Celebrating 20 Years of Innovation in Smart Home Design
+              </p>
+              <p style="margin: 0; font-size: 10px; color: #475569; line-height: 1.4;">
+                Powered by <strong style="color: #00C8FF;">AURA</strong> - AI-Driven Design Intelligence
+              </p>
+            </td>
+          </tr>
+        </table>
+      </body>
+    </html>
+  `;
+}
+
+// Email template for designers when a homeowner shares their moodboard with them
+function generateDesignerNotificationHTML(moodboard: Moodboard, flipbookUrl: string | null, isHeyzineFlipbook: boolean): string {
+  const designerName = moodboard.designerName || 'Designer';
+  const homeownerName = moodboard.userName;
+  
+  const flipbookButtonText = isHeyzineFlipbook 
+    ? 'View Interactive Magazine'
+    : 'View Interactive Flipbook';
+  
+  const flipbookButton = flipbookUrl ? `
+    <div style="text-align: center; margin: 32px 0;">
+      <a href="${flipbookUrl}" style="display: inline-block; background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 14px 32px; box-shadow: 0 4px 16px rgba(0, 200, 255, 0.3); color: #0A1120; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
+        ${flipbookButtonText}
+      </a>
+      <p style="margin: 16px 0 0; font-size: 13px; color: #64748B;">
+        Or download the PDF attached to this email
+      </p>
+    </div>
+  ` : '';
+  
+  return `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      </head>
+      <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0A1120 0%, #0D1528 100%); color: #E2E8F0;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 40px auto; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(0, 200, 255, 0.2); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);">
+          <!-- Header -->
+          <tr>
+            <td style="padding: 40px 40px 32px; text-align: center; background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(15, 23, 42, 0.9) 100%); border-bottom: 1px solid rgba(16, 185, 129, 0.3); position: relative;">
+              <div style="margin-bottom: 12px;">
+                <span style="display: inline-block; background: rgba(16, 185, 129, 0.15); color: #10B981; padding: 6px 16px; border-radius: 8px; font-size: 11px; font-weight: 500; letter-spacing: 0.8px; border: 1px solid rgba(16, 185, 129, 0.3); text-transform: uppercase;">Client Moodboard</span>
+              </div>
+              <h1 style="margin: 0 0 8px 0; font-size: 32px; font-weight: 300; letter-spacing: 2px; color: #E2E8F0; font-family: 'Poppins', sans-serif;">TRESCENT</h1>
+              <p style="margin: 0; font-size: 11px; color: #10B981; letter-spacing: 1px; text-transform: uppercase; font-weight: 400;">Architectural Intelligence</p>
+            </td>
+          </tr>
+          
+          <!-- Content -->
+          <tr>
+            <td style="padding: 40px;">
+              <p style="margin: 0 0 24px; font-size: 16px; color: #E2E8F0; line-height: 1.6;">Hello ${designerName},</p>
+              
+              <p style="margin: 24px 0; font-size: 15px; color: #94A3B8; line-height: 1.7;">
+                Your client <strong style="color: #10B981;">${homeownerName}</strong> has created a smart home moodboard using Trescent's AI-powered design platform and has chosen to share it with you.
+              </p>
+              
+              <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 12px; padding: 20px; margin: 24px 0;">
+                <h3 style="margin: 0 0 12px 0; font-size: 14px; color: #10B981; font-weight: 500;">Client Details</h3>
+                <table width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="padding: 4px 0; color: #64748B; font-size: 13px; width: 100px;">Name</td>
+                    <td style="padding: 4px 0; color: #E2E8F0; font-size: 13px;">${homeownerName}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 4px 0; color: #64748B; font-size: 13px;">Email</td>
+                    <td style="padding: 4px 0;"><a href="mailto:${moodboard.userEmail}" style="color: #00C8FF; font-size: 13px;">${moodboard.userEmail}</a></td>
+                  </tr>
+                  ${moodboard.propertyType ? `
+                  <tr>
+                    <td style="padding: 4px 0; color: #64748B; font-size: 13px;">Property</td>
+                    <td style="padding: 4px 0; color: #E2E8F0; font-size: 13px;">${moodboard.propertyType}</td>
+                  </tr>` : ''}
+                  ${moodboard.budgetRange ? `
+                  <tr>
+                    <td style="padding: 4px 0; color: #64748B; font-size: 13px;">Budget</td>
+                    <td style="padding: 4px 0; color: #10B981; font-size: 13px; font-weight: 500;">${moodboard.budgetRange}</td>
+                  </tr>` : ''}
+                  ${moodboard.projectTimeline ? `
+                  <tr>
+                    <td style="padding: 4px 0; color: #64748B; font-size: 13px;">Timeline</td>
+                    <td style="padding: 4px 0; color: #E2E8F0; font-size: 13px;">${moodboard.projectTimeline}</td>
+                  </tr>` : ''}
+                </table>
+              </div>
+              
+              <p style="margin: 24px 0; font-size: 15px; color: #94A3B8; line-height: 1.7;">
+                The moodboard showcases their smart home product preferences, including lighting control, audio systems, and automation solutions. This is an excellent opportunity to discuss how these technologies can be integrated into your design.
+              </p>
+              
+              ${flipbookButton}
+              
+              <p style="margin: 24px 0; font-size: 14px; color: #64748B; line-height: 1.7; background: rgba(0, 200, 255, 0.05); border-radius: 8px; padding: 16px; border-left: 3px solid #00C8FF;">
+                <strong style="color: #00C8FF;">Partnership Note:</strong> As a design professional, you may be interested in Trescent's trade program. Reply to this email for exclusive pricing and specification support.
+              </p>
+              
+              <!-- CTA Button -->
+              <div style="text-align: center; margin: 32px 0;">
+                <a href="mailto:${moodboard.userEmail}?subject=Re: Your Trescent Smart Home Moodboard" style="display: inline-block; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 14px 32px; color: #10B981; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
+                  Contact Your Client
+                </a>
+              </div>
+              
+              <p style="margin: 32px 0 0; font-size: 14px; color: #64748B; line-height: 1.6;">
+                Best regards,<br>
+                <strong style="color: #00C8FF;">AURA</strong><br>
+                <span style="font-size: 12px; color: #64748B;">AI Design Intelligence by Trescent Lifestyles</span>
+              </p>
+            </td>
+          </tr>
+          
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 28px 40px; text-align: center; background: linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%); border-top: 1px solid rgba(16, 185, 129, 0.2);">
+              <p style="margin: 0 0 8px 0; font-size: 13px; color: #E2E8F0; font-weight: 300; line-height: 1.5;">
+                <strong style="color: #00C8FF;">Trescent Lifestyles</strong> | Architectural Intelligence
+              </p>
+              <p style="margin: 0 0 12px 0; font-size: 11px; color: #64748B; line-height: 1.5;">
+                Celebrating 20 Years of Innovation in Smart Home Design
+              </p>
+              <p style="margin: 0; font-size: 10px; color: #475569; line-height: 1.4;">
+                Powered by <strong style="color: #00C8FF;">AURA</strong> - AI-Driven Design Intelligence
+              </p>
+            </td>
+          </tr>
+        </table>
+      </body>
+    </html>
+  `;
+}
+
+// Email template for clients (homeowners) when a designer shares a moodboard with them
+function generateClientNotificationHTML(moodboard: Moodboard, flipbookUrl: string | null, isHeyzineFlipbook: boolean): string {
+  const designerName = moodboard.userName;
+  const clientName = moodboard.clientName || 'there';
+  const projectName = moodboard.projectName || 'your project';
+  
+  const flipbookButtonText = isHeyzineFlipbook 
+    ? 'View Interactive Magazine'
+    : 'View Interactive Flipbook';
+  
+  const flipbookButton = flipbookUrl ? `
+    <div style="text-align: center; margin: 32px 0;">
+      <a href="${flipbookUrl}" style="display: inline-block; background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 14px 32px; box-shadow: 0 4px 16px rgba(0, 200, 255, 0.3); color: #0A1120; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
+        ${flipbookButtonText}
+      </a>
+      <p style="margin: 16px 0 0; font-size: 13px; color: #64748B;">
+        Or download the PDF attached to this email
+      </p>
+    </div>
+  ` : '';
+  
+  return `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      </head>
+      <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0A1120 0%, #0D1528 100%); color: #E2E8F0;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 40px auto; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(0, 200, 255, 0.2); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);">
+          <!-- Header -->
+          <tr>
+            <td style="padding: 40px 40px 32px; text-align: center; background: linear-gradient(135deg, rgba(0, 200, 255, 0.15) 0%, rgba(15, 23, 42, 0.9) 100%); border-bottom: 1px solid rgba(0, 200, 255, 0.3); position: relative;">
+              <div style="margin-bottom: 12px;">
+                <span style="display: inline-block; background: rgba(0, 200, 255, 0.15); color: #00C8FF; padding: 6px 16px; border-radius: 8px; font-size: 11px; font-weight: 500; letter-spacing: 0.8px; border: 1px solid rgba(0, 200, 255, 0.3); text-transform: uppercase;">Design Proposal</span>
+              </div>
+              <h1 style="margin: 0 0 8px 0; font-size: 32px; font-weight: 300; letter-spacing: 2px; color: #E2E8F0; font-family: 'Poppins', sans-serif;">TRESCENT</h1>
+              <p style="margin: 0; font-size: 11px; color: #00C8FF; letter-spacing: 1px; text-transform: uppercase; font-weight: 400;">Architectural Intelligence</p>
+            </td>
+          </tr>
+          
+          <!-- Content -->
+          <tr>
+            <td style="padding: 40px;">
+              <p style="margin: 0 0 24px; font-size: 16px; color: #E2E8F0; line-height: 1.6;">Hello ${clientName},</p>
+              
+              <p style="margin: 24px 0; font-size: 15px; color: #94A3B8; line-height: 1.7;">
+                Your designer <strong style="color: #00C8FF;">${designerName}</strong> has curated a personalized smart home moodboard for <strong style="color: #E2E8F0;">${projectName}</strong> and would like to share it with you.
+              </p>
+              
+              <div style="background: rgba(0, 200, 255, 0.05); border: 1px solid rgba(0, 200, 255, 0.2); border-radius: 12px; padding: 20px; margin: 24px 0;">
+                <h3 style="margin: 0 0 12px 0; font-size: 14px; color: #00C8FF; font-weight: 500;">Project Details</h3>
+                <table width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="padding: 4px 0; color: #64748B; font-size: 13px; width: 100px;">Project</td>
+                    <td style="padding: 4px 0; color: #E2E8F0; font-size: 13px;">${projectName}</td>
+                  </tr>
+                  ${moodboard.projectLocation ? `
+                  <tr>
+                    <td style="padding: 4px 0; color: #64748B; font-size: 13px;">Location</td>
+                    <td style="padding: 4px 0; color: #E2E8F0; font-size: 13px;">${moodboard.projectLocation}</td>
+                  </tr>` : ''}
+                  <tr>
+                    <td style="padding: 4px 0; color: #64748B; font-size: 13px;">Designer</td>
+                    <td style="padding: 4px 0;"><a href="mailto:${moodboard.userEmail}" style="color: #00C8FF; font-size: 13px;">${designerName}</a></td>
+                  </tr>
+                </table>
+              </div>
+              
+              <p style="margin: 24px 0; font-size: 15px; color: #94A3B8; line-height: 1.7;">
+                This moodboard showcases premium smart home products carefully selected for your space, including intelligent lighting, immersive audio, and seamless home automation solutions from world-renowned brands.
+              </p>
+              
+              ${flipbookButton}
+              
+              <p style="margin: 24px 0; font-size: 14px; color: #64748B; line-height: 1.7; background: rgba(0, 200, 255, 0.05); border-radius: 8px; padding: 16px; border-left: 3px solid #00C8FF;">
+                <strong style="color: #00C8FF;">What's Next?</strong> Review the moodboard and discuss your favorites with ${designerName}. Our team is available to provide detailed specifications and arrange demonstrations.
+              </p>
+              
+              <!-- CTA Button -->
+              <div style="text-align: center; margin: 32px 0;">
+                <a href="mailto:${moodboard.userEmail}?subject=Re: ${projectName} - Smart Home Moodboard" style="display: inline-block; background: rgba(0, 200, 255, 0.1); border: 1px solid rgba(0, 200, 255, 0.3); border-radius: 8px; padding: 14px 32px; color: #00C8FF; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
+                  Discuss with ${designerName}
+                </a>
+              </div>
+              
+              <p style="margin: 32px 0 0; font-size: 14px; color: #64748B; line-height: 1.6;">
+                Best regards,<br>
+                <strong style="color: #00C8FF;">AURA</strong><br>
+                <span style="font-size: 12px; color: #64748B;">AI Design Intelligence by Trescent Lifestyles</span>
               </p>
             </td>
           </tr>
