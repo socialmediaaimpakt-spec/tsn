@@ -1,25 +1,56 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRoute } from 'wouter';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Loader2, AlertCircle, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
+import { Download, Loader2, AlertCircle, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, BookOpen, FileText } from 'lucide-react';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
+type ViewMode = 'single' | 'spread';
 
 export default function MoodboardViewer() {
   const [, params] = useRoute('/view/:token');
   const token = params?.token;
   
   const [numPages, setNumPages] = useState<number>(0);
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [scale, setScale] = useState<number>(1);
+  const [currentSpread, setCurrentSpread] = useState<number>(0); // 0-indexed spread number
+  const [scale, setScale] = useState<number>(0.7);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>('spread');
+  const [containerWidth, setContainerWidth] = useState(0);
 
   const pdfUrl = token ? `/api/pdf/${token}` : '';
+
+  // Calculate pages in current spread
+  const getSpreadPages = useCallback((spreadIndex: number): number[] => {
+    if (viewMode === 'single') {
+      const pageNum = spreadIndex + 1;
+      return pageNum <= numPages ? [pageNum] : [];
+    }
+    
+    // Spread mode: page 1 alone (cover), then pairs
+    if (spreadIndex === 0) {
+      return [1]; // Cover page alone
+    }
+    
+    const leftPage = spreadIndex * 2;
+    const rightPage = leftPage + 1;
+    
+    const pages: number[] = [];
+    if (leftPage <= numPages) pages.push(leftPage);
+    if (rightPage <= numPages) pages.push(rightPage);
+    
+    return pages;
+  }, [viewMode, numPages]);
+
+  // Total number of spreads
+  const totalSpreads = viewMode === 'single' 
+    ? numPages 
+    : Math.ceil((numPages + 1) / 2); // +1 for cover being alone
 
   useEffect(() => {
     if (!token) {
@@ -28,9 +59,24 @@ export default function MoodboardViewer() {
     }
   }, [token]);
 
+  // Handle responsive layout
+  useEffect(() => {
+    const updateWidth = () => {
+      setContainerWidth(window.innerWidth);
+      // Auto-switch to single page on mobile
+      if (window.innerWidth < 768) {
+        setViewMode('single');
+      }
+    };
+    updateWidth();
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, []);
+
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
     setNumPages(numPages);
     setIsLoading(false);
+    setCurrentSpread(0);
   };
 
   const onDocumentLoadError = () => {
@@ -38,13 +84,41 @@ export default function MoodboardViewer() {
     setIsLoading(false);
   };
 
-  const goToPrevPage = () => setCurrentPage(prev => Math.max(1, prev - 1));
-  const goToNextPage = () => setCurrentPage(prev => Math.min(numPages, prev + 1));
-  const zoomIn = () => setScale(prev => Math.min(2, prev + 0.25));
-  const zoomOut = () => setScale(prev => Math.max(0.5, prev - 0.25));
+  const goToPrevSpread = () => setCurrentSpread(prev => Math.max(0, prev - 1));
+  const goToNextSpread = () => setCurrentSpread(prev => Math.min(totalSpreads - 1, prev + 1));
+  const zoomIn = () => setScale(prev => Math.min(1.5, prev + 0.1));
+  const zoomOut = () => setScale(prev => Math.max(0.3, prev - 0.1));
+
+  const toggleViewMode = () => {
+    const newMode = viewMode === 'single' ? 'spread' : 'single';
+    setViewMode(newMode);
+    // Recalculate spread position when switching modes
+    const currentPages = getSpreadPages(currentSpread);
+    const firstPage = currentPages[0] || 1;
+    if (newMode === 'single') {
+      setCurrentSpread(firstPage - 1);
+    } else {
+      // Convert single page to spread
+      if (firstPage === 1) {
+        setCurrentSpread(0);
+      } else {
+        setCurrentSpread(Math.ceil(firstPage / 2));
+      }
+    }
+  };
 
   const handleDownload = () => {
     window.open(`/api/pdf/${token}/download`, '_blank');
+  };
+
+  // Get current pages to display
+  const currentPages = getSpreadPages(currentSpread);
+
+  // Get page range display
+  const getPageDisplay = () => {
+    if (currentPages.length === 0) return '...';
+    if (currentPages.length === 1) return `${currentPages[0]}`;
+    return `${currentPages[0]}-${currentPages[1]}`;
   };
 
   if (!token) {
@@ -90,12 +164,36 @@ export default function MoodboardViewer() {
         </div>
         
         <div className="flex items-center gap-2">
+          {/* View mode toggle - hide on mobile */}
+          <div className="hidden md:flex items-center gap-1 mr-2">
+            <Button 
+              size="icon" 
+              variant={viewMode === 'single' ? 'secondary' : 'ghost'}
+              onClick={() => setViewMode('single')}
+              className="h-8 w-8 text-white/70 hover:text-white"
+              title="Single page view"
+              data-testid="button-single-view"
+            >
+              <FileText className="h-4 w-4" />
+            </Button>
+            <Button 
+              size="icon" 
+              variant={viewMode === 'spread' ? 'secondary' : 'ghost'}
+              onClick={() => setViewMode('spread')}
+              className="h-8 w-8 text-white/70 hover:text-white"
+              title="Spread view (magazine)"
+              data-testid="button-spread-view"
+            >
+              <BookOpen className="h-4 w-4" />
+            </Button>
+          </div>
+          
           <div className="hidden sm:flex items-center gap-1 mr-2">
             <Button 
               size="icon" 
               variant="ghost" 
               onClick={zoomOut}
-              disabled={scale <= 0.5}
+              disabled={scale <= 0.3}
               className="h-8 w-8 text-white/70 hover:text-white"
               data-testid="button-zoom-out"
             >
@@ -106,7 +204,7 @@ export default function MoodboardViewer() {
               size="icon" 
               variant="ghost" 
               onClick={zoomIn}
-              disabled={scale >= 2}
+              disabled={scale >= 1.5}
               className="h-8 w-8 text-white/70 hover:text-white"
               data-testid="button-zoom-in"
             >
@@ -139,15 +237,18 @@ export default function MoodboardViewer() {
           onLoadSuccess={onDocumentLoadSuccess}
           onLoadError={onDocumentLoadError}
           loading={null}
-          className="flex justify-center"
+          className="flex justify-center items-center gap-1"
         >
-          <Page 
-            pageNumber={currentPage} 
-            scale={scale}
-            className="shadow-2xl"
-            renderTextLayer={true}
-            renderAnnotationLayer={true}
-          />
+          {currentPages.map((pageNum, idx) => (
+            <Page 
+              key={`page-${pageNum}`}
+              pageNumber={pageNum} 
+              scale={scale}
+              className="shadow-2xl"
+              renderTextLayer={true}
+              renderAnnotationLayer={true}
+            />
+          ))}
         </Document>
       </main>
       
@@ -156,23 +257,27 @@ export default function MoodboardViewer() {
           <Button
             size="icon"
             variant="ghost"
-            onClick={goToPrevPage}
-            disabled={currentPage <= 1}
+            onClick={goToPrevSpread}
+            disabled={currentSpread <= 0}
             className="h-10 w-10 text-white/70 hover:text-white disabled:opacity-30"
             data-testid="button-prev-page"
           >
             <ChevronLeft className="h-6 w-6" />
           </Button>
           
-          <span className="text-white/70 min-w-[80px] text-center" data-testid="text-page-info">
-            {currentPage} / {numPages}
+          <span className="text-white/70 min-w-[100px] text-center" data-testid="text-page-info">
+            {viewMode === 'spread' ? (
+              <>Page {getPageDisplay()} of {numPages}</>
+            ) : (
+              <>{currentPages[0] || 1} / {numPages}</>
+            )}
           </span>
           
           <Button
             size="icon"
             variant="ghost"
-            onClick={goToNextPage}
-            disabled={currentPage >= numPages}
+            onClick={goToNextSpread}
+            disabled={currentSpread >= totalSpreads - 1}
             className="h-10 w-10 text-white/70 hover:text-white disabled:opacity-30"
             data-testid="button-next-page"
           >

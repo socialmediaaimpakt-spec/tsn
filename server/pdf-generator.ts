@@ -93,14 +93,19 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
       
       // Convert lifestyle images to data URIs if present
       // Lifestyle images may be stored as just filenames, so prepend path if needed
-      const lifestyleImageDataUris = product.lifestyleImages && product.lifestyleImages.length > 0
-        ? await Promise.all(product.lifestyleImages.map(img => {
-            const imagePath = img.startsWith('/') || img.startsWith('attached_assets') 
-              ? img 
-              : `/attached_assets/products/${img}`;
-            return imageToDataUri(imagePath);
-          }))
-        : [];
+      let lifestyleImageDataUris: string[] = [];
+      if (product.lifestyleImages && product.lifestyleImages.length > 0) {
+        console.log(`[PDF] Processing ${product.lifestyleImages.length} lifestyle images for ${product.name}`);
+        lifestyleImageDataUris = await Promise.all(product.lifestyleImages.map(async (img) => {
+          const imagePath = img.startsWith('/') || img.startsWith('attached_assets') 
+            ? img 
+            : `/attached_assets/products/${img}`;
+          console.log(`[PDF] Lifestyle image path: ${imagePath}`);
+          const dataUri = await imageToDataUri(imagePath);
+          console.log(`[PDF] Lifestyle image converted: ${dataUri.substring(0, 50)}...`);
+          return dataUri;
+        }));
+      }
       
       return {
         ...product,
@@ -453,22 +458,25 @@ function generateMoodboardHTML(
           
           .lifestyle-page {
             page-break-before: always;
-            width: 100%;
-            height: 100%;
+            width: 210mm;
+            height: 297mm;
             position: relative;
             overflow: hidden;
             padding: 0;
             margin: 0;
-            background: #0A1120;
+            background: linear-gradient(135deg, #0A1120 0%, #0D1528 50%, #0A1120 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            box-sizing: border-box;
           }
           
           .lifestyle-image {
             max-width: 100%;
-            max-height: calc(100% - 100px);
+            max-height: calc(100% - 120px);
+            width: auto;
+            height: auto;
             object-fit: contain;
             object-position: center;
             display: block;
