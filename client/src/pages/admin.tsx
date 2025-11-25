@@ -12,11 +12,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles, FileDown, Settings, Mail } from "lucide-react";
+import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles, FileDown, Settings, Mail, LayoutDashboard } from "lucide-react";
 import GlassNavbar from "@/components/GlassNavbar";
 import AmbientBackground from "@/components/AmbientBackground";
 import VariantManager from "@/components/VariantManager";
 import MagazineTemplateEditor from "@/components/MagazineTemplateEditor";
+import CMSPanel from "@/components/CMSPanel";
 
 const productCategories = [
   "Lighting Control",
@@ -81,7 +82,7 @@ export default function Admin() {
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(new Set());
   const [selectedLibraryImages, setSelectedLibraryImages] = useState<Set<string>>(new Set());
-  const [activeTab, setActiveTab] = useState<"products" | "library" | "magazine" | "pdf" | "settings">("products");
+  const [activeTab, setActiveTab] = useState<"products" | "library" | "magazine" | "pdf" | "cms" | "settings">("products");
   const [teamEmails, setTeamEmails] = useState<string[]>([]);
   const [newEmail, setNewEmail] = useState("");
   const [formData, setFormData] = useState<ProductFormData>({
@@ -942,6 +943,10 @@ export default function Admin() {
                   <FileDown className="w-4 h-4 mr-2" />
                   PDF Samples
                 </TabsTrigger>
+                <TabsTrigger value="cms" data-testid="tab-cms">
+                  <LayoutDashboard className="w-4 h-4 mr-2" />
+                  CMS
+                </TabsTrigger>
                 <TabsTrigger value="settings" data-testid="tab-settings">
                   <Settings className="w-4 h-4 mr-2" />
                   Settings
@@ -1295,6 +1300,10 @@ export default function Admin() {
               </TabsContent>
               
               {/* Settings Tab */}
+              <TabsContent value="cms">
+                <CMSPanel />
+              </TabsContent>
+              
               <TabsContent value="settings">
                 <SettingsPanel 
                   teamEmails={teamEmails}

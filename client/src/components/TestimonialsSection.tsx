@@ -1,19 +1,24 @@
 import { Star } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import type { Testimonial } from "@shared/schema";
 
-const testimonials = [
+const defaultTestimonials = [
   {
+    id: "default-1",
     name: "James Morrison",
     role: "Luxury Home Owner",
     content: "AURA has transformed our home. The integration of our Lutron lighting and Crestron systems is flawless. It's like living in the future.",
     rating: 5,
   },
   {
+    id: "default-2",
     name: "Patricia Chen",
     role: "Interior Architect",
     content: "Trescent's ability to seamlessly integrate Basalte controls and C SEED displays into our designs is unmatched. Pure elegance meets intelligence.",
     rating: 5,
   },
   {
+    id: "default-3",
     name: "Robert Hamilton",
     role: "Technology Enthusiast",
     content: "From Steinway Lyngdorf audio to architectural Sonos, every premium brand works perfectly together. AURA makes it effortless.",
@@ -22,6 +27,14 @@ const testimonials = [
 ];
 
 export default function TestimonialsSection() {
+  const { data: cmsTestimonials = [] } = useQuery<Testimonial[]>({
+    queryKey: ["/api/cms/testimonials?active=true"],
+  });
+
+  const testimonials = cmsTestimonials && cmsTestimonials.length > 0 
+    ? cmsTestimonials 
+    : defaultTestimonials;
+
   return (
     <section id="testimonials" className="py-24 px-6">
       <div className="max-w-7xl mx-auto">
@@ -37,9 +50,9 @@ export default function TestimonialsSection() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {testimonials.map((testimonial, index) => (
             <div
-              key={index}
+              key={testimonial.id || index}
               className="backdrop-blur-xl bg-card/40 border border-card-border/50 rounded-2xl p-8 hover-elevate transition-all duration-300"
-              data-testid={`card-testimonial-${index}`}
+              data-testid={`card-testimonial-${testimonial.id || index}`}
             >
               <div className="flex gap-1 mb-4">
                 {[...Array(testimonial.rating)].map((_, i) => (

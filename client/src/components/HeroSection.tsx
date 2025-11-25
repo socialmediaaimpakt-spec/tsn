@@ -3,6 +3,8 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useState } from "react";
 import Autoplay from "embla-carousel-autoplay";
+import { useQuery } from "@tanstack/react-query";
+import type { HeroSlide } from "@shared/schema";
 
 import lutronHome from "@assets/website/lutron-3672936_luxury_portfolio_brochure-images-109_1763798644206.jpg";
 import cseedN1_30 from "@assets/website/C SEED N1_30_1763798811502.jpg";
@@ -10,15 +12,30 @@ import cseedN1_31 from "@assets/website/C SEED N1_31_1763798811503.jpg";
 import crestronControl from "@assets/website/final_composite_glow_clean_1763808587976.png";
 import luxuryLiving from "@assets/website/CANVAS_1763815364382.png";
 
-const slides = [
-  { image: lutronHome, alt: "Luxury Smart Home", position: "center" },
-  { image: luxuryLiving, alt: "Premium Living Room Design", position: "center" },
-  { image: cseedN1_30, alt: "C SEED N1 Display", position: "center" },
-  { image: cseedN1_31, alt: "C SEED Home Theater", position: "center" },
-  { image: crestronControl, alt: "Crestron Smart Home Control", position: "center" },
+const defaultSlides = [
+  { id: "default-1", image: lutronHome, alt: "Luxury Smart Home", position: "center" },
+  { id: "default-2", image: luxuryLiving, alt: "Premium Living Room Design", position: "center" },
+  { id: "default-3", image: cseedN1_30, alt: "C SEED N1 Display", position: "center" },
+  { id: "default-4", image: cseedN1_31, alt: "C SEED Home Theater", position: "center" },
+  { id: "default-5", image: crestronControl, alt: "Crestron Smart Home Control", position: "center" },
 ];
 
 export default function HeroSection() {
+  const { data: cmsSlides = [] } = useQuery<HeroSlide[]>({
+    queryKey: ["/api/cms/hero-slides?active=true"],
+  });
+
+  const slides = cmsSlides && cmsSlides.length > 0
+    ? cmsSlides.map(s => ({ 
+        id: s.id, 
+        image: s.imageUrl, 
+        alt: s.title, 
+        position: "center",
+        title: s.title,
+        subtitle: s.subtitle 
+      }))
+    : defaultSlides;
+
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, [
     Autoplay({ delay: 5000, stopOnInteraction: false }),
   ]);
@@ -51,7 +68,7 @@ export default function HeroSection() {
           <div className="flex">
             {slides.map((slide, index) => (
               <div
-                key={index}
+                key={slide.id || index}
                 className="flex-[0_0_100%] min-w-0 relative"
                 data-testid={`carousel-slide-${index}`}
               >

@@ -4,7 +4,7 @@ import express from "express";
 import path from "path";
 import fs from "fs";
 import { storage } from "./storage";
-import { insertProductSchema, insertMoodboardSchema } from "@shared/schema";
+import { insertProductSchema, insertMoodboardSchema, insertHeroSlideSchema, insertTestimonialSchema, insertStatSchema, insertBrandLogoSchema } from "@shared/schema";
 import { z } from "zod";
 import OpenAI from "openai";
 import { removeBackground } from "./removebg";
@@ -1468,6 +1468,195 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     } catch (error: any) {
       console.error("Error updating consultation:", error);
       res.status(500).json({ error: error.message || "Failed to update consultation" });
+    }
+  });
+  
+  // ============================================
+  // CMS API Routes - Hero Slides, Testimonials, Stats, Brand Logos
+  // ============================================
+  
+  // Hero Slides
+  app.get("/api/cms/hero-slides", async (req, res) => {
+    try {
+      const activeOnly = req.query.active === 'true';
+      const slides = await storage.getHeroSlides(activeOnly);
+      res.json(slides);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch hero slides" });
+    }
+  });
+  
+  app.post("/api/cms/hero-slides", async (req, res) => {
+    try {
+      const validated = insertHeroSlideSchema.parse(req.body);
+      const slide = await storage.createHeroSlide(validated);
+      res.status(201).json(slide);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create hero slide" });
+    }
+  });
+  
+  app.patch("/api/cms/hero-slides/:id", async (req, res) => {
+    try {
+      const validated = insertHeroSlideSchema.partial().parse(req.body);
+      const slide = await storage.updateHeroSlide(req.params.id, validated);
+      res.json(slide);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to update hero slide" });
+    }
+  });
+  
+  app.delete("/api/cms/hero-slides/:id", async (req, res) => {
+    try {
+      await storage.deleteHeroSlide(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete hero slide" });
+    }
+  });
+  
+  // Testimonials
+  app.get("/api/cms/testimonials", async (req, res) => {
+    try {
+      const activeOnly = req.query.active === 'true';
+      const testimonials = await storage.getTestimonials(activeOnly);
+      res.json(testimonials);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch testimonials" });
+    }
+  });
+  
+  app.post("/api/cms/testimonials", async (req, res) => {
+    try {
+      const validated = insertTestimonialSchema.parse(req.body);
+      const testimonial = await storage.createTestimonial(validated);
+      res.status(201).json(testimonial);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create testimonial" });
+    }
+  });
+  
+  app.patch("/api/cms/testimonials/:id", async (req, res) => {
+    try {
+      const validated = insertTestimonialSchema.partial().parse(req.body);
+      const testimonial = await storage.updateTestimonial(req.params.id, validated);
+      res.json(testimonial);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to update testimonial" });
+    }
+  });
+  
+  app.delete("/api/cms/testimonials/:id", async (req, res) => {
+    try {
+      await storage.deleteTestimonial(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete testimonial" });
+    }
+  });
+  
+  // Stats
+  app.get("/api/cms/stats", async (req, res) => {
+    try {
+      const activeOnly = req.query.active === 'true';
+      const stats = await storage.getStats(activeOnly);
+      res.json(stats);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch stats" });
+    }
+  });
+  
+  app.post("/api/cms/stats", async (req, res) => {
+    try {
+      const validated = insertStatSchema.parse(req.body);
+      const stat = await storage.createStat(validated);
+      res.status(201).json(stat);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create stat" });
+    }
+  });
+  
+  app.patch("/api/cms/stats/:id", async (req, res) => {
+    try {
+      const validated = insertStatSchema.partial().parse(req.body);
+      const stat = await storage.updateStat(req.params.id, validated);
+      res.json(stat);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to update stat" });
+    }
+  });
+  
+  app.delete("/api/cms/stats/:id", async (req, res) => {
+    try {
+      await storage.deleteStat(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete stat" });
+    }
+  });
+  
+  // Brand Logos
+  app.get("/api/cms/brand-logos", async (req, res) => {
+    try {
+      const activeOnly = req.query.active === 'true';
+      const category = req.query.category as string | undefined;
+      const logos = await storage.getBrandLogos(activeOnly, category);
+      res.json(logos);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch brand logos" });
+    }
+  });
+  
+  app.post("/api/cms/brand-logos", async (req, res) => {
+    try {
+      const validated = insertBrandLogoSchema.parse(req.body);
+      const logo = await storage.createBrandLogo(validated);
+      res.status(201).json(logo);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create brand logo" });
+    }
+  });
+  
+  app.patch("/api/cms/brand-logos/:id", async (req, res) => {
+    try {
+      const validated = insertBrandLogoSchema.partial().parse(req.body);
+      const logo = await storage.updateBrandLogo(req.params.id, validated);
+      res.json(logo);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to update brand logo" });
+    }
+  });
+  
+  app.delete("/api/cms/brand-logos/:id", async (req, res) => {
+    try {
+      await storage.deleteBrandLogo(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete brand logo" });
     }
   });
 

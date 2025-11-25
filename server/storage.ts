@@ -17,6 +17,14 @@ import {
   type InsertSiteSetting,
   type Consultation,
   type InsertConsultation,
+  type HeroSlide,
+  type InsertHeroSlide,
+  type Testimonial,
+  type InsertTestimonial,
+  type Stat,
+  type InsertStat,
+  type BrandLogo,
+  type InsertBrandLogo,
   users, 
   projects,
   passwordResets,
@@ -25,10 +33,14 @@ import {
   moodboards,
   moodboardPresentations,
   siteSettings,
-  consultations
+  consultations,
+  heroSlides,
+  testimonials,
+  stats,
+  brandLogos
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, asc, and } from "drizzle-orm";
 
 export interface IStorage {
   // User methods
@@ -90,6 +102,34 @@ export interface IStorage {
   getConsultation(id: string): Promise<Consultation | undefined>;
   createConsultation(consultation: InsertConsultation): Promise<Consultation>;
   updateConsultation(id: string, consultation: Partial<{ status: string; notes: string }>): Promise<Consultation>;
+  
+  // CMS: Hero Slides
+  getHeroSlides(activeOnly?: boolean): Promise<HeroSlide[]>;
+  getHeroSlide(id: string): Promise<HeroSlide | undefined>;
+  createHeroSlide(slide: InsertHeroSlide): Promise<HeroSlide>;
+  updateHeroSlide(id: string, slide: Partial<InsertHeroSlide>): Promise<HeroSlide>;
+  deleteHeroSlide(id: string): Promise<void>;
+  
+  // CMS: Testimonials
+  getTestimonials(activeOnly?: boolean): Promise<Testimonial[]>;
+  getTestimonial(id: string): Promise<Testimonial | undefined>;
+  createTestimonial(testimonial: InsertTestimonial): Promise<Testimonial>;
+  updateTestimonial(id: string, testimonial: Partial<InsertTestimonial>): Promise<Testimonial>;
+  deleteTestimonial(id: string): Promise<void>;
+  
+  // CMS: Stats
+  getStats(activeOnly?: boolean): Promise<Stat[]>;
+  getStat(id: string): Promise<Stat | undefined>;
+  createStat(stat: InsertStat): Promise<Stat>;
+  updateStat(id: string, stat: Partial<InsertStat>): Promise<Stat>;
+  deleteStat(id: string): Promise<void>;
+  
+  // CMS: Brand Logos
+  getBrandLogos(activeOnly?: boolean, category?: string): Promise<BrandLogo[]>;
+  getBrandLogo(id: string): Promise<BrandLogo | undefined>;
+  createBrandLogo(logo: InsertBrandLogo): Promise<BrandLogo>;
+  updateBrandLogo(id: string, logo: Partial<InsertBrandLogo>): Promise<BrandLogo>;
+  deleteBrandLogo(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -369,6 +409,138 @@ export class DatabaseStorage implements IStorage {
       .where(eq(consultations.id, id))
       .returning();
     return consultation;
+  }
+  
+  // CMS: Hero Slides
+  async getHeroSlides(activeOnly = false): Promise<HeroSlide[]> {
+    if (activeOnly) {
+      return await db.select().from(heroSlides).where(eq(heroSlides.active, true)).orderBy(asc(heroSlides.sortOrder));
+    }
+    return await db.select().from(heroSlides).orderBy(asc(heroSlides.sortOrder));
+  }
+  
+  async getHeroSlide(id: string): Promise<HeroSlide | undefined> {
+    const [slide] = await db.select().from(heroSlides).where(eq(heroSlides.id, id));
+    return slide || undefined;
+  }
+  
+  async createHeroSlide(insertSlide: InsertHeroSlide): Promise<HeroSlide> {
+    const [slide] = await db.insert(heroSlides).values(insertSlide).returning();
+    return slide;
+  }
+  
+  async updateHeroSlide(id: string, updateData: Partial<InsertHeroSlide>): Promise<HeroSlide> {
+    const [slide] = await db
+      .update(heroSlides)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(heroSlides.id, id))
+      .returning();
+    return slide;
+  }
+  
+  async deleteHeroSlide(id: string): Promise<void> {
+    await db.delete(heroSlides).where(eq(heroSlides.id, id));
+  }
+  
+  // CMS: Testimonials
+  async getTestimonials(activeOnly = false): Promise<Testimonial[]> {
+    if (activeOnly) {
+      return await db.select().from(testimonials).where(eq(testimonials.active, true)).orderBy(asc(testimonials.sortOrder));
+    }
+    return await db.select().from(testimonials).orderBy(asc(testimonials.sortOrder));
+  }
+  
+  async getTestimonial(id: string): Promise<Testimonial | undefined> {
+    const [testimonial] = await db.select().from(testimonials).where(eq(testimonials.id, id));
+    return testimonial || undefined;
+  }
+  
+  async createTestimonial(insertTestimonial: InsertTestimonial): Promise<Testimonial> {
+    const [testimonial] = await db.insert(testimonials).values(insertTestimonial).returning();
+    return testimonial;
+  }
+  
+  async updateTestimonial(id: string, updateData: Partial<InsertTestimonial>): Promise<Testimonial> {
+    const [testimonial] = await db
+      .update(testimonials)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(testimonials.id, id))
+      .returning();
+    return testimonial;
+  }
+  
+  async deleteTestimonial(id: string): Promise<void> {
+    await db.delete(testimonials).where(eq(testimonials.id, id));
+  }
+  
+  // CMS: Stats
+  async getStats(activeOnly = false): Promise<Stat[]> {
+    if (activeOnly) {
+      return await db.select().from(stats).where(eq(stats.active, true)).orderBy(asc(stats.sortOrder));
+    }
+    return await db.select().from(stats).orderBy(asc(stats.sortOrder));
+  }
+  
+  async getStat(id: string): Promise<Stat | undefined> {
+    const [stat] = await db.select().from(stats).where(eq(stats.id, id));
+    return stat || undefined;
+  }
+  
+  async createStat(insertStat: InsertStat): Promise<Stat> {
+    const [stat] = await db.insert(stats).values(insertStat).returning();
+    return stat;
+  }
+  
+  async updateStat(id: string, updateData: Partial<InsertStat>): Promise<Stat> {
+    const [stat] = await db
+      .update(stats)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(stats.id, id))
+      .returning();
+    return stat;
+  }
+  
+  async deleteStat(id: string): Promise<void> {
+    await db.delete(stats).where(eq(stats.id, id));
+  }
+  
+  // CMS: Brand Logos
+  async getBrandLogos(activeOnly = false, category?: string): Promise<BrandLogo[]> {
+    if (activeOnly && category) {
+      return await db.select().from(brandLogos)
+        .where(and(eq(brandLogos.active, true), eq(brandLogos.category, category)))
+        .orderBy(asc(brandLogos.sortOrder));
+    }
+    if (activeOnly) {
+      return await db.select().from(brandLogos).where(eq(brandLogos.active, true)).orderBy(asc(brandLogos.sortOrder));
+    }
+    if (category) {
+      return await db.select().from(brandLogos).where(eq(brandLogos.category, category)).orderBy(asc(brandLogos.sortOrder));
+    }
+    return await db.select().from(brandLogos).orderBy(asc(brandLogos.sortOrder));
+  }
+  
+  async getBrandLogo(id: string): Promise<BrandLogo | undefined> {
+    const [logo] = await db.select().from(brandLogos).where(eq(brandLogos.id, id));
+    return logo || undefined;
+  }
+  
+  async createBrandLogo(insertLogo: InsertBrandLogo): Promise<BrandLogo> {
+    const [logo] = await db.insert(brandLogos).values(insertLogo).returning();
+    return logo;
+  }
+  
+  async updateBrandLogo(id: string, updateData: Partial<InsertBrandLogo>): Promise<BrandLogo> {
+    const [logo] = await db
+      .update(brandLogos)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(brandLogos.id, id))
+      .returning();
+    return logo;
+  }
+  
+  async deleteBrandLogo(id: string): Promise<void> {
+    await db.delete(brandLogos).where(eq(brandLogos.id, id));
   }
 }
 

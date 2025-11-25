@@ -55,6 +55,14 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 - **Admin Settings Panel**: Settings tab in admin panel (`/admin`) for configuring system-wide preferences. Currently includes:
   - **Team Lead Notifications**: Configure email addresses to receive internal notifications when new moodboard leads are submitted. Notifications include full lead details: customer info, project details, selected products with finishes, brands of interest with product counts, and links to spec sheets.
   - Settings stored in PostgreSQL `site_settings` table with key/value pairs for flexible configuration storage.
+- **CMS System**: Admin panel includes a "Content" tab for managing frequently-edited website content without code changes:
+  - **Hero Slides**: Carousel images on the homepage with title, subtitle, CTA button, and image URL. Supports sort order and active/inactive toggle.
+  - **Testimonials**: Client quotes with name, role, company, content, rating (1-5 stars), and avatar image. Featured flag for highlighting key testimonials.
+  - **Stats**: Numeric highlights (e.g., "20+ Years", "500+ Projects") with label, value, optional description, and icon name.
+  - **Brand Logos**: Partner/featured brand logos with name, image URL, website link, and category (partner, featured, certification).
+  - All CMS content supports sort ordering and active/inactive toggle.
+  - Frontend components (HeroSection, TestimonialsSection) fetch from CMS API with fallback to hardcoded defaults when CMS is empty.
+  - Full Zod validation on all CMS API endpoints ensures data integrity.
 
 ## External Dependencies
 
