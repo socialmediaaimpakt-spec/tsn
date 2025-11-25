@@ -783,7 +783,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   app.get("/api/moodboards/sample-pdf", async (req, res) => {
     try {
       const { generateMoodboardPDF } = await import("./pdf-generator");
-      const layoutStyle = (req.query.style as 'standard' | 'magazine') || 'standard';
+      const layoutStyle = (req.query.style as 'standard' | 'magazine') || 'magazine';
       
       // Use hardcoded test products for PDF preview
       const testProducts = [
@@ -1055,7 +1055,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         clientName: moodboard.clientName || undefined,
         projectName: moodboard.projectName || undefined,
         projectLocation: moodboard.projectLocation || undefined,
-        layoutStyle: (moodboard.layoutStyle as 'standard' | 'magazine') || 'magazine',
+        layoutStyle: 'magazine', // Always use magazine layout
         shareToken: token
       });
       
