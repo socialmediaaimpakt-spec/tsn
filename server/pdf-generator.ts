@@ -119,26 +119,16 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
     ? generateMagazineHTML(productsWithDataUris, userName, userEmail, clientName, projectName, projectLocation)
     : generateMoodboardHTML(productsWithDataUris, userName, userEmail, clientName, projectName, projectLocation);
 
-  // Configure Puppeteer - use env var for path, or let Puppeteer find it automatically
-  const launchOptions: any = {
+  // Standard Puppeteer configuration - works on any Node host
+  const browser = await puppeteer.launch({
     headless: true,
     args: [
       '--no-sandbox',
       '--disable-setuid-sandbox',
       '--disable-dev-shm-usage',
-      '--disable-accelerated-2d-canvas',
-      '--no-first-run',
-      '--no-zygote',
       '--disable-gpu'
     ],
-  };
-  
-  // Only set executablePath if explicitly provided (for custom environments like Replit/Nix)
-  if (process.env.PUPPETEER_EXECUTABLE_PATH) {
-    launchOptions.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
-  }
-  
-  const browser = await puppeteer.launch(launchOptions);
+  });
 
   try {
     const page = await browser.newPage();
