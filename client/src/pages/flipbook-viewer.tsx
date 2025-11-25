@@ -17,7 +17,7 @@ export default function MoodboardViewer() {
   
   const [numPages, setNumPages] = useState<number>(0);
   const [currentSpread, setCurrentSpread] = useState<number>(0); // 0-indexed spread number
-  const [scale, setScale] = useState<number>(0.7);
+  const [scale, setScale] = useState<number>(1.0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('spread');
@@ -224,12 +224,26 @@ export default function MoodboardViewer() {
         </div>
       </header>
 
-      <main className="flex-1 overflow-auto flex items-center justify-center p-4">
+      <main className="flex-1 overflow-auto flex items-center justify-center p-4 relative">
         {isLoading && (
           <div className="text-center">
             <Loader2 className="w-12 h-12 animate-spin text-cyan-400 mx-auto mb-4" />
             <p className="text-white/70">Loading your moodboard...</p>
           </div>
+        )}
+        
+        {/* Left Navigation Arrow */}
+        {numPages > 0 && (
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={goToPrevSpread}
+            disabled={currentSpread <= 0}
+            className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20 z-10 rounded-full"
+            data-testid="button-prev-page"
+          >
+            <ChevronLeft className="h-8 w-8" />
+          </Button>
         )}
         
         <Document
@@ -250,39 +264,32 @@ export default function MoodboardViewer() {
             />
           ))}
         </Document>
-      </main>
-      
-      {numPages > 0 && (
-        <footer className="flex items-center justify-center gap-4 p-4 border-t border-white/10 bg-black/20 backdrop-blur-sm">
+        
+        {/* Right Navigation Arrow */}
+        {numPages > 0 && (
           <Button
             size="icon"
             variant="ghost"
-            onClick={goToPrevSpread}
-            disabled={currentSpread <= 0}
-            className="h-10 w-10 text-white/70 hover:text-white disabled:opacity-30"
-            data-testid="button-prev-page"
+            onClick={goToNextSpread}
+            disabled={currentSpread >= totalSpreads - 1}
+            className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20 z-10 rounded-full"
+            data-testid="button-next-page"
           >
-            <ChevronLeft className="h-6 w-6" />
+            <ChevronRight className="h-8 w-8" />
           </Button>
-          
-          <span className="text-white/70 min-w-[100px] text-center" data-testid="text-page-info">
+        )}
+      </main>
+      
+      {/* Page indicator at bottom */}
+      {numPages > 0 && (
+        <footer className="flex items-center justify-center p-3 border-t border-white/10 bg-black/20 backdrop-blur-sm">
+          <span className="text-white/70 text-sm" data-testid="text-page-info">
             {viewMode === 'spread' ? (
               <>Page {getPageDisplay()} of {numPages}</>
             ) : (
               <>{currentPages[0] || 1} / {numPages}</>
             )}
           </span>
-          
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={goToNextSpread}
-            disabled={currentSpread >= totalSpreads - 1}
-            className="h-10 w-10 text-white/70 hover:text-white disabled:opacity-30"
-            data-testid="button-next-page"
-          >
-            <ChevronRight className="h-6 w-6" />
-          </Button>
         </footer>
       )}
     </div>
