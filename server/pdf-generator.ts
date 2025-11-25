@@ -1070,6 +1070,7 @@ function generateMagazineHTML(
           .zone-manufacturers {
             height: 100px;
             margin-top: 16px;
+            margin-bottom: 5px;
             display: flex;
             align-items: flex-end;
           }
