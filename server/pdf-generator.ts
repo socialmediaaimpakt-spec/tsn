@@ -454,46 +454,46 @@ function generateMoodboardHTML(
           .lifestyle-page {
             page-break-before: always;
             width: 100%;
-            min-height: 280mm;
+            height: calc(297mm - 80px);
             position: relative;
             overflow: hidden;
-            padding: 0;
+            padding: 25px 35px 0 35px;
             margin: 0;
             background: #0A1120;
+            display: flex;
+            flex-direction: column;
           }
           
           .lifestyle-image {
             width: 100%;
-            height: 280mm;
+            flex: 1;
             object-fit: contain;
             object-position: center;
             display: block;
+            max-height: calc(297mm - 160px);
           }
           
           .lifestyle-caption {
-            position: absolute;
-            bottom: 48px;
-            left: 48px;
-            right: 48px;
+            margin-top: 16px;
             background: rgba(10, 17, 32, 0.9);
             backdrop-filter: blur(20px);
             border: 1px solid rgba(0, 200, 255, 0.4);
-            border-radius: 16px;
-            padding: 24px 32px;
+            border-radius: 12px;
+            padding: 16px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
           }
           
           .lifestyle-product-name {
-            font-size: 18px;
-            font-weight: 300;
+            font-size: 16px;
+            font-weight: 400;
             color: #E2E8F0;
           }
           
           .lifestyle-brand {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
             color: #00C8FF;
             text-transform: uppercase;
@@ -1013,8 +1013,8 @@ function generateMagazineHTML(
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             align-items: center;
-            font-size: 9px;
-            color: #64748B;
+            font-size: 11px;
+            color: #94A3B8;
           }
           
           .footer-left {

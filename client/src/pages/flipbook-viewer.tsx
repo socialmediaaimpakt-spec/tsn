@@ -265,7 +265,7 @@ export default function FlipbookViewer() {
   return (
     <div 
       ref={containerRef}
-      className="min-h-screen bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f0f23] flex flex-col"
+      className="min-h-screen bg-gradient-to-br from-[#2d3748] via-[#4a5568] to-[#2d3748] flex flex-col"
     >
       {/* Header with controls */}
       <header ref={headerRef} className="flex items-center justify-between p-4 border-b border-white/10 bg-black/20 backdrop-blur-sm">
