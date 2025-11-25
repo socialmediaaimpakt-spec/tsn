@@ -124,9 +124,9 @@ export default function FlipbookViewer() {
         const containerHeight = containerRef.current.clientHeight;
         
         // For flipbook, we show 2 pages side by side
-        // Use more of the available space with better padding
-        const availableWidth = (containerWidth - 80) / 2;
-        const availableHeight = containerHeight - 120;
+        // Use more of the available space with minimal padding
+        const availableWidth = (containerWidth - 40) / 2;
+        const availableHeight = containerHeight - 80;
         
         // A4 aspect ratio is 1:1.414
         const widthFromHeight = availableHeight / 1.414;
@@ -169,12 +169,15 @@ export default function FlipbookViewer() {
   useEffect(() => {
     if (bookRef.current && pageWidth > 0) {
       try {
-        bookRef.current.pageFlip().updateState();
+        bookRef.current.pageFlip().updateOptions({
+          width: pageWidth,
+          height: pageWidth * 1.414
+        });
       } catch (e) {
         // Flipbook not ready yet
       }
     }
-  }, [pageWidth, scale]);
+  }, [pageWidth]);
 
   // Download handler
   const handleDownload = useCallback(() => {
