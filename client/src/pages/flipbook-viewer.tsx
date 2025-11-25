@@ -116,36 +116,50 @@ export default function FlipbookViewer() {
     loadPdf();
   }, [pdfUrl]);
 
-  // Calculate page dimensions based on viewport size - prioritize filling height
+  // Reference for the main content area
+  const mainRef = useRef<HTMLDivElement>(null);
+
+  // Calculate page dimensions based on actual container size using ResizeObserver
   useEffect(() => {
     const updateDimensions = () => {
-      // Use viewport dimensions directly for reliable sizing
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
+      if (!mainRef.current) return;
       
-      // Reserve minimal space: header (50px) + footer nav (50px) + small padding (20px)
-      const availableHeight = viewportHeight - 120;
+      // Get actual rendered container dimensions (not affected by browser zoom)
+      const rect = mainRef.current.getBoundingClientRect();
+      const containerWidth = rect.width;
+      const containerHeight = rect.height;
       
       // A4 aspect ratio is 1:1.414 (width:height)
-      // Calculate width that fills the available height
+      // Calculate width that fills the available height with some padding
+      const availableHeight = containerHeight - 40; // small padding
       const widthFromHeight = availableHeight / 1.414;
       
-      // For 2-page spread, max width per page is ~48% of viewport
-      const maxWidthPerPage = viewportWidth * 0.48;
+      // For 2-page spread, each page can be up to 48% of container width
+      const maxWidthPerPage = (containerWidth - 60) / 2; // 60px for gap between pages
       
-      // Use height-based width, but cap at max width, minimum 400px
-      const baseWidth = Math.max(Math.min(widthFromHeight, maxWidthPerPage), 400);
+      // Use smaller of height-based or width-based, minimum 300px for very small screens
+      const baseWidth = Math.max(Math.min(widthFromHeight, maxWidthPerPage), 300);
       
       // Apply zoom scale
       const finalWidth = baseWidth * scale;
       
-      console.log('Flipbook dimensions:', { viewportWidth, viewportHeight, availableHeight, widthFromHeight, baseWidth, scale, finalWidth });
+      console.log('Flipbook dimensions:', { containerWidth, containerHeight, availableHeight, widthFromHeight, maxWidthPerPage, baseWidth, scale, finalWidth });
       setPageWidth(finalWidth);
     };
 
+    // Use ResizeObserver for accurate measurements
+    const resizeObserver = new ResizeObserver(() => {
+      updateDimensions();
+    });
+
+    if (mainRef.current) {
+      resizeObserver.observe(mainRef.current);
+    }
+
+    // Initial calculation
     updateDimensions();
-    window.addEventListener('resize', updateDimensions);
-    return () => window.removeEventListener('resize', updateDimensions);
+
+    return () => resizeObserver.disconnect();
   }, [scale]);
 
   // Navigation handlers
@@ -243,7 +257,7 @@ export default function FlipbookViewer() {
   return (
     <div 
       ref={containerRef}
-      className="min-h-screen bg-white flex flex-col"
+      className="min-h-screen bg-gradient-to-br from-[#0A1120] via-[#0D1528] to-[#0A1120] flex flex-col"
     >
       {/* Header with controls */}
       <header className="flex items-center justify-between p-4 border-b border-white/10 bg-black/20 backdrop-blur-sm">
@@ -254,7 +268,7 @@ export default function FlipbookViewer() {
             </span>
           </h1>
           <span className="text-xs text-white/50 hidden sm:inline">Powered by AURA</span>
-          <span className="text-[10px] text-cyan-400/70 hidden sm:inline ml-2">v2.3</span>
+          <span className="text-[10px] text-cyan-400/70 hidden sm:inline ml-2">v2.5</span>
         </div>
         
         <div className="flex items-center gap-2">
@@ -296,18 +310,22 @@ export default function FlipbookViewer() {
         </div>
       </header>
 
-      {/* Main flipbook area */}
-      <main className="flex-1 flex items-center justify-center p-4 overflow-hidden">
+      {/* Main flipbook area - use explicit height calculation */}
+      <main 
+        ref={mainRef}
+        className="flex-1 flex items-center justify-center overflow-hidden"
+        style={{ height: 'calc(100vh - 120px)' }}
+      >
         {pageImages.length > 0 && (
           <div className="relative">
             <HTMLFlipBook
               ref={bookRef}
               width={pageWidth}
               height={pageWidth * 1.414}
-              size="stretch"
+              size="fixed"
               minWidth={300}
               maxWidth={2000}
-              minHeight={424}
+              minHeight={400}
               maxHeight={3000}
               showCover={true}
               mobileScrollSupport={true}
