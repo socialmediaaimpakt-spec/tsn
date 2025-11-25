@@ -842,7 +842,7 @@ function generateMagazineHTML(
           
           .hero-image-container {
             width: 100%;
-            height: 380px;
+            height: 420px;
             background: rgba(15, 23, 42, 0.3);
             border-radius: 12px;
             overflow: hidden;
@@ -1235,13 +1235,14 @@ function generateMagazineHTML(
                 return `
                 <div class="page">
                   <div class="page-content">
-                    <!-- Category Header - matching LIGHTING CONTROL style exactly -->
+                    <!-- Category Header - with Brand above Product Name -->
                     <div class="category-opener">
+                      <p style="font-size: 11px; color: #00C8FF; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px;">${product.brand}</p>
                       <h2 class="category-masthead">${product.name}</h2>
                       <p class="category-dek">Experience the ${product.name} seamlessly integrated into a thoughtfully designed living space, showcasing how premium technology enhances both form and function.</p>
                     </div>
                     
-                    <!-- Lifestyle Image with Brand Badge -->
+                    <!-- Lifestyle Image - same size as product page -->
                     <div class="hero-feature">
                       <div class="hero-image-container">
                         <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" class="hero-image" />
@@ -1255,10 +1256,10 @@ function generateMagazineHTML(
                       </div>
                     </div>
                     
-                    <!-- Featured Manufacturers Section -->
+                    <!-- Featured Manufacturers Section - matching close-up page format exactly -->
                     ${productManufacturer ? `
                       <div class="manufacturer-block">
-                        <div class="manufacturer-label">Featured Manufacturers</div>
+                        <div class="manufacturer-label">FEATURED MANUFACTURERS</div>
                         <div class="manufacturer-links">
                           <a href="${productManufacturer.url}" target="_blank" class="manufacturer-link">${productManufacturer.brand}</a>
                         </div>
