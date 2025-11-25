@@ -707,6 +707,36 @@ function generateMagazineHTML(
     return `${day}/${month}/${year}`;
   };
 
+  // Pre-calculate total pages: 1 (cover) + product pages + lifestyle pages
+  let lifestylePageCount = 0;
+  categories.forEach(category => {
+    const categoryProducts = productsByCategory[category];
+    categoryProducts.forEach(product => {
+      if (product.imageType === 'close-up' && product.lifestyleImageDataUris && product.lifestyleImageDataUris.length > 0) {
+        lifestylePageCount += product.lifestyleImageDataUris.length;
+      }
+    });
+  });
+  const totalPages = 1 + categories.length + lifestylePageCount;
+  
+  // Track page numbers for each category (product page + lifestyle pages)
+  let pageTracker = 1; // Start after cover
+  const categoryPageInfo: { productPage: number; lifestylePages: number[] }[] = categories.map(category => {
+    pageTracker++;
+    const productPage = pageTracker;
+    const lifestylePages: number[] = [];
+    const categoryProducts = productsByCategory[category];
+    categoryProducts.forEach(product => {
+      if (product.imageType === 'close-up' && product.lifestyleImageDataUris && product.lifestyleImageDataUris.length > 0) {
+        product.lifestyleImageDataUris.forEach(() => {
+          pageTracker++;
+          lifestylePages.push(pageTracker);
+        });
+      }
+    });
+    return { productPage, lifestylePages };
+  });
+
   return `
     <!DOCTYPE html>
     <html>
@@ -1223,7 +1253,7 @@ function generateMagazineHTML(
               <span>${formatDateFooter()}</span>
             </div>
             <div class="footer-center">
-              <span>Page 1 of ${categories.length + 1}</span>
+              <span>Page 1 of ${totalPages}</span>
             </div>
             <div class="footer-right">
               <span>Trescent Lifestyles</span>
@@ -1248,8 +1278,10 @@ function generateMagazineHTML(
               return acc;
             }, [] as Array<{ brand: string; url: string }>);
           
-          // Prepare lifestyle pages for this category
-          const lifestylePages = categoryProducts.map(product => {
+          // Prepare lifestyle pages for this category with page numbers
+          const lifestylePageNumbers = categoryPageInfo[categoryIndex].lifestylePages;
+          let lifestylePageIdx = 0;
+          const lifestylePagesHtml = categoryProducts.map(product => {
             if (product.imageType === 'close-up' && product.lifestyleImageDataUris && product.lifestyleImageDataUris.length > 0) {
               // Get manufacturer link for this product
               const productManufacturer = product.manufacturerUrl && product.manufacturerUrl.trim() !== '' 
@@ -1257,6 +1289,7 @@ function generateMagazineHTML(
                 : null;
               
               return product.lifestyleImageDataUris.map((lifestyleImg: string) => {
+                const pageNum = lifestylePageNumbers[lifestylePageIdx++];
                 return `
                 <div class="page">
                   <div class="page-content">
@@ -1296,6 +1329,7 @@ function generateMagazineHTML(
                     </div>
                     <div class="footer-center">
                       ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
+                      <span>Page ${pageNum} of ${totalPages}</span>
                     </div>
                     <div class="footer-right">
                       <span>Trescent Lifestyles</span>
@@ -1394,7 +1428,7 @@ function generateMagazineHTML(
                 </div>
                 <div class="footer-center">
                   ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
-                  <span>Page ${categoryIndex + 2} of ${categories.length + 1}</span>
+                  <span>Page ${categoryPageInfo[categoryIndex].productPage} of ${totalPages}</span>
                 </div>
                 <div class="footer-right">
                   <span>Trescent Lifestyles</span>
@@ -1404,7 +1438,7 @@ function generateMagazineHTML(
               </div>
             </div>
             
-            ${lifestylePages}
+            ${lifestylePagesHtml}
           `;
         }).join('')}
       </body>
