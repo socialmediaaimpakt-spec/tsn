@@ -246,14 +246,27 @@ function generateInternalEmailHTML(moodboard: Moodboard, products: MoodboardItem
     </tr>` : ''}
   `;
   
-  // Build designer referral section if applicable
-  const designerReferral = !isDesigner && moodboard.sendToDesigner && moodboard.designerEmail ? `
+  // Build interior designer section if homeowner provided designer details
+  const hasDesignerInfo = !isDesigner && (moodboard.designerName || moodboard.designerEmail);
+  const designerReferral = hasDesignerInfo ? `
     <div style="margin-top: 24px; padding: 16px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px;">
-      <h3 style="margin: 0 0 12px 0; font-size: 14px; color: #10B981; font-weight: 500;">📋 Shared with Designer</h3>
-      <p style="margin: 0; font-size: 13px; color: #E2E8F0;">
-        <strong>${moodboard.designerName || 'Designer'}</strong><br>
-        <a href="mailto:${moodboard.designerEmail}" style="color: #00C8FF;">${moodboard.designerEmail}</a>
-      </p>
+      <h3 style="margin: 0 0 12px 0; font-size: 14px; color: #10B981; font-weight: 500;">🏠 Interior Designer${moodboard.sendToDesigner ? ' (Copy Sent)' : ''}</h3>
+      <table width="100%" cellpadding="0" cellspacing="0">
+        ${moodboard.designerName ? `
+        <tr>
+          <td style="padding: 4px 0; color: #94A3B8; font-size: 12px; width: 80px;">Name</td>
+          <td style="padding: 4px 0; color: #E2E8F0; font-size: 13px;">${moodboard.designerName}</td>
+        </tr>` : ''}
+        ${moodboard.designerEmail ? `
+        <tr>
+          <td style="padding: 4px 0; color: #94A3B8; font-size: 12px; width: 80px;">Email</td>
+          <td style="padding: 4px 0;"><a href="mailto:${moodboard.designerEmail}" style="color: #00C8FF; font-size: 13px;">${moodboard.designerEmail}</a></td>
+        </tr>` : ''}
+        <tr>
+          <td style="padding: 4px 0; color: #94A3B8; font-size: 12px; width: 80px;">CC'd</td>
+          <td style="padding: 4px 0; color: ${moodboard.sendToDesigner ? '#10B981' : '#64748B'}; font-size: 13px;">${moodboard.sendToDesigner ? 'Yes - Designer received copy' : 'No - Not copied on email'}</td>
+        </tr>
+      </table>
     </div>
   ` : '';
   
