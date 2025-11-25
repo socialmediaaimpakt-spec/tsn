@@ -1037,36 +1037,50 @@ function generateMagazineHTML(
             justify-content: flex-end;
             gap: 6px;
           }
+          
+          /* Clickable links styling */
+          a.hero-link, a.grid-link, a.manufacturer-link {
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+          }
+          
+          a.hero-link:hover, a.grid-link:hover, a.manufacturer-link:hover {
+            opacity: 0.8;
+          }
+          
+          /* Cover page footer */
+          .cover-footer {
+            position: absolute;
+            bottom: 30px;
+            left: 35px;
+            right: 35px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(0, 200, 255, 0.2);
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            font-size: 9px;
+            color: #64748B;
+          }
         </style>
       </head>
       <body>
         <!-- Cover Page -->
-        <div class="page cover-page">
+        <div class="page cover-page" style="position: relative;">
           <div class="magazine-title">TRESCENT</div>
           <div class="magazine-subtitle">Architectural Intelligence Collection</div>
           <div class="cover-info">
-            ${userName ? `
-              <div class="info-row">
-                <span class="info-label">Curated By</span>
-                <span class="info-value">${userName}</span>
+            ${projectName ? `
+              <div class="info-row" style="padding: 14px 0; border-bottom: 2px solid rgba(0, 200, 255, 0.3);">
+                <span class="info-label" style="font-size: 10px; color: #00C8FF;">Project</span>
+                <span class="info-value" style="font-size: 18px; font-weight: 500; color: #00C8FF;">${projectName}</span>
               </div>
             ` : ''}
-            ${userEmail ? `
-              <div class="info-row">
-                <span class="info-label">Contact</span>
-                <span class="info-value">${userEmail}</span>
-              </div>
-            ` : ''}
-            ${clientName && clientName !== userName ? `
+            ${clientName ? `
               <div class="info-row">
                 <span class="info-label">Client</span>
-                <span class="info-value">${clientName}</span>
-              </div>
-            ` : ''}
-            ${projectName ? `
-              <div class="info-row">
-                <span class="info-label">Project</span>
-                <span class="info-value">${projectName}</span>
+                <span class="info-value" style="font-size: 16px;">${clientName}</span>
               </div>
             ` : ''}
             ${projectLocation ? `
@@ -1075,9 +1089,30 @@ function generateMagazineHTML(
                 <span class="info-value">${projectLocation}</span>
               </div>
             ` : ''}
+            ${userName ? `
+              <div class="info-row">
+                <span class="info-label">Prepared By</span>
+                <span class="info-value">${userName}</span>
+              </div>
+            ` : ''}
             <div class="info-row">
               <span class="info-label">Date</span>
               <span class="info-value">${formatDate()}</span>
+            </div>
+          </div>
+          
+          <!-- Cover Page Footer -->
+          <div class="cover-footer">
+            <div class="footer-left">
+              <span>${formatDateFooter()}</span>
+            </div>
+            <div class="footer-center">
+              <span>Page 1 of ${categories.length + 1}</span>
+            </div>
+            <div class="footer-right">
+              <span>Trescent Lifestyles</span>
+              <span style="color: #475569;">•</span>
+              <span style="color: #00C8FF;">Powered by AURA</span>
             </div>
           </div>
         </div>
