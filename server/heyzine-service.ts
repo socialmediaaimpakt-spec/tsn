@@ -9,12 +9,17 @@ interface HeyzineConversionResult {
 }
 
 interface HeyzineAPIResponse {
-  flipbook?: string;
+  url?: string;         // Main flipbook URL (from successful conversion)
+  flipbook?: string;    // Alternative field name for flipbook URL
   thumbnail?: string;
   pdf?: string;
   id?: string;
   status?: string;
   error?: string;
+  meta?: {
+    num_pages?: number;
+    aspect_ratio?: number;
+  };
 }
 
 export async function convertPDFToFlipbook(pdfPublicUrl: string): Promise<HeyzineConversionResult> {
@@ -56,11 +61,13 @@ export async function convertPDFToFlipbook(pdfPublicUrl: string): Promise<Heyzin
       return await pollForCompletion(apiUrl);
     }
 
-    if (data.flipbook) {
-      console.log(`[Heyzine] Flipbook created: ${data.flipbook}`);
+    // Check for flipbook URL in either 'url' or 'flipbook' field
+    const flipbookUrl = data.url || data.flipbook;
+    if (flipbookUrl) {
+      console.log(`[Heyzine] Flipbook created: ${flipbookUrl}`);
       return {
         success: true,
-        flipbookUrl: data.flipbook,
+        flipbookUrl: flipbookUrl,
         thumbnailUrl: data.thumbnail,
         heyzineId: data.id,
       };
@@ -91,11 +98,13 @@ async function pollForCompletion(apiUrl: string, maxAttempts = 30, delayMs = 200
 
       const data = await response.json() as HeyzineAPIResponse;
 
-      if (data.status === 'processed' && data.flipbook) {
-        console.log(`[Heyzine] Flipbook ready: ${data.flipbook}`);
+      const flipbookUrl = data.url || data.flipbook;
+      
+      if (data.status === 'processed' && flipbookUrl) {
+        console.log(`[Heyzine] Flipbook ready: ${flipbookUrl}`);
         return {
           success: true,
-          flipbookUrl: data.flipbook,
+          flipbookUrl: flipbookUrl,
           thumbnailUrl: data.thumbnail,
           heyzineId: data.id,
         };
@@ -105,10 +114,10 @@ async function pollForCompletion(apiUrl: string, maxAttempts = 30, delayMs = 200
         return { success: false, error: data.error || 'Conversion failed' };
       }
 
-      if (data.flipbook) {
+      if (flipbookUrl) {
         return {
           success: true,
-          flipbookUrl: data.flipbook,
+          flipbookUrl: flipbookUrl,
           thumbnailUrl: data.thumbnail,
           heyzineId: data.id,
         };
