@@ -1226,24 +1226,44 @@ function generateMagazineHTML(
           // Prepare lifestyle pages for this category
           const lifestylePages = categoryProducts.map(product => {
             if (product.imageType === 'close-up' && product.lifestyleImageDataUris && product.lifestyleImageDataUris.length > 0) {
+              // Get manufacturer link for this product
+              const productManufacturer = product.manufacturerUrl && product.manufacturerUrl.trim() !== '' 
+                ? { brand: product.brand, url: product.manufacturerUrl } 
+                : null;
+              
               return product.lifestyleImageDataUris.map((lifestyleImg: string) => {
                 return `
                 <div class="page">
                   <div class="page-content">
-                    <!-- Lifestyle Header - matching category opener style -->
-                    <div class="category-opener" style="padding: 24px 0 20px 0; margin-bottom: 20px;">
-                      <p class="category-dek" style="margin-bottom: 8px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase;">Envision Your Space</p>
-                      <h2 class="category-masthead" style="font-size: 28px;">${product.name}</h2>
+                    <!-- Category Header - matching LIGHTING CONTROL style exactly -->
+                    <div class="category-opener">
+                      <h2 class="category-masthead">${product.name}</h2>
+                      <p class="category-dek">Experience the ${product.name} seamlessly integrated into a thoughtfully designed living space, showcasing how premium technology enhances both form and function.</p>
                     </div>
                     
                     <!-- Lifestyle Image with Brand Badge -->
-                    <div class="hero-image-container" style="height: 480px; margin-bottom: 16px;">
-                      <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" style="width: 100%; height: 100%; object-fit: contain;" />
-                      <div class="brand-badge">${product.brand}</div>
+                    <div class="hero-feature">
+                      <div class="hero-image-container">
+                        <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" class="hero-image" />
+                        <div class="brand-badge">${product.brand}</div>
+                      </div>
+                      
+                      <!-- Lifestyle Content Section -->
+                      <div class="hero-content">
+                        <h3 class="hero-name">As Installed</h3>
+                        <p class="hero-description">This lifestyle image showcases the ${product.name} in its natural environment—a luxury residence where technology and design converge. The installation demonstrates how ${product.brand}'s commitment to minimalist aesthetics allows the product to complement any interior style.</p>
+                      </div>
                     </div>
                     
-                    <!-- Caption -->
-                    <p style="font-size: 13px; color: #94A3B8; text-align: center; font-style: italic;">As installed in a luxury residence</p>
+                    <!-- Featured Manufacturers Section -->
+                    ${productManufacturer ? `
+                      <div class="manufacturer-block">
+                        <div class="manufacturer-label">Featured Manufacturers</div>
+                        <div class="manufacturer-links">
+                          <a href="${productManufacturer.url}" target="_blank" class="manufacturer-link">${productManufacturer.brand}</a>
+                        </div>
+                      </div>
+                    ` : ''}
                   </div>
                   
                   <!-- Footer - matching other pages exactly -->
