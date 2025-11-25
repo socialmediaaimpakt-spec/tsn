@@ -116,27 +116,31 @@ export default function FlipbookViewer() {
     loadPdf();
   }, [pdfUrl]);
 
-  // Calculate page dimensions based on container size
+  // Calculate page dimensions based on viewport size
   useEffect(() => {
     const updateDimensions = () => {
-      if (containerRef.current) {
-        const containerWidth = containerRef.current.clientWidth;
-        const containerHeight = containerRef.current.clientHeight;
-        
-        // For flipbook, we show 2 pages side by side
-        // Use more of the available space with minimal padding
-        const availableWidth = (containerWidth - 40) / 2;
-        const availableHeight = containerHeight - 80;
-        
-        // A4 aspect ratio is 1:1.414
-        const widthFromHeight = availableHeight / 1.414;
-        
-        // Use the smaller of the two to ensure it fits, with minimum size
-        const baseWidth = Math.max(Math.min(availableWidth, widthFromHeight), 300);
-        
-        // Apply zoom scale
-        setPageWidth(baseWidth * scale);
-      }
+      // Use viewport dimensions directly for reliable sizing
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      
+      // Reserve space for header (60px) and footer (60px) and some padding
+      const availableHeight = viewportHeight - 140;
+      
+      // For 2-page spread, each page gets roughly 45% of viewport width
+      const availableWidthPerPage = (viewportWidth * 0.45);
+      
+      // A4 aspect ratio is 1:1.414
+      // Calculate max width that fits within available height
+      const widthFromHeight = availableHeight / 1.414;
+      
+      // Use the smaller to ensure it fits, minimum 350px
+      const baseWidth = Math.max(Math.min(availableWidthPerPage, widthFromHeight), 350);
+      
+      // Apply zoom scale
+      const finalWidth = baseWidth * scale;
+      
+      console.log('Flipbook dimensions:', { viewportWidth, viewportHeight, baseWidth, scale, finalWidth });
+      setPageWidth(finalWidth);
     };
 
     updateDimensions();
@@ -250,7 +254,7 @@ export default function FlipbookViewer() {
             </span>
           </h1>
           <span className="text-xs text-white/50 hidden sm:inline">Powered by AURA</span>
-          <span className="text-[10px] text-cyan-400/70 hidden sm:inline ml-2">v2.1</span>
+          <span className="text-[10px] text-cyan-400/70 hidden sm:inline ml-2">v2.2</span>
         </div>
         
         <div className="flex items-center gap-2">
