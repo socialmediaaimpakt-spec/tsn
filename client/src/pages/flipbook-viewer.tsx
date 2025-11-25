@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRoute } from 'wouter';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { Card } from '@/components/ui/card';
@@ -16,12 +16,16 @@ export default function MoodboardViewer() {
   const token = params?.token;
   
   const [numPages, setNumPages] = useState<number>(0);
-  const [currentSpread, setCurrentSpread] = useState<number>(0); // 0-indexed spread number
+  const [currentSpread, setCurrentSpread] = useState<number>(0);
+  const [displayedSpread, setDisplayedSpread] = useState<number>(0);
   const [scale, setScale] = useState<number>(1.0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('spread');
   const [containerWidth, setContainerWidth] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [transitionDirection, setTransitionDirection] = useState<'left' | 'right' | null>(null);
+  const renderedPagesRef = useRef<Set<number>>(new Set());
 
   const pdfUrl = token ? `/api/pdf/${token}` : '';
 
@@ -32,9 +36,8 @@ export default function MoodboardViewer() {
       return pageNum <= numPages ? [pageNum] : [];
     }
     
-    // Spread mode: page 1 alone (cover), then pairs
     if (spreadIndex === 0) {
-      return [1]; // Cover page alone
+      return [1];
     }
     
     const leftPage = spreadIndex * 2;
@@ -47,10 +50,9 @@ export default function MoodboardViewer() {
     return pages;
   }, [viewMode, numPages]);
 
-  // Total number of spreads
   const totalSpreads = viewMode === 'single' 
     ? numPages 
-    : Math.ceil((numPages + 1) / 2); // +1 for cover being alone
+    : Math.ceil((numPages + 1) / 2);
 
   useEffect(() => {
     if (!token) {
@@ -59,11 +61,9 @@ export default function MoodboardViewer() {
     }
   }, [token]);
 
-  // Handle responsive layout
   useEffect(() => {
     const updateWidth = () => {
       setContainerWidth(window.innerWidth);
-      // Auto-switch to single page on mobile
       if (window.innerWidth < 768) {
         setViewMode('single');
       }
@@ -77,6 +77,7 @@ export default function MoodboardViewer() {
     setNumPages(numPages);
     setIsLoading(false);
     setCurrentSpread(0);
+    setDisplayedSpread(0);
   };
 
   const onDocumentLoadError = () => {
@@ -84,41 +85,63 @@ export default function MoodboardViewer() {
     setIsLoading(false);
   };
 
-  const goToPrevSpread = () => setCurrentSpread(prev => Math.max(0, prev - 1));
-  const goToNextSpread = () => setCurrentSpread(prev => Math.min(totalSpreads - 1, prev + 1));
+  const goToPrevSpread = () => {
+    if (currentSpread <= 0 || isTransitioning) return;
+    setTransitionDirection('right');
+    setIsTransitioning(true);
+    setCurrentSpread(prev => prev - 1);
+    
+    setTimeout(() => {
+      setDisplayedSpread(currentSpread - 1);
+      setIsTransitioning(false);
+      setTransitionDirection(null);
+    }, 400);
+  };
+
+  const goToNextSpread = () => {
+    if (currentSpread >= totalSpreads - 1 || isTransitioning) return;
+    setTransitionDirection('left');
+    setIsTransitioning(true);
+    setCurrentSpread(prev => prev + 1);
+    
+    setTimeout(() => {
+      setDisplayedSpread(currentSpread + 1);
+      setIsTransitioning(false);
+      setTransitionDirection(null);
+    }, 400);
+  };
+
   const zoomIn = () => setScale(prev => Math.min(1.5, prev + 0.1));
   const zoomOut = () => setScale(prev => Math.max(0.3, prev - 0.1));
-
-  const toggleViewMode = () => {
-    const newMode = viewMode === 'single' ? 'spread' : 'single';
-    setViewMode(newMode);
-    // Recalculate spread position when switching modes
-    const currentPages = getSpreadPages(currentSpread);
-    const firstPage = currentPages[0] || 1;
-    if (newMode === 'single') {
-      setCurrentSpread(firstPage - 1);
-    } else {
-      // Convert single page to spread
-      if (firstPage === 1) {
-        setCurrentSpread(0);
-      } else {
-        setCurrentSpread(Math.ceil(firstPage / 2));
-      }
-    }
-  };
 
   const handleDownload = () => {
     window.open(`/api/pdf/${token}/download`, '_blank');
   };
 
-  // Get current pages to display
-  const currentPages = getSpreadPages(currentSpread);
+  const currentPages = getSpreadPages(displayedSpread);
 
-  // Get page range display
   const getPageDisplay = () => {
     if (currentPages.length === 0) return '...';
     if (currentPages.length === 1) return `${currentPages[0]}`;
     return `${currentPages[0]}-${currentPages[1]}`;
+  };
+
+  // Generate transition styles
+  const getTransitionStyle = () => {
+    if (!isTransitioning || !transitionDirection) {
+      return {
+        transform: 'translateX(0)',
+        opacity: 1,
+        transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
+      };
+    }
+    
+    const translateX = transitionDirection === 'left' ? '-30px' : '30px';
+    return {
+      transform: `translateX(${translateX})`,
+      opacity: 0.7,
+      transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
+    };
   };
 
   if (!token) {
@@ -164,7 +187,6 @@ export default function MoodboardViewer() {
         </div>
         
         <div className="flex items-center gap-2">
-          {/* View mode toggle - hide on mobile */}
           <div className="hidden md:flex items-center gap-1 mr-2">
             <Button 
               size="icon" 
@@ -232,13 +254,12 @@ export default function MoodboardViewer() {
           </div>
         )}
         
-        {/* Left Navigation Arrow */}
         {numPages > 0 && (
           <Button
             size="icon"
             variant="ghost"
             onClick={goToPrevSpread}
-            disabled={currentSpread <= 0}
+            disabled={currentSpread <= 0 || isTransitioning}
             className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20 z-10 rounded-full"
             data-testid="button-prev-page"
           >
@@ -246,32 +267,33 @@ export default function MoodboardViewer() {
           </Button>
         )}
         
-        <Document
-          file={pdfUrl}
-          onLoadSuccess={onDocumentLoadSuccess}
-          onLoadError={onDocumentLoadError}
-          loading={null}
-          className="flex justify-center items-center gap-1"
-        >
-          {currentPages.map((pageNum, idx) => (
-            <Page 
-              key={`page-${pageNum}`}
-              pageNumber={pageNum} 
-              scale={scale}
-              className="shadow-2xl"
-              renderTextLayer={true}
-              renderAnnotationLayer={true}
-            />
-          ))}
-        </Document>
+        <div style={getTransitionStyle()}>
+          <Document
+            file={pdfUrl}
+            onLoadSuccess={onDocumentLoadSuccess}
+            onLoadError={onDocumentLoadError}
+            loading={null}
+            className="flex justify-center items-center gap-1"
+          >
+            {currentPages.map((pageNum) => (
+              <Page 
+                key={`page-${pageNum}`}
+                pageNumber={pageNum} 
+                scale={scale}
+                className="shadow-2xl"
+                renderTextLayer={true}
+                renderAnnotationLayer={true}
+              />
+            ))}
+          </Document>
+        </div>
         
-        {/* Right Navigation Arrow */}
         {numPages > 0 && (
           <Button
             size="icon"
             variant="ghost"
             onClick={goToNextSpread}
-            disabled={currentSpread >= totalSpreads - 1}
+            disabled={currentSpread >= totalSpreads - 1 || isTransitioning}
             className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20 z-10 rounded-full"
             data-testid="button-next-page"
           >
@@ -280,7 +302,6 @@ export default function MoodboardViewer() {
         )}
       </main>
       
-      {/* Page indicator at bottom */}
       {numPages > 0 && (
         <footer className="flex items-center justify-center p-3 border-t border-white/10 bg-black/20 backdrop-blur-sm">
           <span className="text-white/70 text-sm" data-testid="text-page-info">
