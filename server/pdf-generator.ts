@@ -91,8 +91,14 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
       const imageDataUri = await imageToDataUri(imagePath);
       
       // Convert lifestyle images to data URIs if present
+      // Lifestyle images may be stored as just filenames, so prepend path if needed
       const lifestyleImageDataUris = product.lifestyleImages && product.lifestyleImages.length > 0
-        ? await Promise.all(product.lifestyleImages.map(img => imageToDataUri(img)))
+        ? await Promise.all(product.lifestyleImages.map(img => {
+            const imagePath = img.startsWith('/') || img.startsWith('attached_assets') 
+              ? img 
+              : `/attached_assets/products/${img}`;
+            return imageToDataUri(imagePath);
+          }))
         : [];
       
       return {
