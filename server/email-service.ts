@@ -127,18 +127,14 @@ function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean, flipbookUr
     : 'View Interactive Flipbook';
   
   const flipbookButton = flipbookUrl ? `
-    <table cellpadding="0" cellspacing="0" style="margin: 24px 0;">
-      <tr>
-        <td style="background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 14px 32px; box-shadow: 0 4px 16px rgba(0, 200, 255, 0.3);">
-          <a href="${flipbookUrl}" style="color: #0A1120; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
-            ${flipbookButtonText}
-          </a>
-        </td>
-      </tr>
-    </table>
-    <p style="margin: 0 0 16px; font-size: 13px; color: #64748B; text-align: center;">
-      Or download the PDF attached to this email
-    </p>
+    <div style="text-align: center; margin: 24px 0;">
+      <a href="${flipbookUrl}" style="display: inline-block; background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 14px 32px; box-shadow: 0 4px 16px rgba(0, 200, 255, 0.3); color: #0A1120; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
+        ${flipbookButtonText}
+      </a>
+      <p style="margin: 16px 0 0; font-size: 13px; color: #64748B;">
+        Or download the PDF attached to this email
+      </p>
+    </div>
   ` : '';
   
   return `
@@ -173,21 +169,17 @@ function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean, flipbookUr
               </p>
               
               <p style="margin: 24px 0; font-size: 15px; color: #94A3B8; line-height: 1.7;">
-                I'll be analyzing your preferences and coordinating with our design team to provide tailored recommendations. Expect to hear from me within 24 hours with insights specific to your project.
+                I'll be analyzing your preferences and coordinating with our design team to provide tailored recommendations.
               </p>
               
               ${flipbookButton}
               
               <!-- CTA Button -->
-              <table cellpadding="0" cellspacing="0" style="margin: 32px 0;">
-                <tr>
-                  <td style="background: rgba(0, 200, 255, 0.1); border: 1px solid rgba(0, 200, 255, 0.3); border-radius: 8px; padding: 14px 32px;">
-                    <a href="mailto:sales-team@trescent.in?subject=Re: My Trescent Moodboard" style="color: #00C8FF; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
-                      Questions? Reply to this email
-                    </a>
-                  </td>
-                </tr>
-              </table>
+              <div style="text-align: center; margin: 32px 0;">
+                <a href="mailto:sales-team@trescent.in?subject=Re: My Trescent Moodboard" style="display: inline-block; background: rgba(0, 200, 255, 0.1); border: 1px solid rgba(0, 200, 255, 0.3); border-radius: 8px; padding: 14px 32px; color: #00C8FF; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
+                  Questions? Reply to this email
+                </a>
+              </div>
               
               <p style="margin: 32px 0 0; font-size: 14px; color: #64748B; line-height: 1.6;">
                 Best regards,<br>
