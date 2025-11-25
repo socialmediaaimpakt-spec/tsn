@@ -131,6 +131,7 @@ async function pollForCompletion(apiUrl: string, maxAttempts = 30, delayMs = 200
 }
 
 export function getPublicPdfUrl(shareToken: string, baseUrl?: string): string {
-  const base = baseUrl || process.env.REPLIT_URL || 'http://localhost:5000';
+  // Use APP_URL for production, fallback to Replit URL for dev, or localhost
+  const base = baseUrl || process.env.APP_URL || process.env.REPLIT_URL || 'http://localhost:5000';
   return `${base}/api/pdf/${shareToken}`;
 }

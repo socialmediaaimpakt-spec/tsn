@@ -50,11 +50,11 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
   
   if (moodboard.shareToken && process.env.HEYZINE_API_KEY) {
     try {
-      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}`
-        : process.env.REPL_SLUG 
-          ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
-          : 'http://localhost:5000';
+      // Use APP_URL for production, fallback to Replit URLs for dev, or localhost
+      const baseUrl = process.env.APP_URL 
+        || (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : null)
+        || (process.env.REPL_SLUG ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co` : null)
+        || 'http://localhost:5000';
       
       const pdfPublicUrl = getPublicPdfUrl(moodboard.shareToken, baseUrl);
       console.log(`[Email] Converting PDF to Heyzine flipbook: ${pdfPublicUrl}`);
@@ -83,9 +83,10 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
     ? `AURA: Your Personalized Moodboard for ${moodboard.projectName || 'Your Project'}`
     : `AURA: Your Luxury Smart Home Moodboard`;
   
-  const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-    ? `https://${process.env.REPLIT_DEV_DOMAIN}`
-    : 'https://trescentlifestyles.com';
+  // Use APP_URL for production, fallback to Replit URLs for dev, or default to production domain
+  const baseUrl = process.env.APP_URL 
+    || (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : null)
+    || 'https://trescentlifestyles.com';
   
   const flipbookUrl = heyzineFlipbookUrl || (moodboard.shareToken 
     ? `${baseUrl}/view/${moodboard.shareToken}`
