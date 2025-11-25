@@ -1014,12 +1014,32 @@ function generateMagazineHTML(
             padding-bottom: 2px;
           }
           
+          /* Grid-based page layout with fixed zones */
           .page-content {
             flex: 1;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 0;
+          }
+          
+          /* Zone 1: Header - fixed height at top */
+          .zone-header {
+            /* Fixed position header zone */
+          }
+          
+          /* Zone 2: Content - flexible, fills remaining space */
+          .zone-content {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+          }
+          
+          /* Zone 3: Manufacturers - fixed height at bottom */
+          .zone-manufacturers {
+            margin-top: auto;
           }
           
           .footer {
-            margin-top: auto;
             padding-top: 12px;
             border-top: 1px solid rgba(0, 200, 255, 0.2);
             display: grid;
@@ -1235,39 +1255,36 @@ function generateMagazineHTML(
                 return `
                 <div class="page">
                   <div class="page-content">
-                    <!-- Category Header - with Brand above Product Name -->
-                    <div class="category-opener">
-                      <p style="font-size: 11px; color: #00C8FF; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px;">${product.brand}</p>
-                      <h2 class="category-masthead">${product.name}</h2>
-                      <p class="category-dek">Experience the ${product.name} seamlessly integrated into a thoughtfully designed living space, showcasing how premium technology enhances both form and function.</p>
+                    <!-- ZONE 1: Header -->
+                    <div class="zone-header">
+                      <div class="category-opener">
+                        <h2 class="category-masthead">${product.name}</h2>
+                        <p class="category-dek">As installed in a luxury residence, showcasing seamless integration with sophisticated interior design.</p>
+                      </div>
                     </div>
                     
-                    <!-- Lifestyle Image - same size as product page -->
-                    <div class="hero-feature">
-                      <div class="hero-image-container">
-                        <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" class="hero-image" />
+                    <!-- ZONE 2: Content - Flexible Image Area -->
+                    <div class="zone-content">
+                      <div style="flex: 1; background: rgba(15, 23, 42, 0.3); border-radius: 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center;">
+                        <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
                         <div class="brand-badge">${product.brand}</div>
                       </div>
-                      
-                      <!-- Lifestyle Content Section -->
-                      <div class="hero-content">
-                        <h3 class="hero-name">As Installed</h3>
-                        <p class="hero-description">This lifestyle image showcases the ${product.name} in its natural environment—a luxury residence where technology and design converge. The installation demonstrates how ${product.brand}'s commitment to minimalist aesthetics allows the product to complement any interior style.</p>
-                      </div>
                     </div>
                     
-                    <!-- Featured Manufacturers Section - matching close-up page format exactly -->
-                    ${productManufacturer ? `
-                      <div class="manufacturer-section">
-                        <div class="manufacturer-title">FEATURED MANUFACTURERS</div>
-                        <div class="manufacturer-links">
-                          <a href="${productManufacturer.url}" target="_blank" class="manufacturer-link">${productManufacturer.brand}</a>
+                    <!-- ZONE 3: Manufacturers - Fixed Position -->
+                    <div class="zone-manufacturers">
+                      ${productManufacturer ? `
+                        <div class="manufacturer-section">
+                          <div class="manufacturer-title">FEATURED MANUFACTURERS</div>
+                          <div class="manufacturer-links">
+                            <a href="${productManufacturer.url}" target="_blank" class="manufacturer-link">${productManufacturer.brand}</a>
+                          </div>
                         </div>
-                      </div>
-                    ` : ''}
+                      ` : '<div style="height: 80px;"></div>'}
+                    </div>
                   </div>
                   
-                  <!-- Footer - matching other pages exactly -->
+                  <!-- Footer -->
                   <div class="footer">
                     <div class="footer-left">
                       <span>${formatDateFooter()}</span>
@@ -1290,76 +1307,82 @@ function generateMagazineHTML(
           return `
             <div class="page">
               <div class="page-content">
-                <!-- Category Opener -->
-                <div class="category-opener">
-                  <h2 class="category-masthead">${category}</h2>
-                  <p class="category-dek">Explore our curated selection of ${category.toLowerCase()} solutions, designed to elevate your living experience with seamless integration and sophisticated control.</p>
-                </div>
-              
-              <!-- Hero Feature Product -->
-              ${heroProduct ? `
-                <div class="hero-feature">
-                  <div class="hero-image-container">
-                    <img src="${heroProduct.imageDataUri}" alt="${heroProduct.name}" class="hero-image" />
-                    <div class="brand-badge">${heroProduct.brand}</div>
-                  </div>
-                  <div class="hero-content">
-                    <h3 class="hero-name">${heroProduct.name}</h3>
-                    ${heroProduct.description ? `<p class="hero-description">${heroProduct.description}</p>` : ''}
-                    <div class="hero-links">
-                      ${heroProduct.specSheetUrl ? `
-                        <a href="${heroProduct.specSheetUrl}" target="_blank" class="hero-link">
-                          View Specifications
-                        </a>
-                      ` : ''}
-                      ${heroProduct.manufacturerUrl ? `
-                        <a href="${heroProduct.manufacturerUrl}" target="_blank" class="hero-link">
-                          Visit ${heroProduct.brand}
-                        </a>
-                      ` : ''}
-                    </div>
+                <!-- ZONE 1: Header -->
+                <div class="zone-header">
+                  <div class="category-opener">
+                    <h2 class="category-masthead">${category}</h2>
+                    <p class="category-dek">Explore our curated selection of ${category.toLowerCase()} solutions, designed to elevate your living experience with seamless integration and sophisticated control.</p>
                   </div>
                 </div>
-              ` : ''}
               
-              <!-- Grid Products -->
-              ${gridProducts.length > 0 ? `
-                <div class="product-grid-2col">
-                  ${gridProducts.map(product => `
-                    <div class="grid-card">
-                      <div class="grid-image-container">
-                        <img src="${product.imageDataUri}" alt="${product.name}" class="grid-image" />
-                        <div class="grid-brand-badge">${product.brand}</div>
+                <!-- ZONE 2: Content - Flexible -->
+                <div class="zone-content">
+                  <!-- Hero Feature Product -->
+                  ${heroProduct ? `
+                    <div class="hero-feature">
+                      <div class="hero-image-container">
+                        <img src="${heroProduct.imageDataUri}" alt="${heroProduct.name}" class="hero-image" />
+                        <div class="brand-badge">${heroProduct.brand}</div>
                       </div>
-                      <div class="grid-content">
-                        <h4 class="grid-name">${product.name}</h4>
-                        ${product.description ? `<p class="grid-description">${product.description}</p>` : ''}
-                        ${product.specSheetUrl ? `
-                          <a href="${product.specSheetUrl}" target="_blank" class="grid-link">
-                            View Specifications →
-                          </a>
-                        ` : ''}
+                      <div class="hero-content">
+                        <h3 class="hero-name">${heroProduct.name}</h3>
+                        ${heroProduct.description ? `<p class="hero-description">${heroProduct.description}</p>` : ''}
+                        <div class="hero-links">
+                          ${heroProduct.specSheetUrl ? `
+                            <a href="${heroProduct.specSheetUrl}" target="_blank" class="hero-link">
+                              View Specifications
+                            </a>
+                          ` : ''}
+                          ${heroProduct.manufacturerUrl ? `
+                            <a href="${heroProduct.manufacturerUrl}" target="_blank" class="hero-link">
+                              Visit ${heroProduct.brand}
+                            </a>
+                          ` : ''}
+                        </div>
                       </div>
                     </div>
-                  `).join('')}
+                  ` : ''}
+                  
+                  <!-- Grid Products -->
+                  ${gridProducts.length > 0 ? `
+                    <div class="product-grid-2col">
+                      ${gridProducts.map(product => `
+                        <div class="grid-card">
+                          <div class="grid-image-container">
+                            <img src="${product.imageDataUri}" alt="${product.name}" class="grid-image" />
+                            <div class="grid-brand-badge">${product.brand}</div>
+                          </div>
+                          <div class="grid-content">
+                            <h4 class="grid-name">${product.name}</h4>
+                            ${product.description ? `<p class="grid-description">${product.description}</p>` : ''}
+                            ${product.specSheetUrl ? `
+                              <a href="${product.specSheetUrl}" target="_blank" class="grid-link">
+                                View Specifications →
+                              </a>
+                            ` : ''}
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
                 </div>
-              ` : ''}
-              
-              <!-- Manufacturer Links -->
-              ${manufacturerLinks.length > 0 ? `
-                <div class="manufacturer-section">
-                  <div class="manufacturer-title">Featured Manufacturers</div>
-                  <div class="manufacturer-links">
-                    ${manufacturerLinks.map(({ brand, url }) => `
-                      <a href="${url}" target="_blank" class="manufacturer-link">${brand}</a>
-                    `).join('')}
-                  </div>
+                
+                <!-- ZONE 3: Manufacturers - Fixed Position -->
+                <div class="zone-manufacturers">
+                  ${manufacturerLinks.length > 0 ? `
+                    <div class="manufacturer-section">
+                      <div class="manufacturer-title">FEATURED MANUFACTURERS</div>
+                      <div class="manufacturer-links">
+                        ${manufacturerLinks.map(({ brand, url }) => `
+                          <a href="${url}" target="_blank" class="manufacturer-link">${brand}</a>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : '<div style="height: 80px;"></div>'}
                 </div>
-              ` : ''}
-              
-              ${categoryIndex < categories.length - 1 ? '<div class="section-divider"></div>' : ''}
               </div>
               
+              <!-- Footer -->
               <div class="footer">
                 <div class="footer-left">
                   <span>${formatDateFooter()}</span>
