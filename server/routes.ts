@@ -1027,20 +1027,24 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         return res.status(404).json({ error: "Moodboard not found" });
       }
       
-      // Get product data from moodboard
-      const items = (moodboard.items as any[]) || [];
-      const productsWithVariants = [];
-      
-      for (const item of items) {
-        if (!item || !item.productId) continue;
-        const product = await storage.getProduct(item.productId);
-        if (product) {
-          productsWithVariants.push({
-            ...product,
-            selectedImageIndex: item.selectedImageIndex || 0
-          });
-        }
+      // Get product data from moodboard (stored as JSON string in productData field)
+      let productData: any[] = [];
+      try {
+        productData = moodboard.productData ? JSON.parse(moodboard.productData as string) : [];
+      } catch (e) {
+        console.error("Failed to parse productData:", e);
+        productData = [];
       }
+      
+      if (!Array.isArray(productData) || productData.length === 0) {
+        return res.status(400).json({ error: "Moodboard has no products to regenerate" });
+      }
+      
+      // Product data already contains all necessary info including selectedImageIndex
+      const productsWithVariants = productData.map((product: any) => ({
+        ...product,
+        selectedImageIndex: product.selectedImageIndex || 0
+      }));
       
       // Import and call PDF generator
       const { generateMoodboardPDF } = await import('./pdf-generator');
