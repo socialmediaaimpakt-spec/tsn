@@ -194,19 +194,16 @@ export default function FlipbookViewer() {
   const zoomIn = useCallback(() => setScale(prev => Math.min(prev + 0.25, 2)), []);
   const zoomOut = useCallback(() => setScale(prev => Math.max(prev - 0.25, 0.5)), []);
 
-  // Update flipbook when scale/pageWidth changes
+  // Track flipbook key for forcing re-render on zoom
+  const [flipbookKey, setFlipbookKey] = useState(0);
+  
+  // Update flipbook when scale changes - force re-render for reliable sizing
   useEffect(() => {
-    if (bookRef.current && pageWidth > 0) {
-      try {
-        bookRef.current.pageFlip().updateOptions({
-          width: pageWidth,
-          height: pageWidth * 1.414
-        });
-      } catch (e) {
-        // Flipbook not ready yet
-      }
+    if (pageWidth > 0) {
+      // Force flipbook re-render by changing key
+      setFlipbookKey(prev => prev + 1);
     }
-  }, [pageWidth]);
+  }, [scale]);
 
   // Download handler
   const handleDownload = useCallback(() => {
@@ -307,12 +304,13 @@ export default function FlipbookViewer() {
             </Button>
           </div>
           
-          {/* Download button */}
+          {/* Download button with tooltip about clickable links */}
           <Button 
             onClick={handleDownload}
             variant="outline"
             className="gap-2 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
             data-testid="button-download-pdf"
+            title="Download PDF for clickable links"
           >
             <Download className="h-4 w-4" />
             <span className="hidden sm:inline">Download PDF</span>
@@ -325,6 +323,7 @@ export default function FlipbookViewer() {
         {pageImages.length > 0 && (
           <div className="relative">
             <HTMLFlipBook
+              key={`flipbook-${flipbookKey}`}
               ref={bookRef}
               width={pageWidth}
               height={pageWidth * 1.414}
