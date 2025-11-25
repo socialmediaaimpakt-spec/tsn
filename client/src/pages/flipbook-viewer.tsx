@@ -165,6 +165,17 @@ export default function FlipbookViewer() {
   const zoomIn = useCallback(() => setScale(prev => Math.min(prev + 0.25, 2)), []);
   const zoomOut = useCallback(() => setScale(prev => Math.max(prev - 0.25, 0.5)), []);
 
+  // Update flipbook when scale/pageWidth changes
+  useEffect(() => {
+    if (bookRef.current && pageWidth > 0) {
+      try {
+        bookRef.current.pageFlip().updateState();
+      } catch (e) {
+        // Flipbook not ready yet
+      }
+    }
+  }, [pageWidth, scale]);
+
   // Download handler
   const handleDownload = useCallback(() => {
     if (token) {
@@ -287,9 +298,9 @@ export default function FlipbookViewer() {
               height={pageWidth * 1.414}
               size="stretch"
               minWidth={300}
-              maxWidth={600}
+              maxWidth={2000}
               minHeight={424}
-              maxHeight={848}
+              maxHeight={3000}
               showCover={true}
               mobileScrollSupport={true}
               onFlip={onFlip}
