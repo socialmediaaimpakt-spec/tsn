@@ -20,7 +20,13 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
   const loginMutation = useMutation({
     mutationFn: async (password: string) => {
       const response = await apiRequest("POST", "/api/auth/login", { password });
-      return response.json();
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.error || "Login failed");
+      }
+      
+      return data;
     },
     onSuccess: () => {
       toast({

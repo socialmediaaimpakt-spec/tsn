@@ -34,9 +34,16 @@ export const app = express();
 // Session store for production use
 const MemoryStoreSession = MemoryStore(session);
 
+// Require SESSION_SECRET in production for security
+const sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret && process.env.NODE_ENV === 'production') {
+  console.error("FATAL: SESSION_SECRET environment variable is required in production");
+  process.exit(1);
+}
+
 // Configure session middleware
 app.use(session({
-  secret: process.env.SESSION_SECRET || 'trescent-admin-secret-change-in-production',
+  secret: sessionSecret || 'dev-only-secret-not-for-production',
   resave: false,
   saveUninitialized: false,
   store: new MemoryStoreSession({

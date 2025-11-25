@@ -17,6 +17,8 @@ import {
   type InsertSiteSetting,
   type Consultation,
   type InsertConsultation,
+  type ContactSubmission,
+  type InsertContactSubmission,
   type HeroSlide,
   type InsertHeroSlide,
   type Testimonial,
@@ -34,6 +36,7 @@ import {
   moodboardPresentations,
   siteSettings,
   consultations,
+  contactSubmissions,
   heroSlides,
   testimonials,
   stats,
@@ -102,6 +105,12 @@ export interface IStorage {
   getConsultation(id: string): Promise<Consultation | undefined>;
   createConsultation(consultation: InsertConsultation): Promise<Consultation>;
   updateConsultation(id: string, consultation: Partial<{ status: string; notes: string }>): Promise<Consultation>;
+  
+  // Contact Submission methods
+  getContactSubmissions(): Promise<ContactSubmission[]>;
+  getContactSubmission(id: string): Promise<ContactSubmission | undefined>;
+  createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission>;
+  updateContactSubmission(id: string, submission: Partial<{ status: string; notes: string }>): Promise<ContactSubmission>;
   
   // CMS: Hero Slides
   getHeroSlides(activeOnly?: boolean): Promise<HeroSlide[]>;
@@ -409,6 +418,33 @@ export class DatabaseStorage implements IStorage {
       .where(eq(consultations.id, id))
       .returning();
     return consultation;
+  }
+  
+  // Contact Submission methods
+  async getContactSubmissions(): Promise<ContactSubmission[]> {
+    return await db.select().from(contactSubmissions).orderBy(desc(contactSubmissions.createdAt));
+  }
+  
+  async getContactSubmission(id: string): Promise<ContactSubmission | undefined> {
+    const [submission] = await db.select().from(contactSubmissions).where(eq(contactSubmissions.id, id));
+    return submission || undefined;
+  }
+  
+  async createContactSubmission(insertSubmission: InsertContactSubmission): Promise<ContactSubmission> {
+    const [submission] = await db
+      .insert(contactSubmissions)
+      .values(insertSubmission)
+      .returning();
+    return submission;
+  }
+  
+  async updateContactSubmission(id: string, updateData: Partial<{ status: string; notes: string }>): Promise<ContactSubmission> {
+    const [submission] = await db
+      .update(contactSubmissions)
+      .set(updateData)
+      .where(eq(contactSubmissions.id, id))
+      .returning();
+    return submission;
   }
   
   // CMS: Hero Slides

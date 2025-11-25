@@ -4,7 +4,7 @@ import express from "express";
 import path from "path";
 import fs from "fs";
 import { storage } from "./storage";
-import { insertProductSchema, insertMoodboardSchema, insertHeroSlideSchema, insertTestimonialSchema, insertStatSchema, insertBrandLogoSchema } from "@shared/schema";
+import { insertProductSchema, insertMoodboardSchema, insertHeroSlideSchema, insertTestimonialSchema, insertStatSchema, insertBrandLogoSchema, insertContactSubmissionSchema } from "@shared/schema";
 import { z } from "zod";
 import OpenAI from "openai";
 import { removeBackground } from "./removebg";
@@ -111,8 +111,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ isAdmin: req.session?.isAdmin || false });
   });
   
+  // Simple rate limiting for login attempts (in-memory, resets on restart)
+  const loginAttempts = new Map<string, { count: number; lastAttempt: number }>();
+  const MAX_LOGIN_ATTEMPTS = 5;
+  const LOCKOUT_DURATION = 15 * 60 * 1000; // 15 minutes
+  
   // Admin login
   app.post("/api/auth/login", (req, res) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    
+    // Check rate limiting
+    const attempts = loginAttempts.get(clientIp);
+    if (attempts) {
+      if (now - attempts.lastAttempt < LOCKOUT_DURATION && attempts.count >= MAX_LOGIN_ATTEMPTS) {
+        const remainingTime = Math.ceil((LOCKOUT_DURATION - (now - attempts.lastAttempt)) / 60000);
+        return res.status(429).json({ 
+          error: `Too many login attempts. Please try again in ${remainingTime} minutes.` 
+        });
+      }
+      // Reset if lockout period has passed
+      if (now - attempts.lastAttempt >= LOCKOUT_DURATION) {
+        loginAttempts.delete(clientIp);
+      }
+    }
+    
     const { password } = req.body;
     const adminPassword = process.env.ADMIN_PASSWORD;
     
@@ -122,9 +145,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     if (password === adminPassword) {
+      // Clear failed attempts on successful login
+      loginAttempts.delete(clientIp);
       req.session.isAdmin = true;
       res.json({ success: true, message: "Logged in successfully" });
     } else {
+      // Track failed attempt
+      const currentAttempts = loginAttempts.get(clientIp) || { count: 0, lastAttempt: now };
+      loginAttempts.set(clientIp, { 
+        count: currentAttempts.count + 1, 
+        lastAttempt: now 
+      });
       res.status(401).json({ error: "Invalid password" });
     }
   });
@@ -1515,6 +1546,64 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     } catch (error: any) {
       console.error("Error updating consultation:", error);
       res.status(500).json({ error: error.message || "Failed to update consultation" });
+    }
+  });
+  
+  // ============================================
+  // Contact Form Submissions API
+  // ============================================
+  
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const validated = insertContactSubmissionSchema.parse(req.body);
+      const submission = await storage.createContactSubmission(validated);
+      
+      // Send email notification to team (optional - can be configured in settings)
+      try {
+        const teamEmailsSetting = await storage.getSetting('team_notification_emails');
+        if (teamEmailsSetting?.value) {
+          const teamEmails = teamEmailsSetting.value.split(',').map(e => e.trim()).filter(e => e);
+          if (teamEmails.length > 0) {
+            // Send notification email (uses existing email service)
+            console.log(`Contact form notification would be sent to: ${teamEmails.join(', ')}`);
+          }
+        }
+      } catch (emailError) {
+        console.error("Error sending contact notification:", emailError);
+        // Don't fail the request if email fails
+      }
+      
+      res.status(201).json({ 
+        success: true, 
+        message: "Thank you for your message. We'll get back to you soon!",
+        submission 
+      });
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Please fill in all required fields correctly", details: error.errors });
+      }
+      console.error("Error creating contact submission:", error);
+      res.status(500).json({ error: "Failed to submit your message. Please try again." });
+    }
+  });
+  
+  // Admin routes for viewing contact submissions
+  app.get("/api/contact-submissions", requireAdmin, async (req, res) => {
+    try {
+      const submissions = await storage.getContactSubmissions();
+      res.json(submissions);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch contact submissions" });
+    }
+  });
+  
+  app.patch("/api/contact-submissions/:id", requireAdmin, async (req, res) => {
+    try {
+      const { status, notes } = req.body;
+      const submission = await storage.updateContactSubmission(req.params.id, { status, notes });
+      res.json(submission);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to update contact submission" });
     }
   });
   
