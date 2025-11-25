@@ -250,6 +250,7 @@ export default function FlipbookViewer() {
             </span>
           </h1>
           <span className="text-xs text-white/50 hidden sm:inline">Powered by AURA</span>
+          <span className="text-[10px] text-cyan-400/70 hidden sm:inline ml-2">v2.1</span>
         </div>
         
         <div className="flex items-center gap-2">
