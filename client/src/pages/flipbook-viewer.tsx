@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRoute } from 'wouter';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { Card } from '@/components/ui/card';
@@ -17,20 +17,17 @@ export default function MoodboardViewer() {
   
   const [numPages, setNumPages] = useState<number>(0);
   const [currentSpread, setCurrentSpread] = useState<number>(0);
-  const [displayedSpread, setDisplayedSpread] = useState<number>(0);
   const [scale, setScale] = useState<number>(1.0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('spread');
-  const [containerWidth, setContainerWidth] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [transitionDirection, setTransitionDirection] = useState<'left' | 'right' | null>(null);
-  const renderedPagesRef = useRef<Set<number>>(new Set());
+  const [renderedPages, setRenderedPages] = useState<Set<number>>(new Set());
 
   const pdfUrl = token ? `/api/pdf/${token}` : '';
 
-  // Calculate pages in current spread
   const getSpreadPages = useCallback((spreadIndex: number): number[] => {
+    if (numPages === 0) return [];
+    
     if (viewMode === 'single') {
       const pageNum = spreadIndex + 1;
       return pageNum <= numPages ? [pageNum] : [];
@@ -50,9 +47,36 @@ export default function MoodboardViewer() {
     return pages;
   }, [viewMode, numPages]);
 
-  const totalSpreads = viewMode === 'single' 
-    ? numPages 
-    : Math.ceil((numPages + 1) / 2);
+  const totalSpreads = useMemo(() => {
+    if (numPages === 0) return 0;
+    return viewMode === 'single' 
+      ? numPages 
+      : Math.ceil((numPages + 1) / 2);
+  }, [viewMode, numPages]);
+
+  // Pre-calculate all pages to render (current + adjacent for smooth transitions)
+  const pagesToRender = useMemo(() => {
+    if (numPages === 0) return [];
+    
+    const pages = new Set<number>();
+    
+    // Current spread pages
+    getSpreadPages(currentSpread).forEach(p => pages.add(p));
+    
+    // Previous spread pages (for smooth backward navigation)
+    if (currentSpread > 0) {
+      getSpreadPages(currentSpread - 1).forEach(p => pages.add(p));
+    }
+    
+    // Next spread pages (for smooth forward navigation)
+    if (currentSpread < totalSpreads - 1) {
+      getSpreadPages(currentSpread + 1).forEach(p => pages.add(p));
+    }
+    
+    return Array.from(pages).sort((a, b) => a - b);
+  }, [currentSpread, numPages, totalSpreads, getSpreadPages]);
+
+  const currentPages = useMemo(() => getSpreadPages(currentSpread), [currentSpread, getSpreadPages]);
 
   useEffect(() => {
     if (!token) {
@@ -63,7 +87,6 @@ export default function MoodboardViewer() {
 
   useEffect(() => {
     const updateWidth = () => {
-      setContainerWidth(window.innerWidth);
       if (window.innerWidth < 768) {
         setViewMode('single');
       }
@@ -77,7 +100,6 @@ export default function MoodboardViewer() {
     setNumPages(numPages);
     setIsLoading(false);
     setCurrentSpread(0);
-    setDisplayedSpread(0);
   };
 
   const onDocumentLoadError = () => {
@@ -85,30 +107,18 @@ export default function MoodboardViewer() {
     setIsLoading(false);
   };
 
+  const onPageRenderSuccess = (pageNum: number) => {
+    setRenderedPages(prev => new Set(prev).add(pageNum));
+  };
+
   const goToPrevSpread = () => {
-    if (currentSpread <= 0 || isTransitioning) return;
-    setTransitionDirection('right');
-    setIsTransitioning(true);
+    if (currentSpread <= 0) return;
     setCurrentSpread(prev => prev - 1);
-    
-    setTimeout(() => {
-      setDisplayedSpread(currentSpread - 1);
-      setIsTransitioning(false);
-      setTransitionDirection(null);
-    }, 400);
   };
 
   const goToNextSpread = () => {
-    if (currentSpread >= totalSpreads - 1 || isTransitioning) return;
-    setTransitionDirection('left');
-    setIsTransitioning(true);
+    if (currentSpread >= totalSpreads - 1) return;
     setCurrentSpread(prev => prev + 1);
-    
-    setTimeout(() => {
-      setDisplayedSpread(currentSpread + 1);
-      setIsTransitioning(false);
-      setTransitionDirection(null);
-    }, 400);
   };
 
   const zoomIn = () => setScale(prev => Math.min(1.5, prev + 0.1));
@@ -118,30 +128,10 @@ export default function MoodboardViewer() {
     window.open(`/api/pdf/${token}/download`, '_blank');
   };
 
-  const currentPages = getSpreadPages(displayedSpread);
-
   const getPageDisplay = () => {
     if (currentPages.length === 0) return '...';
     if (currentPages.length === 1) return `${currentPages[0]}`;
     return `${currentPages[0]}-${currentPages[1]}`;
-  };
-
-  // Generate transition styles
-  const getTransitionStyle = () => {
-    if (!isTransitioning || !transitionDirection) {
-      return {
-        transform: 'translateX(0)',
-        opacity: 1,
-        transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
-      };
-    }
-    
-    const translateX = transitionDirection === 'left' ? '-30px' : '30px';
-    return {
-      transform: `translateX(${translateX})`,
-      opacity: 0.7,
-      transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
-    };
   };
 
   if (!token) {
@@ -259,7 +249,7 @@ export default function MoodboardViewer() {
             size="icon"
             variant="ghost"
             onClick={goToPrevSpread}
-            disabled={currentSpread <= 0 || isTransitioning}
+            disabled={currentSpread <= 0}
             className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20 z-10 rounded-full"
             data-testid="button-prev-page"
           >
@@ -267,33 +257,51 @@ export default function MoodboardViewer() {
           </Button>
         )}
         
-        <div style={getTransitionStyle()}>
-          <Document
-            file={pdfUrl}
-            onLoadSuccess={onDocumentLoadSuccess}
-            onLoadError={onDocumentLoadError}
-            loading={null}
-            className="flex justify-center items-center gap-1"
-          >
+        <Document
+          file={pdfUrl}
+          onLoadSuccess={onDocumentLoadSuccess}
+          onLoadError={onDocumentLoadError}
+          loading={null}
+          className="relative"
+        >
+          {/* Pre-render adjacent pages hidden for instant switching */}
+          <div className="absolute opacity-0 pointer-events-none" aria-hidden="true">
+            {pagesToRender
+              .filter(pageNum => !currentPages.includes(pageNum))
+              .map((pageNum) => (
+                <Page 
+                  key={`preload-${pageNum}`}
+                  pageNumber={pageNum} 
+                  scale={scale}
+                  renderTextLayer={false}
+                  renderAnnotationLayer={false}
+                  onRenderSuccess={() => onPageRenderSuccess(pageNum)}
+                />
+              ))}
+          </div>
+          
+          {/* Current visible pages */}
+          <div className="flex justify-center items-center gap-1">
             {currentPages.map((pageNum) => (
               <Page 
-                key={`page-${pageNum}`}
+                key={`visible-${pageNum}`}
                 pageNumber={pageNum} 
                 scale={scale}
                 className="shadow-2xl"
                 renderTextLayer={true}
                 renderAnnotationLayer={true}
+                onRenderSuccess={() => onPageRenderSuccess(pageNum)}
               />
             ))}
-          </Document>
-        </div>
+          </div>
+        </Document>
         
         {numPages > 0 && (
           <Button
             size="icon"
             variant="ghost"
             onClick={goToNextSpread}
-            disabled={currentSpread >= totalSpreads - 1 || isTransitioning}
+            disabled={currentSpread >= totalSpreads - 1}
             className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20 z-10 rounded-full"
             data-testid="button-next-page"
           >
