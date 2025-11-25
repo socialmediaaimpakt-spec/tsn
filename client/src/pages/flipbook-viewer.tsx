@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRoute } from 'wouter';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { Card } from '@/components/ui/card';
@@ -21,7 +21,6 @@ export default function MoodboardViewer() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('spread');
-  const [renderedPages, setRenderedPages] = useState<Set<number>>(new Set());
 
   const pdfUrl = token ? `/api/pdf/${token}` : '';
 
@@ -54,28 +53,6 @@ export default function MoodboardViewer() {
       : Math.ceil((numPages + 1) / 2);
   }, [viewMode, numPages]);
 
-  // Pre-calculate all pages to render (current + adjacent for smooth transitions)
-  const pagesToRender = useMemo(() => {
-    if (numPages === 0) return [];
-    
-    const pages = new Set<number>();
-    
-    // Current spread pages
-    getSpreadPages(currentSpread).forEach(p => pages.add(p));
-    
-    // Previous spread pages (for smooth backward navigation)
-    if (currentSpread > 0) {
-      getSpreadPages(currentSpread - 1).forEach(p => pages.add(p));
-    }
-    
-    // Next spread pages (for smooth forward navigation)
-    if (currentSpread < totalSpreads - 1) {
-      getSpreadPages(currentSpread + 1).forEach(p => pages.add(p));
-    }
-    
-    return Array.from(pages).sort((a, b) => a - b);
-  }, [currentSpread, numPages, totalSpreads, getSpreadPages]);
-
   const currentPages = useMemo(() => getSpreadPages(currentSpread), [currentSpread, getSpreadPages]);
 
   useEffect(() => {
@@ -107,10 +84,6 @@ export default function MoodboardViewer() {
     setIsLoading(false);
   };
 
-  const onPageRenderSuccess = (pageNum: number) => {
-    setRenderedPages(prev => new Set(prev).add(pageNum));
-  };
-
   const goToPrevSpread = () => {
     if (currentSpread <= 0) return;
     setCurrentSpread(prev => prev - 1);
@@ -133,6 +106,19 @@ export default function MoodboardViewer() {
     if (currentPages.length === 1) return `${currentPages[0]}`;
     return `${currentPages[0]}-${currentPages[1]}`;
   };
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        goToPrevSpread();
+      } else if (e.key === 'ArrowRight') {
+        goToNextSpread();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentSpread, totalSpreads]);
 
   if (!token) {
     return (
@@ -236,7 +222,7 @@ export default function MoodboardViewer() {
         </div>
       </header>
 
-      <main className="flex-1 overflow-auto flex items-center justify-center p-4 relative">
+      <main className="flex-1 overflow-hidden flex items-center justify-center p-4 relative">
         {isLoading && (
           <div className="text-center">
             <Loader2 className="w-12 h-12 animate-spin text-cyan-400 mx-auto mb-4" />
@@ -244,69 +230,59 @@ export default function MoodboardViewer() {
           </div>
         )}
         
+        {/* Navigation arrows with higher z-index */}
         {numPages > 0 && (
-          <Button
-            size="icon"
-            variant="ghost"
+          <button
             onClick={goToPrevSpread}
             disabled={currentSpread <= 0}
-            className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20 z-10 rounded-full"
+            className="absolute left-4 top-1/2 -translate-y-1/2 h-14 w-14 flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 disabled:opacity-10 disabled:cursor-not-allowed z-50 rounded-full transition-colors"
             data-testid="button-prev-page"
+            aria-label="Previous page"
           >
-            <ChevronLeft className="h-8 w-8" />
-          </Button>
+            <ChevronLeft className="h-10 w-10" />
+          </button>
         )}
         
+        {/* PDF Document - render all pages, show only current spread */}
         <Document
           file={pdfUrl}
           onLoadSuccess={onDocumentLoadSuccess}
           onLoadError={onDocumentLoadError}
           loading={null}
-          className="relative"
+          className="flex justify-center items-center"
         >
-          {/* Pre-render adjacent pages hidden for instant switching */}
-          <div className="absolute opacity-0 pointer-events-none" aria-hidden="true">
-            {pagesToRender
-              .filter(pageNum => !currentPages.includes(pageNum))
-              .map((pageNum) => (
+          {/* Render all pages but only show current ones */}
+          {numPages > 0 && Array.from({ length: numPages }, (_, i) => i + 1).map((pageNum) => {
+            const isVisible = currentPages.includes(pageNum);
+            return (
+              <div 
+                key={`page-container-${pageNum}`}
+                style={{ 
+                  display: isVisible ? 'block' : 'none',
+                }}
+              >
                 <Page 
-                  key={`preload-${pageNum}`}
                   pageNumber={pageNum} 
                   scale={scale}
+                  className="shadow-2xl"
                   renderTextLayer={false}
                   renderAnnotationLayer={false}
-                  onRenderSuccess={() => onPageRenderSuccess(pageNum)}
                 />
-              ))}
-          </div>
-          
-          {/* Current visible pages */}
-          <div className="flex justify-center items-center gap-1">
-            {currentPages.map((pageNum) => (
-              <Page 
-                key={`visible-${pageNum}`}
-                pageNumber={pageNum} 
-                scale={scale}
-                className="shadow-2xl"
-                renderTextLayer={true}
-                renderAnnotationLayer={true}
-                onRenderSuccess={() => onPageRenderSuccess(pageNum)}
-              />
-            ))}
-          </div>
+              </div>
+            );
+          })}
         </Document>
         
         {numPages > 0 && (
-          <Button
-            size="icon"
-            variant="ghost"
+          <button
             onClick={goToNextSpread}
             disabled={currentSpread >= totalSpreads - 1}
-            className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20 z-10 rounded-full"
+            className="absolute right-4 top-1/2 -translate-y-1/2 h-14 w-14 flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 disabled:opacity-10 disabled:cursor-not-allowed z-50 rounded-full transition-colors"
             data-testid="button-next-page"
+            aria-label="Next page"
           >
-            <ChevronRight className="h-8 w-8" />
-          </Button>
+            <ChevronRight className="h-10 w-10" />
+          </button>
         )}
       </main>
       
