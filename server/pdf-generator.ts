@@ -1075,6 +1075,56 @@ function generateMagazineHTML(
             font-size: 9px;
             color: #64748B;
           }
+          
+          /* Lifestyle page - full bleed image */
+          .lifestyle-page {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0A1120 0%, #0D1528 50%, #0A1120 100%);
+          }
+          
+          .lifestyle-image {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            object-position: center;
+          }
+          
+          .lifestyle-caption {
+            position: absolute;
+            bottom: 60px;
+            left: 30px;
+            right: 30px;
+            background: rgba(10, 17, 32, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 200, 255, 0.3);
+            border-radius: 10px;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+          }
+          
+          .lifestyle-product-name {
+            font-size: 16px;
+            font-weight: 400;
+            color: #E2E8F0;
+          }
+          
+          .lifestyle-brand {
+            font-size: 12px;
+            font-weight: 600;
+            color: #00C8FF;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+          }
         </style>
       </head>
       <body>
