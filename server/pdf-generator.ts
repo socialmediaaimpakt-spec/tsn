@@ -458,12 +458,12 @@ function generateMoodboardHTML(
           
           .lifestyle-page {
             page-break-before: always;
-            width: 210mm;
-            height: 297mm;
+            width: 100vw;
+            min-height: 100vh;
             position: relative;
             overflow: hidden;
             padding: 0;
-            margin: 0;
+            margin: -48px -60px;
             background: linear-gradient(135deg, #0A1120 0%, #0D1528 50%, #0A1120 100%);
             display: flex;
             flex-direction: column;
@@ -473,13 +473,14 @@ function generateMoodboardHTML(
           }
           
           .lifestyle-image {
-            max-width: 100%;
-            max-height: calc(100% - 120px);
-            width: auto;
-            height: auto;
-            object-fit: contain;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
             object-position: center;
             display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
           }
           
           .lifestyle-caption {
