@@ -116,71 +116,62 @@ export default function FlipbookViewer() {
     loadPdf();
   }, [pdfUrl]);
 
-  // Reference for the main content area
-  const mainRef = useRef<HTMLDivElement>(null);
+  // Refs for measuring actual element heights
+  const headerRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLElement>(null);
+  const [baseWidth, setBaseWidth] = useState(400);
 
-  // Calculate page dimensions to fill available space
+  // Calculate page dimensions using window.innerHeight directly
   useEffect(() => {
-    const updateDimensions = () => {
-      if (!mainRef.current) return;
+    const computeDimensions = () => {
+      // Get actual header/footer heights, fallback to reasonable defaults
+      const headerHeight = headerRef.current?.getBoundingClientRect().height || 60;
+      const footerHeight = footerRef.current?.getBoundingClientRect().height || 60;
       
-      // Get actual container dimensions from flexbox-computed size
-      const rect = mainRef.current.getBoundingClientRect();
-      const containerWidth = rect.width;
-      const containerHeight = rect.height;
+      // Use window dimensions directly - this is the most reliable approach
+      const viewportHeight = window.innerHeight;
+      const viewportWidth = window.innerWidth;
       
-      // Skip if container hasn't been laid out yet
-      if (containerHeight < 100) {
-        console.log('Flipbook: Container not ready, height:', containerHeight);
-        return;
-      }
-      
-      // Use 95% of available height for the page
-      const availableHeight = containerHeight * 0.95;
+      // Available height = viewport - header - footer - small padding
+      const availableHeight = viewportHeight - headerHeight - footerHeight - 40;
       
       // A4 aspect ratio: width = height / 1.414
       const widthFromHeight = availableHeight / 1.414;
       
-      // For 2-page spread, each page can use up to 48% of width
-      const maxWidthPerPage = containerWidth * 0.48;
+      // Cap at 48% of viewport width for 2-page spread
+      const maxWidth = viewportWidth * 0.48;
       
-      // Use height-based calculation primarily, cap at max width
-      const baseWidth = Math.max(Math.min(widthFromHeight, maxWidthPerPage), 300);
+      // Use smaller of height-based or width-based, minimum 300px
+      const newBaseWidth = Math.max(Math.min(widthFromHeight, maxWidth), 300);
       
-      // Apply zoom scale
-      const finalWidth = Math.round(baseWidth * scale);
-      const finalHeight = Math.round(finalWidth * 1.414);
+      console.log('Flipbook FINAL:', { 
+        viewportHeight, viewportWidth, 
+        headerHeight, footerHeight, 
+        availableHeight, widthFromHeight, maxWidth, 
+        newBaseWidth 
+      });
       
-      console.log('Flipbook v4:', { containerWidth, containerHeight, availableHeight, baseWidth, scale, finalWidth, finalHeight });
-      setPageWidth(finalWidth);
+      setBaseWidth(newBaseWidth);
     };
 
-    // Use ResizeObserver for accurate measurements
-    const resizeObserver = new ResizeObserver((entries) => {
-      // Only update if we have valid dimensions
-      for (const entry of entries) {
-        if (entry.contentRect.height > 100) {
-          updateDimensions();
-        }
-      }
-    });
-
-    if (mainRef.current) {
-      resizeObserver.observe(mainRef.current);
-    }
-
-    // Initial calculation with increasing delays to catch layout settling
-    const timers = [
-      setTimeout(updateDimensions, 50),
-      setTimeout(updateDimensions, 200),
-      setTimeout(updateDimensions, 500),
-    ];
-
+    // Compute on mount and window resize
+    computeDimensions();
+    window.addEventListener('resize', computeDimensions);
+    
+    // Also compute after a delay to ensure layout is ready
+    const timer = setTimeout(computeDimensions, 100);
+    
     return () => {
-      resizeObserver.disconnect();
-      timers.forEach(t => clearTimeout(t));
+      window.removeEventListener('resize', computeDimensions);
+      clearTimeout(timer);
     };
-  }, [scale]);
+  }, []);
+
+  // Calculate final pageWidth from baseWidth and scale
+  useEffect(() => {
+    const finalWidth = Math.round(baseWidth * scale);
+    setPageWidth(finalWidth);
+  }, [baseWidth, scale]);
 
   // Navigation handlers
   const goToPrevPage = useCallback(() => {
@@ -280,7 +271,7 @@ export default function FlipbookViewer() {
       className="min-h-screen bg-gradient-to-br from-[#0A1120] via-[#0D1528] to-[#0A1120] flex flex-col"
     >
       {/* Header with controls */}
-      <header className="flex items-center justify-between p-4 border-b border-white/10 bg-black/20 backdrop-blur-sm">
+      <header ref={headerRef} className="flex items-center justify-between p-4 border-b border-white/10 bg-black/20 backdrop-blur-sm">
         <div className="flex items-center gap-4">
           <h1 className="text-lg font-semibold text-white/90">
             <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
@@ -329,11 +320,8 @@ export default function FlipbookViewer() {
         </div>
       </header>
 
-      {/* Main flipbook area - flexbox handles height, no fixed calc */}
-      <main 
-        ref={mainRef}
-        className="flex-1 flex items-center justify-center overflow-hidden min-h-0"
-      >
+      {/* Main flipbook area - flexbox handles height */}
+      <main className="flex-1 flex items-center justify-center overflow-hidden min-h-0">
         {pageImages.length > 0 && (
           <div className="relative">
             <HTMLFlipBook
@@ -378,7 +366,7 @@ export default function FlipbookViewer() {
 
       {/* Navigation footer */}
       {pageImages.length > 0 && (
-        <footer className="flex items-center justify-center gap-4 p-4 border-t border-white/10 bg-black/20 backdrop-blur-sm">
+        <footer ref={footerRef} className="flex items-center justify-center gap-4 p-4 border-t border-white/10 bg-black/20 backdrop-blur-sm">
           <Button
             size="icon"
             variant="ghost"
