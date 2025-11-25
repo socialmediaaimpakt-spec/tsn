@@ -13,9 +13,14 @@ import sharp from "sharp";
 import { scrapeProductPage } from "./scraper";
 import { extractProductDataFromPDF } from "./pdf-extractor";
 import multer from "multer";
-import { sendMoodboardEmail } from "./email-service";
+import { sendMoodboardEmail, sendInternalTeamNotification } from "./email-service";
 import { prepareAURACRMData, sendToAURACRM } from "./aura-integration";
 import crypto from "crypto";
+
+// Setting keys constants
+const SETTINGS_KEYS = {
+  TEAM_NOTIFICATION_EMAILS: 'team_notification_emails',
+} as const;
 
 // Helper function to generate unique share token for moodboards
 function generateShareToken(): string {
@@ -938,6 +943,25 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         auraError = error.message;
         console.error(`❌ AURA CRM sync failed for moodboard ${moodboard.id}:`, error.message);
       }
+      
+      // Send internal team notification (non-blocking)
+      try {
+        const teamEmailsSetting = await storage.getSetting(SETTINGS_KEYS.TEAM_NOTIFICATION_EMAILS);
+        if (teamEmailsSetting && teamEmailsSetting.value) {
+          const teamEmails = JSON.parse(teamEmailsSetting.value) as string[];
+          if (teamEmails.length > 0) {
+            await sendInternalTeamNotification({
+              moodboard,
+              products,
+              recipientEmails: teamEmails,
+            });
+            console.log(`✅ Internal team notification sent for moodboard ${moodboard.id}`);
+          }
+        }
+      } catch (internalError: any) {
+        // Log but don't fail the request for internal notification errors
+        console.error(`⚠️ Internal team notification failed for moodboard ${moodboard.id}:`, internalError.message);
+      }
 
       if (!emailSuccess && !auraSuccess) {
         res.status(500).json({ 
@@ -1261,6 +1285,63 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     } catch (error: any) {
       console.error("Error saving presentation:", error);
       res.status(500).json({ error: error.message || "Failed to save presentation" });
+    }
+  });
+  
+  // ============================================
+  // Site Settings API Routes (Admin)
+  // ============================================
+  
+  // Get all settings
+  app.get("/api/settings", async (req, res) => {
+    try {
+      const settings = await storage.getAllSettings();
+      res.json(settings);
+    } catch (error: any) {
+      console.error("Error fetching settings:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch settings" });
+    }
+  });
+  
+  // Get specific setting by key
+  app.get("/api/settings/:key", async (req, res) => {
+    try {
+      const setting = await storage.getSetting(req.params.key);
+      if (!setting) {
+        return res.status(404).json({ error: "Setting not found" });
+      }
+      res.json(setting);
+    } catch (error: any) {
+      console.error("Error fetching setting:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch setting" });
+    }
+  });
+  
+  // Update or create setting
+  app.post("/api/settings", async (req, res) => {
+    try {
+      const { key, value, description } = req.body;
+      
+      if (!key || value === undefined) {
+        return res.status(400).json({ error: "Key and value are required" });
+      }
+      
+      const setting = await storage.upsertSetting(key, value, description);
+      res.json(setting);
+    } catch (error: any) {
+      console.error("Error saving setting:", error);
+      res.status(500).json({ error: error.message || "Failed to save setting" });
+    }
+  });
+  
+  // Delete setting
+  app.delete("/api/settings/:key", async (req, res) => {
+    try {
+      await storage.deleteSetting(req.params.key);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error deleting setting:", error);
+      res.status(500).json({ error: error.message || "Failed to delete setting" });
     }
   });
 

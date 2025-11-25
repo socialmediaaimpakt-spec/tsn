@@ -52,6 +52,9 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
   - Mobile-responsive with touch gestures
   - Path sanitization to prevent directory traversal attacks
 - **AURA CRM Data Integration**: Structured data payload prepared for each moodboard submission including customer info (name, email, type, property details), architect/designer info (firm, client, project details), moodboard items organized by category as "Interests" fields, and activity logging ("moodboard_sent" timestamp). Ready for AURA backend CRM processing with lead tracking and deduplication.
+- **Admin Settings Panel**: Settings tab in admin panel (`/admin`) for configuring system-wide preferences. Currently includes:
+  - **Team Lead Notifications**: Configure email addresses to receive internal notifications when new moodboard leads are submitted. Notifications include full lead details: customer info, project details, selected products with finishes, brands of interest with product counts, and links to spec sheets.
+  - Settings stored in PostgreSQL `site_settings` table with key/value pairs for flexible configuration storage.
 
 ## External Dependencies
 

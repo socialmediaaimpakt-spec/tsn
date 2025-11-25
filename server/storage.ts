@@ -13,13 +13,16 @@ import {
   type InsertMoodboard,
   type MoodboardPresentation,
   type InsertMoodboardPresentation,
+  type SiteSetting,
+  type InsertSiteSetting,
   users, 
   projects,
   passwordResets,
   products,
   productVariants,
   moodboards,
-  moodboardPresentations
+  moodboardPresentations,
+  siteSettings
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -72,6 +75,12 @@ export interface IStorage {
   createMoodboardPresentation(presentation: InsertMoodboardPresentation): Promise<MoodboardPresentation>;
   updateMoodboardPresentation(moodboardId: string, presentation: Partial<InsertMoodboardPresentation>): Promise<MoodboardPresentation>;
   deleteMoodboardPresentation(moodboardId: string): Promise<void>;
+  
+  // Site Settings methods
+  getSetting(key: string): Promise<SiteSetting | undefined>;
+  getAllSettings(): Promise<SiteSetting[]>;
+  upsertSetting(key: string, value: string, description?: string): Promise<SiteSetting>;
+  deleteSetting(key: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -292,6 +301,38 @@ export class DatabaseStorage implements IStorage {
   
   async deleteMoodboardPresentation(moodboardId: string): Promise<void> {
     await db.delete(moodboardPresentations).where(eq(moodboardPresentations.moodboardId, moodboardId));
+  }
+  
+  // Site Settings methods
+  async getSetting(key: string): Promise<SiteSetting | undefined> {
+    const [setting] = await db.select().from(siteSettings).where(eq(siteSettings.key, key));
+    return setting || undefined;
+  }
+  
+  async getAllSettings(): Promise<SiteSetting[]> {
+    return await db.select().from(siteSettings);
+  }
+  
+  async upsertSetting(key: string, value: string, description?: string): Promise<SiteSetting> {
+    const existing = await this.getSetting(key);
+    if (existing) {
+      const [updated] = await db
+        .update(siteSettings)
+        .set({ value, description: description || existing.description, updatedAt: new Date() })
+        .where(eq(siteSettings.key, key))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db
+        .insert(siteSettings)
+        .values({ key, value, description })
+        .returning();
+      return created;
+    }
+  }
+  
+  async deleteSetting(key: string): Promise<void> {
+    await db.delete(siteSettings).where(eq(siteSettings.key, key));
   }
 }
 

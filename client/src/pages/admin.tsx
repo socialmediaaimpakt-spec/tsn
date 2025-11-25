@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { Product, ProductVariant } from "@shared/schema";
@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles, FileDown } from "lucide-react";
+import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles, FileDown, Settings, Mail } from "lucide-react";
 import GlassNavbar from "@/components/GlassNavbar";
 import AmbientBackground from "@/components/AmbientBackground";
 import VariantManager from "@/components/VariantManager";
@@ -81,7 +81,9 @@ export default function Admin() {
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(new Set());
   const [selectedLibraryImages, setSelectedLibraryImages] = useState<Set<string>>(new Set());
-  const [activeTab, setActiveTab] = useState<"products" | "library" | "magazine" | "pdf">("products");
+  const [activeTab, setActiveTab] = useState<"products" | "library" | "magazine" | "pdf" | "settings">("products");
+  const [teamEmails, setTeamEmails] = useState<string[]>([]);
+  const [newEmail, setNewEmail] = useState("");
   const [formData, setFormData] = useState<ProductFormData>({
     name: "",
     brand: "",
@@ -922,7 +924,7 @@ export default function Admin() {
             </div>
 
             {/* Tabs for Products, Image Library, Magazine Templates, and PDF Downloads */}
-            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "products" | "library" | "magazine" | "pdf")} className="w-full">
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "products" | "library" | "magazine" | "pdf" | "settings")} className="w-full">
               <TabsList className="glass-premium border border-border/40 mb-6">
                 <TabsTrigger value="products" data-testid="tab-products">
                   <ImageIcon className="w-4 h-4 mr-2" />
@@ -939,6 +941,10 @@ export default function Admin() {
                 <TabsTrigger value="pdf" data-testid="tab-pdf">
                   <FileDown className="w-4 h-4 mr-2" />
                   PDF Samples
+                </TabsTrigger>
+                <TabsTrigger value="settings" data-testid="tab-settings">
+                  <Settings className="w-4 h-4 mr-2" />
+                  Settings
                 </TabsTrigger>
               </TabsList>
 
@@ -1286,6 +1292,16 @@ export default function Admin() {
                     </p>
                   </CardContent>
                 </Card>
+              </TabsContent>
+              
+              {/* Settings Tab */}
+              <TabsContent value="settings">
+                <SettingsPanel 
+                  teamEmails={teamEmails}
+                  setTeamEmails={setTeamEmails}
+                  newEmail={newEmail}
+                  setNewEmail={setNewEmail}
+                />
               </TabsContent>
             </Tabs>
           </div>
@@ -2293,6 +2309,194 @@ export default function Admin() {
           </DialogContent>
         </Dialog>
       </div>
+    </div>
+  );
+}
+
+// Settings Panel Component
+interface SettingsPanelProps {
+  teamEmails: string[];
+  setTeamEmails: (emails: string[]) => void;
+  newEmail: string;
+  setNewEmail: (email: string) => void;
+}
+
+function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: SettingsPanelProps) {
+  const { toast } = useToast();
+  const [initialized, setInitialized] = useState(false);
+  
+  // Fetch team notification emails setting
+  const { data: teamEmailsSetting, isLoading } = useQuery<{ key: string; value: string } | null>({
+    queryKey: ['/api/settings/team_notification_emails'],
+  });
+  
+  // Update local state when setting is loaded
+  useEffect(() => {
+    if (!initialized && teamEmailsSetting?.value) {
+      try {
+        const emails = JSON.parse(teamEmailsSetting.value) as string[];
+        setTeamEmails(emails);
+        setInitialized(true);
+      } catch {
+        setTeamEmails([]);
+        setInitialized(true);
+      }
+    }
+  }, [teamEmailsSetting, initialized, setTeamEmails]);
+  
+  // Save mutation
+  const saveMutation = useMutation({
+    mutationFn: async (emails: string[]) => {
+      return apiRequest('POST', '/api/settings', {
+        key: 'team_notification_emails',
+        value: JSON.stringify(emails),
+        description: 'Email addresses to receive internal lead notifications',
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/settings/team_notification_emails'] });
+      toast({
+        title: "Settings saved",
+        description: "Team notification emails have been updated.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error saving settings",
+        description: error.message || "Failed to save settings",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const handleAddEmail = () => {
+    const email = newEmail.trim().toLowerCase();
+    if (!email) return;
+    
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      toast({
+        title: "Invalid email",
+        description: "Please enter a valid email address",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (teamEmails.includes(email)) {
+      toast({
+        title: "Email exists",
+        description: "This email is already in the list",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    const updatedEmails = [...teamEmails, email];
+    setTeamEmails(updatedEmails);
+    setNewEmail("");
+    saveMutation.mutate(updatedEmails);
+  };
+  
+  const handleRemoveEmail = (emailToRemove: string) => {
+    const updatedEmails = teamEmails.filter(e => e !== emailToRemove);
+    setTeamEmails(updatedEmails);
+    saveMutation.mutate(updatedEmails);
+  };
+  
+  return (
+    <div className="space-y-6">
+      {/* Team Notification Emails */}
+      <Card className="glass-premium border-border/40">
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Mail className="w-5 h-5 text-primary" />
+            <CardTitle className="text-xl font-light">Team Lead Notifications</CardTitle>
+          </div>
+          <CardDescription>
+            Configure email addresses to receive internal notifications when new moodboard leads are submitted. 
+            These emails include full lead details: customer info, project details, selected products, brands, and finishes.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Add Email Input */}
+          <div className="flex gap-2">
+            <Input
+              type="email"
+              placeholder="Enter team member email..."
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddEmail())}
+              className="flex-1"
+              data-testid="input-team-email"
+            />
+            <Button 
+              onClick={handleAddEmail}
+              disabled={saveMutation.isPending}
+              data-testid="button-add-email"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add
+            </Button>
+          </div>
+          
+          {/* Email List */}
+          {isLoading ? (
+            <div className="text-sm text-muted-foreground">Loading settings...</div>
+          ) : teamEmails.length === 0 ? (
+            <div className="p-6 text-center border border-dashed border-border/40 rounded-lg">
+              <Mail className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-50" />
+              <p className="text-sm text-muted-foreground">
+                No team emails configured. Add email addresses above to receive lead notifications.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <Label className="text-sm text-muted-foreground">
+                Notifications will be sent to ({teamEmails.length} recipient{teamEmails.length > 1 ? 's' : ''}):
+              </Label>
+              <div className="flex flex-wrap gap-2">
+                {teamEmails.map((email) => (
+                  <Badge 
+                    key={email} 
+                    variant="secondary" 
+                    className="px-3 py-1.5 text-sm"
+                    data-testid={`badge-email-${email}`}
+                  >
+                    <Mail className="w-3 h-3 mr-2 opacity-70" />
+                    {email}
+                    <button 
+                      type="button" 
+                      onClick={() => handleRemoveEmail(email)} 
+                      className="ml-2 hover:text-destructive transition-colors"
+                      disabled={saveMutation.isPending}
+                      data-testid={`button-remove-email-${email}`}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {/* Info */}
+          <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg mt-4">
+            <p className="text-sm text-muted-foreground">
+              <strong className="text-foreground">What's included in notifications:</strong>
+            </p>
+            <ul className="mt-2 text-sm text-muted-foreground space-y-1">
+              <li>• Lead type (Designer/Architect or Homeowner)</li>
+              <li>• Contact information and project details</li>
+              <li>• Homeowner qualification (property type, size, budget, timeline)</li>
+              <li>• All selected products organized by category</li>
+              <li>• Brands of interest with product counts</li>
+              <li>• Links to spec sheets and manufacturer pages</li>
+            </ul>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

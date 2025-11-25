@@ -382,3 +382,20 @@ export type InsertPageView = z.infer<typeof insertPageViewSchema>;
 export type PageView = typeof pageViews.$inferSelect;
 export type InsertProductClick = z.infer<typeof insertProductClickSchema>;
 export type ProductClick = typeof productClicks.$inferSelect;
+
+// Site Settings (key-value store for configuration)
+export const siteSettings = pgTable("site_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  key: text("key").notNull().unique(), // e.g., "team_notification_emails", "reply_to_email"
+  value: text("value").notNull(), // JSON string for complex values
+  description: text("description"), // Human-readable description
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSiteSettingSchema = createInsertSchema(siteSettings).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export type InsertSiteSetting = z.infer<typeof insertSiteSettingSchema>;
+export type SiteSetting = typeof siteSettings.$inferSelect;
