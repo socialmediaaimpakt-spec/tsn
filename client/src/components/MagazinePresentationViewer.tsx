@@ -289,6 +289,51 @@ export default function MagazinePresentationViewer({
                   })}
                 </div>
                 
+                {/* Lifestyle Images Section - Full Width Spreads */}
+                {(() => {
+                  const lifestyleProducts = categoryProducts.filter(
+                    p => p.imageType === 'close-up' && p.lifestyleImages && p.lifestyleImages.length > 0
+                  );
+                  
+                  if (lifestyleProducts.length > 0) {
+                    return (
+                      <div className="mt-12 space-y-8">
+                        <div className="flex items-center gap-4">
+                          <p className="text-sm text-muted-foreground uppercase tracking-wider">In Real Spaces</p>
+                          <div className="h-px flex-1 bg-gradient-to-r from-primary/40 to-transparent"></div>
+                        </div>
+                        <div className="space-y-8">
+                          {lifestyleProducts.flatMap(product => 
+                            (product.lifestyleImages || []).map((lifestyleImg, idx) => {
+                              const imgPath = lifestyleImg.startsWith('/') || lifestyleImg.startsWith('attached_assets')
+                                ? lifestyleImg
+                                : `/attached_assets/products/${lifestyleImg}`;
+                              return (
+                                <div 
+                                  key={`${product.id}-lifestyle-${idx}`}
+                                  className="relative w-full rounded-2xl overflow-hidden border border-primary/20"
+                                  style={{ aspectRatio: '16/9' }}
+                                >
+                                  <img 
+                                    src={imgPath}
+                                    alt={`${product.name} - Lifestyle`}
+                                    className="w-full h-full object-cover"
+                                  />
+                                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-8">
+                                    <p className="text-2xl font-light text-white mb-1">{product.name}</p>
+                                    <p className="text-base text-white/70">{product.brand}</p>
+                                  </div>
+                                </div>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
+
                 {/* Manufacturer Links Section */}
                 {(() => {
                   const manufacturerLinks = categoryProducts

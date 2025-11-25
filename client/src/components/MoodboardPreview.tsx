@@ -180,7 +180,7 @@ export default function MoodboardPreview({
                   })}
                 </div>
                 
-                {/* Lifestyle Images Section */}
+                {/* Lifestyle Images Section - Full Width */}
                 {(() => {
                   const lifestyleProducts = categoryProducts.filter(
                     p => p.imageType === 'close-up' && p.lifestyleImages && p.lifestyleImages.length > 0
@@ -188,9 +188,12 @@ export default function MoodboardPreview({
                   
                   if (lifestyleProducts.length > 0) {
                     return (
-                      <div className="mt-6 space-y-4">
-                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider">In Real Spaces</p>
-                        <div className="grid grid-cols-2 gap-4">
+                      <div className="mt-8 space-y-6">
+                        <div className="flex items-center gap-3">
+                          <p className="text-xs text-muted-foreground uppercase tracking-wider">In Real Spaces</p>
+                          <div className="h-px flex-1 bg-gradient-to-r from-primary/30 to-transparent"></div>
+                        </div>
+                        <div className="space-y-6">
                           {lifestyleProducts.flatMap(product => 
                             (product.lifestyleImages || []).map((lifestyleImg, idx) => {
                               const imgPath = lifestyleImg.startsWith('/') || lifestyleImg.startsWith('attached_assets')
@@ -199,16 +202,17 @@ export default function MoodboardPreview({
                               return (
                                 <div 
                                   key={`${product.id}-lifestyle-${idx}`}
-                                  className="relative aspect-video rounded-xl overflow-hidden border border-primary/20"
+                                  className="relative w-full rounded-2xl overflow-hidden border border-primary/20"
+                                  style={{ aspectRatio: '16/9' }}
                                 >
                                   <img 
                                     src={imgPath}
                                     alt={`${product.name} - Lifestyle`}
                                     className="w-full h-full object-cover"
                                   />
-                                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
-                                    <p className="text-xs font-light text-white">{product.name}</p>
-                                    <p className="text-[10px] text-white/70">{product.brand}</p>
+                                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6">
+                                    <p className="text-lg font-light text-white">{product.name}</p>
+                                    <p className="text-sm text-white/70">{product.brand}</p>
                                   </div>
                                 </div>
                               );
