@@ -1472,41 +1472,41 @@ export default function Admin() {
                       Add images showing this product in real-world settings. These will appear as full-page spreads in PDF moodboards.
                     </p>
                     
-                    {/* Lifestyle Image Selection Grid */}
-                    <div className="grid grid-cols-4 gap-2 max-h-60 overflow-y-auto">
+                    {/* Lifestyle Image Selection Grid - matches close-up grid structure */}
+                    <div className="grid grid-cols-3 gap-2 max-h-[300px] overflow-y-auto pr-2">
                       {availableImages.map((image) => {
                         const isSelected = formData.lifestyleImages?.includes(image) || false;
                         return (
-                          <div
-                            key={image}
-                            className={`relative aspect-square rounded-md overflow-hidden cursor-pointer border-2 transition-all ${
-                              isSelected 
-                                ? "border-cyan-500 ring-2 ring-cyan-500/30" 
-                                : "border-border/20 hover:border-cyan-500/50"
-                            }`}
-                            onClick={() => {
-                              const currentLifestyle = formData.lifestyleImages || [];
-                              setFormData({
-                                ...formData,
-                                lifestyleImages: isSelected
-                                  ? currentLifestyle.filter(img => img !== image)
-                                  : [...currentLifestyle, image]
-                              });
-                            }}
-                            data-testid={`lifestyle-image-${image}`}
-                          >
-                            <img
-                              src={`/attached_assets/products/${image}`}
-                              alt={image}
-                              className="w-full h-full object-cover"
-                            />
+                          <div key={image} className="relative group">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const currentLifestyle = formData.lifestyleImages || [];
+                                setFormData({
+                                  ...formData,
+                                  lifestyleImages: isSelected
+                                    ? currentLifestyle.filter(img => img !== image)
+                                    : [...currentLifestyle, image]
+                                });
+                              }}
+                              className={`aspect-square w-full rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
+                                isSelected 
+                                  ? "border-cyan-500 ring-2 ring-cyan-500/30" 
+                                  : "border-border/40 hover:border-cyan-500/50"
+                              }`}
+                              data-testid={`lifestyle-image-${image}`}
+                            >
+                              <img
+                                src={`/attached_assets/products/${image}`}
+                                alt={image}
+                                className="w-full h-full object-contain p-2"
+                              />
+                            </button>
                             {isSelected && (
-                              <div className="absolute inset-0 bg-cyan-500/20 flex items-center justify-center">
-                                <div className="bg-cyan-500 rounded-full p-1">
-                                  <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                  </svg>
-                                </div>
+                              <div className="absolute top-1 right-1 bg-cyan-500 rounded-full p-1">
+                                <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                </svg>
                               </div>
                             )}
                           </div>
@@ -2097,41 +2097,41 @@ export default function Admin() {
                       Add images showing this product in real-world settings. These will appear as full-page spreads in PDF moodboards.
                     </p>
                     
-                    {/* Lifestyle Image Selection Grid */}
-                    <div className="grid grid-cols-4 gap-2 max-h-60 overflow-y-auto">
+                    {/* Lifestyle Image Selection Grid - matches close-up grid structure */}
+                    <div className="grid grid-cols-3 gap-2 max-h-[300px] overflow-y-auto pr-2">
                       {availableImages.map((image) => {
                         const isSelected = formData.lifestyleImages?.includes(image) || false;
                         return (
-                          <div
-                            key={image}
-                            className={`relative aspect-square rounded-md overflow-hidden cursor-pointer border-2 transition-all ${
-                              isSelected 
-                                ? "border-cyan-500 ring-2 ring-cyan-500/30" 
-                                : "border-border/20 hover:border-cyan-500/50"
-                            }`}
-                            onClick={() => {
-                              const currentLifestyle = formData.lifestyleImages || [];
-                              setFormData({
-                                ...formData,
-                                lifestyleImages: isSelected
-                                  ? currentLifestyle.filter(img => img !== image)
-                                  : [...currentLifestyle, image]
-                              });
-                            }}
-                            data-testid={`lifestyle-image-${image}`}
-                          >
-                            <img
-                              src={`/attached_assets/products/${image}`}
-                              alt={image}
-                              className="w-full h-full object-cover"
-                            />
+                          <div key={image} className="relative group">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const currentLifestyle = formData.lifestyleImages || [];
+                                setFormData({
+                                  ...formData,
+                                  lifestyleImages: isSelected
+                                    ? currentLifestyle.filter(img => img !== image)
+                                    : [...currentLifestyle, image]
+                                });
+                              }}
+                              className={`aspect-square w-full rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
+                                isSelected 
+                                  ? "border-cyan-500 ring-2 ring-cyan-500/30" 
+                                  : "border-border/40 hover:border-cyan-500/50"
+                              }`}
+                              data-testid={`edit-lifestyle-image-${image}`}
+                            >
+                              <img
+                                src={`/attached_assets/products/${image}`}
+                                alt={image}
+                                className="w-full h-full object-contain p-2"
+                              />
+                            </button>
                             {isSelected && (
-                              <div className="absolute inset-0 bg-cyan-500/20 flex items-center justify-center">
-                                <div className="bg-cyan-500 rounded-full p-1">
-                                  <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                  </svg>
-                                </div>
+                              <div className="absolute top-1 right-1 bg-cyan-500 rounded-full p-1">
+                                <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                </svg>
                               </div>
                             )}
                           </div>
