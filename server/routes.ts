@@ -1452,10 +1452,12 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     try {
       const showTestimonialsSetting = await storage.getSetting("show_testimonials");
       const showFeaturedBrandsSetting = await storage.getSetting("show_featured_brands");
+      const showStatsSetting = await storage.getSetting("show_stats");
       
       res.json({
         showTestimonials: showTestimonialsSetting?.value === "true",
         showFeaturedBrands: showFeaturedBrandsSetting?.value === "true",
+        showStats: showStatsSetting?.value !== "false", // Default to true
       });
     } catch (error: any) {
       console.error("Error fetching homepage settings:", error);

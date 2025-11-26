@@ -4,6 +4,7 @@ import HeroSection from "@/components/HeroSection";
 import FeaturedBrands from "@/components/FeaturedBrands";
 import FeaturesGrid from "@/components/FeaturesGrid";
 import SubsystemsGrid from "@/components/SubsystemsGrid";
+import StatsSection from "@/components/StatsSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
@@ -12,6 +13,7 @@ import AmbientBackground from "@/components/AmbientBackground";
 interface SiteSettings {
   showTestimonials?: boolean;
   showFeaturedBrands?: boolean;
+  showStats?: boolean;
 }
 
 export default function Home() {
@@ -19,7 +21,8 @@ export default function Home() {
     queryKey: ["/api/site-settings/homepage"],
   });
 
-  // Default to hidden until enabled in CMS
+  // Default to hidden until enabled in CMS (except Stats which shows by default)
+  const showStats = settings?.showStats ?? true;
   const showTestimonials = settings?.showTestimonials ?? false;
   const showFeaturedBrands = settings?.showFeaturedBrands ?? false;
 
@@ -31,6 +34,7 @@ export default function Home() {
         <HeroSection />
         <FeaturesGrid />
         <SubsystemsGrid />
+        {showStats && <StatsSection />}
         {showTestimonials && <TestimonialsSection />}
         {showFeaturedBrands && <FeaturedBrands />}
         <CTASection />

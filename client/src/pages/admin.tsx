@@ -2379,6 +2379,7 @@ interface SettingsPanelProps {
 function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: SettingsPanelProps) {
   const { toast } = useToast();
   const [initialized, setInitialized] = useState(false);
+  const [showStats, setShowStats] = useState(true);
   const [showTestimonials, setShowTestimonials] = useState(false);
   const [showFeaturedBrands, setShowFeaturedBrands] = useState(false);
   
@@ -2388,6 +2389,10 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
   });
   
   // Fetch homepage section settings
+  const { data: statsSetting } = useQuery<{ key: string; value: string } | null>({
+    queryKey: ['/api/settings/show_stats'],
+  });
+  
   const { data: testimonialsSetting } = useQuery<{ key: string; value: string } | null>({
     queryKey: ['/api/settings/show_testimonials'],
   });
@@ -2397,6 +2402,12 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
   });
   
   // Initialize homepage section toggles
+  useEffect(() => {
+    if (statsSetting?.value !== undefined) {
+      setShowStats(statsSetting.value !== "false");
+    }
+  }, [statsSetting]);
+  
   useEffect(() => {
     if (testimonialsSetting?.value !== undefined) {
       setShowTestimonials(testimonialsSetting.value === "true");
@@ -2470,6 +2481,15 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
     },
   });
   
+  const handleToggleStats = (checked: boolean) => {
+    setShowStats(checked);
+    saveToggleMutation.mutate({
+      key: 'show_stats',
+      value: String(checked),
+      description: 'Show stats section on homepage',
+    });
+  };
+  
   const handleToggleTestimonials = (checked: boolean) => {
     setShowTestimonials(checked);
     saveToggleMutation.mutate({
@@ -2538,6 +2558,21 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg border border-border/30">
+            <div className="space-y-0.5">
+              <Label className="text-base font-medium">Stats</Label>
+              <p className="text-sm text-muted-foreground">
+                Show company stats section (20+ Years, 500+ Projects, etc.)
+              </p>
+            </div>
+            <Switch
+              checked={showStats}
+              onCheckedChange={handleToggleStats}
+              disabled={saveToggleMutation.isPending}
+              data-testid="switch-show-stats"
+            />
+          </div>
+          
           <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg border border-border/30">
             <div className="space-y-0.5">
               <Label className="text-base font-medium">Testimonials</Label>
