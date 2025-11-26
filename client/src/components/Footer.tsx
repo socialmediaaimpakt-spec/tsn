@@ -1,9 +1,9 @@
 import { Twitter, Linkedin, Mail, Phone, MapPin } from "lucide-react";
-import { SiWhatsapp, SiInstagram } from "react-icons/si";
+import { SiWhatsapp, SiInstagram, SiFacebook, SiYoutube, SiX } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
-import type { FooterLink } from "@shared/schema";
+import type { FooterLink, SocialLink } from "@shared/schema";
 
 const defaultFooterLinks = {
   Solutions: ["Lighting Control", "Audio Systems", "Home Cinema", "Integration"],
@@ -12,9 +12,23 @@ const defaultFooterLinks = {
   Support: ["Resources", "Installation", "Service", "Privacy"],
 };
 
+const socialIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+  whatsapp: SiWhatsapp,
+  instagram: SiInstagram,
+  linkedin: Linkedin,
+  twitter: SiX,
+  facebook: SiFacebook,
+  youtube: SiYoutube,
+  email: Mail,
+};
+
 export default function Footer() {
   const { data: cmsLinks = [] } = useQuery<FooterLink[]>({
     queryKey: ['/api/cms/footer-links', { active: true }],
+  });
+
+  const { data: socialLinks = [] } = useQuery<SocialLink[]>({
+    queryKey: ['/api/cms/social-links', { active: true }],
   });
 
   const footerLinksByCategory = cmsLinks.length > 0
@@ -106,40 +120,62 @@ export default function Footer() {
               </div>
               
               <div className="flex gap-3">
-                <a
-                  href="https://wa.me/919372345545"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
-                  data-testid="button-social-whatsapp"
-                >
-                  <SiWhatsapp className="w-5 h-5 text-foreground/70" />
-                </a>
-                <a
-                  href="https://instagram.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
-                  data-testid="button-social-instagram"
-                >
-                  <SiInstagram className="w-5 h-5 text-foreground/70" />
-                </a>
-                <a
-                  href="https://linkedin.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
-                  data-testid="button-social-linkedin"
-                >
-                  <Linkedin className="w-5 h-5 text-foreground/70" />
-                </a>
-                <a
-                  href="mailto:sales-team@trescent.in"
-                  className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
-                  data-testid="button-social-email"
-                >
-                  <Mail className="w-5 h-5 text-foreground/70" />
-                </a>
+                {socialLinks.length > 0 ? (
+                  socialLinks.map((social) => {
+                    const Icon = socialIcons[social.platform] || Mail;
+                    const isExternal = !social.url.startsWith('mailto:');
+                    return (
+                      <a
+                        key={social.id}
+                        href={social.url}
+                        target={isExternal ? "_blank" : undefined}
+                        rel={isExternal ? "noopener noreferrer" : undefined}
+                        className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                        data-testid={`button-social-${social.platform}`}
+                        title={social.label || social.platform}
+                      >
+                        <Icon className="w-5 h-5 text-foreground/70" />
+                      </a>
+                    );
+                  })
+                ) : (
+                  <>
+                    <a
+                      href="https://wa.me/919372345545"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                      data-testid="button-social-whatsapp"
+                    >
+                      <SiWhatsapp className="w-5 h-5 text-foreground/70" />
+                    </a>
+                    <a
+                      href="https://instagram.com/trescentlifestyles"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                      data-testid="button-social-instagram"
+                    >
+                      <SiInstagram className="w-5 h-5 text-foreground/70" />
+                    </a>
+                    <a
+                      href="https://linkedin.com/company/trescent"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                      data-testid="button-social-linkedin"
+                    >
+                      <Linkedin className="w-5 h-5 text-foreground/70" />
+                    </a>
+                    <a
+                      href="mailto:sales-team@trescent.in"
+                      className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                      data-testid="button-social-email"
+                    >
+                      <Mail className="w-5 h-5 text-foreground/70" />
+                    </a>
+                  </>
+                )}
               </div>
             </div>
 

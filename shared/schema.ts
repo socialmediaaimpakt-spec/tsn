@@ -575,3 +575,24 @@ export const insertFooterLinkSchema = createInsertSchema(footerLinks).omit({
 
 export type InsertFooterLink = z.infer<typeof insertFooterLinkSchema>;
 export type FooterLink = typeof footerLinks.$inferSelect;
+
+// CMS: Social Links
+export const socialLinks = pgTable("social_links", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  platform: text("platform").notNull(), // "whatsapp", "instagram", "linkedin", "twitter", "facebook", "youtube", "email"
+  url: text("url").notNull(), // Full URL or email/phone for whatsapp
+  label: text("label"), // Optional display label
+  sortOrder: integer("sort_order").default(0).notNull(),
+  active: boolean("active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSocialLinkSchema = createInsertSchema(socialLinks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSocialLink = z.infer<typeof insertSocialLinkSchema>;
+export type SocialLink = typeof socialLinks.$inferSelect;

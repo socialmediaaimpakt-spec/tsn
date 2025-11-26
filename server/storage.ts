@@ -29,6 +29,8 @@ import {
   type InsertBrandLogo,
   type FooterLink,
   type InsertFooterLink,
+  type SocialLink,
+  type InsertSocialLink,
   users, 
   projects,
   passwordResets,
@@ -43,7 +45,8 @@ import {
   testimonials,
   stats,
   brandLogos,
-  footerLinks
+  footerLinks,
+  socialLinks
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, and } from "drizzle-orm";
@@ -149,6 +152,13 @@ export interface IStorage {
   createFooterLink(link: InsertFooterLink): Promise<FooterLink>;
   updateFooterLink(id: string, link: Partial<InsertFooterLink>): Promise<FooterLink>;
   deleteFooterLink(id: string): Promise<void>;
+  
+  // CMS: Social Links
+  getSocialLinks(activeOnly?: boolean): Promise<SocialLink[]>;
+  getSocialLink(id: string): Promise<SocialLink | undefined>;
+  createSocialLink(link: InsertSocialLink): Promise<SocialLink>;
+  updateSocialLink(id: string, link: Partial<InsertSocialLink>): Promise<SocialLink>;
+  deleteSocialLink(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -626,6 +636,37 @@ export class DatabaseStorage implements IStorage {
   
   async deleteFooterLink(id: string): Promise<void> {
     await db.delete(footerLinks).where(eq(footerLinks.id, id));
+  }
+  
+  // CMS: Social Links
+  async getSocialLinks(activeOnly = false): Promise<SocialLink[]> {
+    if (activeOnly) {
+      return await db.select().from(socialLinks).where(eq(socialLinks.active, true)).orderBy(asc(socialLinks.sortOrder));
+    }
+    return await db.select().from(socialLinks).orderBy(asc(socialLinks.sortOrder));
+  }
+  
+  async getSocialLink(id: string): Promise<SocialLink | undefined> {
+    const [link] = await db.select().from(socialLinks).where(eq(socialLinks.id, id));
+    return link || undefined;
+  }
+  
+  async createSocialLink(insertLink: InsertSocialLink): Promise<SocialLink> {
+    const [link] = await db.insert(socialLinks).values(insertLink).returning();
+    return link;
+  }
+  
+  async updateSocialLink(id: string, updateData: Partial<InsertSocialLink>): Promise<SocialLink> {
+    const [link] = await db
+      .update(socialLinks)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(socialLinks.id, id))
+      .returning();
+    return link;
+  }
+  
+  async deleteSocialLink(id: string): Promise<void> {
+    await db.delete(socialLinks).where(eq(socialLinks.id, id));
   }
 }
 

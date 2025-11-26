@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { HeroSlide, Testimonial, Stat, BrandLogo, FooterLink } from "@shared/schema";
+import type { HeroSlide, Testimonial, Stat, BrandLogo, FooterLink, SocialLink } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,9 +13,9 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, GripVertical, Image as ImageIcon, Star, Quote, TrendingUp, Building2, Link as LinkIcon, Save, X } from "lucide-react";
+import { Plus, Edit, Trash2, GripVertical, Image as ImageIcon, Star, Quote, TrendingUp, Building2, Link as LinkIcon, Save, X, Share2 } from "lucide-react";
 
-type CMSTab = "hero" | "testimonials" | "stats" | "brands" | "footer";
+type CMSTab = "hero" | "testimonials" | "stats" | "brands" | "footer" | "social";
 
 export default function CMSPanel() {
   const { toast } = useToast();
@@ -35,6 +35,9 @@ export default function CMSPanel() {
   
   const [footerDialogOpen, setFooterDialogOpen] = useState(false);
   const [editingFooterLink, setEditingFooterLink] = useState<FooterLink | null>(null);
+  
+  const [socialDialogOpen, setSocialDialogOpen] = useState(false);
+  const [editingSocialLink, setEditingSocialLink] = useState<SocialLink | null>(null);
 
   const { data: heroSlides = [], isLoading: loadingHero } = useQuery<HeroSlide[]>({
     queryKey: ["/api/cms/hero-slides"],
@@ -55,6 +58,10 @@ export default function CMSPanel() {
   const { data: footerLinks = [], isLoading: loadingFooter } = useQuery<FooterLink[]>({
     queryKey: ["/api/cms/footer-links"],
   });
+  
+  const { data: socialLinks = [], isLoading: loadingSocial } = useQuery<SocialLink[]>({
+    queryKey: ["/api/cms/social-links"],
+  });
 
   return (
     <div className="space-y-6">
@@ -66,10 +73,10 @@ export default function CMSPanel() {
       </div>
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as CMSTab)}>
-        <TabsList className="grid grid-cols-5 w-full max-w-3xl">
+        <TabsList className="grid grid-cols-6 w-full max-w-4xl">
           <TabsTrigger value="hero" data-testid="cms-tab-hero">
             <ImageIcon className="w-4 h-4 mr-2" />
-            Hero Slides
+            Hero
           </TabsTrigger>
           <TabsTrigger value="testimonials" data-testid="cms-tab-testimonials">
             <Quote className="w-4 h-4 mr-2" />
@@ -86,6 +93,10 @@ export default function CMSPanel() {
           <TabsTrigger value="footer" data-testid="cms-tab-footer">
             <LinkIcon className="w-4 h-4 mr-2" />
             Footer
+          </TabsTrigger>
+          <TabsTrigger value="social" data-testid="cms-tab-social">
+            <Share2 className="w-4 h-4 mr-2" />
+            Social
           </TabsTrigger>
         </TabsList>
 
@@ -141,6 +152,17 @@ export default function CMSPanel() {
             setDialogOpen={setFooterDialogOpen}
             editingItem={editingFooterLink}
             setEditingItem={setEditingFooterLink}
+          />
+        </TabsContent>
+
+        <TabsContent value="social" className="mt-6">
+          <SocialLinksSection
+            links={socialLinks}
+            isLoading={loadingSocial}
+            dialogOpen={socialDialogOpen}
+            setDialogOpen={setSocialDialogOpen}
+            editingItem={editingSocialLink}
+            setEditingItem={setEditingSocialLink}
           />
         </TabsContent>
       </Tabs>
@@ -1363,6 +1385,245 @@ function FooterLinksSection({
             <div className="flex justify-end gap-2 pt-4">
               <Button variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>Cancel</Button>
               <Button onClick={handleSubmit} disabled={!formData.label || !formData.category} data-testid="button-save-footer">
+                <Save className="w-4 h-4 mr-2" />
+                {editingItem ? "Update" : "Create"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+const SOCIAL_PLATFORMS = ["whatsapp", "instagram", "linkedin", "twitter", "facebook", "youtube", "email"] as const;
+
+const platformLabels: Record<string, string> = {
+  whatsapp: "WhatsApp",
+  instagram: "Instagram",
+  linkedin: "LinkedIn",
+  twitter: "X (Twitter)",
+  facebook: "Facebook",
+  youtube: "YouTube",
+  email: "Email",
+};
+
+const platformPlaceholders: Record<string, string> = {
+  whatsapp: "https://wa.me/919372345545",
+  instagram: "https://instagram.com/yourusername",
+  linkedin: "https://linkedin.com/company/yourcompany",
+  twitter: "https://x.com/yourusername",
+  facebook: "https://facebook.com/yourpage",
+  youtube: "https://youtube.com/@yourchannel",
+  email: "mailto:email@example.com",
+};
+
+function SocialLinksSection({
+  links,
+  isLoading,
+  dialogOpen,
+  setDialogOpen,
+  editingItem,
+  setEditingItem,
+}: {
+  links: SocialLink[];
+  isLoading: boolean;
+  dialogOpen: boolean;
+  setDialogOpen: (open: boolean) => void;
+  editingItem: SocialLink | null;
+  setEditingItem: (item: SocialLink | null) => void;
+}) {
+  const { toast } = useToast();
+  const [formData, setFormData] = useState({
+    platform: "whatsapp" as string,
+    url: "",
+    label: "",
+    sortOrder: 0,
+    active: true,
+  });
+
+  const resetForm = () => {
+    setFormData({
+      platform: "whatsapp",
+      url: "",
+      label: "",
+      sortOrder: links.length,
+      active: true,
+    });
+    setEditingItem(null);
+  };
+
+  const createMutation = useMutation({
+    mutationFn: (data: typeof formData) => apiRequest("POST", "/api/cms/social-links", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cms/social-links"] });
+      toast({ title: "Social link added!" });
+      setDialogOpen(false);
+      resetForm();
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (data: { id: string; updates: Partial<typeof formData> }) => 
+      apiRequest("PATCH", `/api/cms/social-links/${data.id}`, data.updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cms/social-links"] });
+      toast({ title: "Social link updated!" });
+      setDialogOpen(false);
+      resetForm();
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/cms/social-links/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cms/social-links"] });
+      toast({ title: "Social link deleted!" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const handleEdit = (item: SocialLink) => {
+    setEditingItem(item);
+    setFormData({
+      platform: item.platform,
+      url: item.url,
+      label: item.label || "",
+      sortOrder: item.sortOrder,
+      active: item.active,
+    });
+    setDialogOpen(true);
+  };
+
+  const handleSubmit = () => {
+    if (editingItem) {
+      updateMutation.mutate({ id: editingItem.id, updates: formData });
+    } else {
+      createMutation.mutate(formData);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <div>
+          <h3 className="text-lg font-medium">Social Links</h3>
+          <p className="text-sm text-muted-foreground">Manage social media links displayed in the footer</p>
+        </div>
+        <Button onClick={() => { resetForm(); setDialogOpen(true); }} data-testid="button-add-social">
+          <Plus className="w-4 h-4 mr-2" />
+          Add Social Link
+        </Button>
+      </div>
+
+      {isLoading ? (
+        <div className="text-muted-foreground">Loading...</div>
+      ) : links.length === 0 ? (
+        <Card className="p-8 text-center">
+          <p className="text-muted-foreground">No social links configured yet.</p>
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {links.sort((a, b) => a.sortOrder - b.sortOrder).map((link) => (
+            <Card key={link.id} className={`p-4 ${!link.active ? "opacity-50" : ""}`}>
+              <div className="flex items-center justify-between mb-2">
+                <Badge variant={link.active ? "default" : "secondary"}>
+                  {platformLabels[link.platform] || link.platform}
+                </Badge>
+                <div className="flex gap-1">
+                  <Button size="icon" variant="ghost" onClick={() => handleEdit(link)} data-testid={`button-edit-social-${link.id}`}>
+                    <Edit className="w-4 h-4" />
+                  </Button>
+                  <Button 
+                    size="icon" 
+                    variant="ghost" 
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => deleteMutation.mutate(link.id)}
+                    data-testid={`button-delete-social-${link.id}`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground truncate" title={link.url}>{link.url}</p>
+              {link.label && (
+                <p className="text-xs text-muted-foreground mt-1">Label: {link.label}</p>
+              )}
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
+        <DialogContent className="max-w-md" data-testid="dialog-social-link">
+          <DialogHeader>
+            <DialogTitle>{editingItem ? "Edit Social Link" : "Add Social Link"}</DialogTitle>
+            <DialogDescription>Configure a social media link for the footer</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Platform *</Label>
+              <Select
+                value={formData.platform}
+                onValueChange={(v) => setFormData({ ...formData, platform: v })}
+              >
+                <SelectTrigger data-testid="select-social-platform">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SOCIAL_PLATFORMS.map((platform) => (
+                    <SelectItem key={platform} value={platform}>{platformLabels[platform]}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>URL *</Label>
+              <Input
+                value={formData.url}
+                onChange={(e) => setFormData({ ...formData, url: e.target.value })}
+                placeholder={platformPlaceholders[formData.platform] || "https://..."}
+                data-testid="input-social-url"
+              />
+            </div>
+            <div>
+              <Label>Label (optional)</Label>
+              <Input
+                value={formData.label}
+                onChange={(e) => setFormData({ ...formData, label: e.target.value })}
+                placeholder="e.g., Follow us on Instagram"
+                data-testid="input-social-label"
+              />
+            </div>
+            <div>
+              <Label>Sort Order</Label>
+              <Input
+                type="number"
+                value={formData.sortOrder}
+                onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) || 0 })}
+                placeholder="0"
+                data-testid="input-social-order"
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <Switch
+                checked={formData.active}
+                onCheckedChange={(checked) => setFormData({ ...formData, active: checked })}
+                data-testid="switch-social-active"
+              />
+              <Label>Active</Label>
+            </div>
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>Cancel</Button>
+              <Button onClick={handleSubmit} disabled={!formData.platform || !formData.url} data-testid="button-save-social">
                 <Save className="w-4 h-4 mr-2" />
                 {editingItem ? "Update" : "Create"}
               </Button>
