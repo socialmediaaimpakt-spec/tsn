@@ -532,7 +532,7 @@ function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean, flipbookUr
               ${projectDetails}
               
               <p style="margin: 24px 0; font-size: 15px; color: #94A3B8; line-height: 1.7;">
-                I'm <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span>, your AI design intelligence assistant. I've created a personalized moodboard based on your selections, beautifully organized by category with detailed product information and manufacturer links.
+                I'm <strong style="color: #00C8FF;">AURA</strong>, your AI design intelligence assistant. I've created a personalized moodboard based on your selections, beautifully organized by category with detailed product information and manufacturer links.
               </p>
               
               <p style="margin: 24px 0; font-size: 15px; color: #94A3B8; line-height: 1.7;">
@@ -550,7 +550,7 @@ function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean, flipbookUr
               
               <p style="margin: 32px 0 0; font-size: 14px; color: #64748B; line-height: 1.6;">
                 Best regards,<br>
-                <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 1px 5px; border-radius: 3px; font-size: 9px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span><br>
+                <strong style="color: #00C8FF;">AURA</strong><br>
                 <span style="font-size: 12px; color: #64748B;">Your AI Design Intelligence Assistant</span>
               </p>
             </td>
@@ -673,7 +673,7 @@ function generateDesignerNotificationHTML(moodboard: Moodboard, flipbookUrl: str
               
               <p style="margin: 32px 0 0; font-size: 14px; color: #64748B; line-height: 1.6;">
                 Best regards,<br>
-                <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 1px 5px; border-radius: 3px; font-size: 9px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span><br>
+                <strong style="color: #00C8FF;">AURA</strong><br>
                 <span style="font-size: 12px; color: #64748B;">AI Design Intelligence by Trescent Lifestyles</span>
               </p>
             </td>
@@ -787,7 +787,7 @@ function generateClientNotificationHTML(moodboard: Moodboard, flipbookUrl: strin
               
               <p style="margin: 32px 0 0; font-size: 14px; color: #64748B; line-height: 1.6;">
                 Best regards,<br>
-                <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 1px 5px; border-radius: 3px; font-size: 9px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span><br>
+                <strong style="color: #00C8FF;">AURA</strong><br>
                 <span style="font-size: 12px; color: #64748B;">AI Design Intelligence by Trescent Lifestyles</span>
               </p>
             </td>
