@@ -1,5 +1,6 @@
 import GlassNavbar from "@/components/GlassNavbar";
 import HeroSection from "@/components/HeroSection";
+import FeaturedBrands from "@/components/FeaturedBrands";
 import FeaturesGrid from "@/components/FeaturesGrid";
 import SubsystemsGrid from "@/components/SubsystemsGrid";
 import TestimonialsSection from "@/components/TestimonialsSection";
@@ -14,6 +15,7 @@ export default function Home() {
       <div className="relative z-10">
         <GlassNavbar />
         <HeroSection />
+        <FeaturedBrands />
         <FeaturesGrid />
         <SubsystemsGrid />
         <TestimonialsSection />
