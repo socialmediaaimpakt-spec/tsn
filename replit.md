@@ -77,6 +77,8 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 
 ## AURA Backend Integration
 
+**Note: AURA is currently in Beta.** All email templates display a "BETA" badge next to AURA mentions to set appropriate expectations for users that the system is under active development.
+
 The website automatically processes moodboard submissions with real-time email delivery and CRM data preparation:
 
 ### Automated Workflow (On Moodboard Submit)

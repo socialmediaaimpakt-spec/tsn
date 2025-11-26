@@ -472,7 +472,7 @@ function generateInternalEmailHTML(moodboard: Moodboard, products: MoodboardItem
           <tr>
             <td style="padding: 20px 40px; text-align: center; background: linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%); border-top: 1px solid rgba(0, 200, 255, 0.2);">
               <p style="margin: 0; font-size: 11px; color: #64748B;">
-                Powered by <strong style="color: #00C8FF;">AURA</strong> - Trescent Lifestyles CRM
+                Powered by <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 600; letter-spacing: 0.5px; margin-left: 4px; vertical-align: middle;">BETA</span> - Trescent Lifestyles CRM
               </p>
             </td>
           </tr>
@@ -532,7 +532,7 @@ function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean, flipbookUr
               ${projectDetails}
               
               <p style="margin: 24px 0; font-size: 15px; color: #94A3B8; line-height: 1.7;">
-                I'm <strong style="color: #00C8FF;">AURA</strong>, your AI design intelligence assistant. I've created a personalized moodboard based on your selections, beautifully organized by category with detailed product information and manufacturer links.
+                I'm <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span>, your AI design intelligence assistant. I've created a personalized moodboard based on your selections, beautifully organized by category with detailed product information and manufacturer links.
               </p>
               
               <p style="margin: 24px 0; font-size: 15px; color: #94A3B8; line-height: 1.7;">
@@ -550,7 +550,7 @@ function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean, flipbookUr
               
               <p style="margin: 32px 0 0; font-size: 14px; color: #64748B; line-height: 1.6;">
                 Best regards,<br>
-                <strong style="color: #00C8FF;">AURA</strong><br>
+                <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 1px 5px; border-radius: 3px; font-size: 9px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span><br>
                 <span style="font-size: 12px; color: #64748B;">Your AI Design Intelligence Assistant</span>
               </p>
             </td>
@@ -566,7 +566,7 @@ function generateEmailHTML(moodboard: Moodboard, isDesigner: boolean, flipbookUr
                 Celebrating 20 Years of Innovation in Smart Home Design
               </p>
               <p style="margin: 0; font-size: 10px; color: #475569; line-height: 1.4;">
-                Powered by <strong style="color: #00C8FF;">AURA</strong> - AI-Driven Design Intelligence
+                Powered by <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 2px 5px; border-radius: 3px; font-size: 8px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span> - AI-Driven Design Intelligence
               </p>
             </td>
           </tr>
@@ -673,7 +673,7 @@ function generateDesignerNotificationHTML(moodboard: Moodboard, flipbookUrl: str
               
               <p style="margin: 32px 0 0; font-size: 14px; color: #64748B; line-height: 1.6;">
                 Best regards,<br>
-                <strong style="color: #00C8FF;">AURA</strong><br>
+                <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 1px 5px; border-radius: 3px; font-size: 9px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span><br>
                 <span style="font-size: 12px; color: #64748B;">AI Design Intelligence by Trescent Lifestyles</span>
               </p>
             </td>
@@ -689,7 +689,7 @@ function generateDesignerNotificationHTML(moodboard: Moodboard, flipbookUrl: str
                 Celebrating 20 Years of Innovation in Smart Home Design
               </p>
               <p style="margin: 0; font-size: 10px; color: #475569; line-height: 1.4;">
-                Powered by <strong style="color: #00C8FF;">AURA</strong> - AI-Driven Design Intelligence
+                Powered by <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 2px 5px; border-radius: 3px; font-size: 8px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span> - AI-Driven Design Intelligence
               </p>
             </td>
           </tr>
@@ -787,7 +787,7 @@ function generateClientNotificationHTML(moodboard: Moodboard, flipbookUrl: strin
               
               <p style="margin: 32px 0 0; font-size: 14px; color: #64748B; line-height: 1.6;">
                 Best regards,<br>
-                <strong style="color: #00C8FF;">AURA</strong><br>
+                <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 1px 5px; border-radius: 3px; font-size: 9px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span><br>
                 <span style="font-size: 12px; color: #64748B;">AI Design Intelligence by Trescent Lifestyles</span>
               </p>
             </td>
@@ -803,7 +803,7 @@ function generateClientNotificationHTML(moodboard: Moodboard, flipbookUrl: strin
                 Celebrating 20 Years of Innovation in Smart Home Design
               </p>
               <p style="margin: 0; font-size: 10px; color: #475569; line-height: 1.4;">
-                Powered by <strong style="color: #00C8FF;">AURA</strong> - AI-Driven Design Intelligence
+                Powered by <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 2px 5px; border-radius: 3px; font-size: 8px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span> - AI-Driven Design Intelligence
               </p>
             </td>
           </tr>
@@ -1158,7 +1158,7 @@ export async function sendConsultationNotification(options: ConsultationNotifica
           <tr>
             <td style="background: rgba(0, 0, 0, 0.3); padding: 20px 40px; border-top: 1px solid rgba(255, 255, 255, 0.05);">
               <p style="margin: 0; color: rgba(255, 255, 255, 0.4); font-size: 12px; text-align: center;">
-                This is an automated notification from Trescent Lifestyles
+                Powered by <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 1px 5px; border-radius: 3px; font-size: 9px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span> - Trescent Lifestyles CRM
               </p>
             </td>
           </tr>
@@ -1385,7 +1385,14 @@ export async function sendConsultationAcknowledgement(options: ConsultationAckno
                   </td>
                 </tr>
                 <tr>
-                  <td style="text-align: center; padding-top: 20px;">
+                  <td style="text-align: center; padding-top: 16px;">
+                    <p style="margin: 0; color: rgba(255, 255, 255, 0.4); font-size: 10px;">
+                      Powered by <strong style="color: #00C8FF;">AURA</strong> <span style="display: inline-block; background: rgba(139, 92, 246, 0.2); color: #A78BFA; padding: 1px 5px; border-radius: 3px; font-size: 8px; font-weight: 600; letter-spacing: 0.3px; vertical-align: middle;">BETA</span> - AI-Driven Design Intelligence
+                    </p>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="text-align: center; padding-top: 12px;">
                     <p style="margin: 0; color: rgba(255, 255, 255, 0.3); font-size: 11px;">
                       Trescent Lifestyles Pvt. Ltd. • Mumbai, India
                     </p>
