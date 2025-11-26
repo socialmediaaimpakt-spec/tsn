@@ -403,29 +403,40 @@ export default function Contact() {
         </div>
       </section>
 
-      {/* Additional Info */}
+      {/* Service Areas */}
       <section className="pb-20 px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="max-w-md">
-            {/* Service Areas */}
-            <Card className="glass-card p-6 border-border/30">
-              <div className="flex items-center gap-3 mb-4">
+          <Card className="glass-premium p-8 border-border/40">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Globe className="w-5 h-5 text-primary" />
-                <h3 className="text-base font-medium text-foreground" data-testid="text-service-title">Service Areas</h3>
               </div>
-              <p className="text-sm text-muted-foreground mb-2" data-testid="text-service-description">
-                We serve clients across India with a focus on:
+              <div>
+                <h3 className="text-lg font-medium text-foreground" data-testid="text-service-title">Service Areas</h3>
+                <p className="text-sm text-muted-foreground" data-testid="text-service-description">
+                  We serve clients across India
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+              {["Mumbai & Navi Mumbai", "Delhi NCR", "Kolkata", "Bangalore", "Hyderabad"].map((city) => (
+                <div 
+                  key={city}
+                  className="text-center p-4 rounded-lg bg-muted/30 border border-border/30"
+                >
+                  <MapPin className="w-4 h-4 text-primary mx-auto mb-2" />
+                  <span className="text-sm text-foreground">{city}</span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-6 pt-6 border-t border-border/30 text-center">
+              <p className="text-muted-foreground">
+                <span className="text-primary font-medium">Pan India Project Execution</span>
+                <span className="mx-2">•</span>
+                <span className="text-sm">We bring smart home solutions to your doorstep, anywhere in India</span>
               </p>
-              <ul className="text-sm text-muted-foreground space-y-1">
-                <li>• Mumbai & Navi Mumbai</li>
-                <li>• Delhi NCR</li>
-                <li>• Kolkata</li>
-                <li>• Bangalore</li>
-                <li>• Hyderabad</li>
-                <li>• Pan India project execution</li>
-              </ul>
-            </Card>
-          </div>
+            </div>
+          </Card>
         </div>
       </section>
 
