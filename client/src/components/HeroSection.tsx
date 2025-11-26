@@ -13,11 +13,11 @@ import crestronControl from "@assets/website/final_composite_glow_clean_17638085
 import luxuryLiving from "@assets/website/CANVAS_1763815364382.png";
 
 const defaultSlides = [
-  { id: "default-1", image: lutronHome, alt: "Luxury Smart Home", position: "center" },
-  { id: "default-2", image: luxuryLiving, alt: "Premium Living Room Design", position: "center" },
-  { id: "default-3", image: cseedN1_30, alt: "C SEED N1 Display", position: "center" },
-  { id: "default-4", image: cseedN1_31, alt: "C SEED Home Theater", position: "center" },
-  { id: "default-5", image: crestronControl, alt: "Crestron Smart Home Control", position: "center" },
+  { id: "default-1", image: lutronHome, alt: "Luxury Smart Home", position: "center", title: "Lutron Lighting", subtitle: "Precision light control for every moment" },
+  { id: "default-2", image: luxuryLiving, alt: "Premium Living Room Design", position: "center", title: "Immersive Living", subtitle: "Where luxury meets intelligent design" },
+  { id: "default-3", image: cseedN1_30, alt: "C SEED N1 Display", position: "center", title: "C SEED N1", subtitle: "The world's largest foldable TV" },
+  { id: "default-4", image: cseedN1_31, alt: "C SEED Home Theater", position: "center", title: "Home Cinema", subtitle: "Cinematic experiences at home" },
+  { id: "default-5", image: crestronControl, alt: "Crestron Smart Home Control", position: "center", title: "Crestron Control", subtitle: "Unified home automation" },
 ];
 
 export default function HeroSection() {
@@ -77,6 +77,27 @@ export default function HeroSection() {
                   style={{ backgroundImage: `url(${slide.image})` }}
                 >
                   <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
+                  
+                  {/* Glass UI Info Card */}
+                  {(slide.title || slide.subtitle) && (
+                    <div 
+                      className="absolute bottom-24 left-6 md:left-12 z-10 max-w-sm"
+                      data-testid={`slide-info-${index}`}
+                    >
+                      <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl px-5 py-4 shadow-2xl shadow-black/20">
+                        {slide.title && (
+                          <h3 className="text-white text-lg md:text-xl font-medium tracking-wide mb-1">
+                            {slide.title}
+                          </h3>
+                        )}
+                        {slide.subtitle && (
+                          <p className="text-white/70 text-sm md:text-base font-light">
+                            {slide.subtitle}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
