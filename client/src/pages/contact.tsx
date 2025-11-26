@@ -32,9 +32,10 @@ export default function Contact() {
   const { toast } = useToast();
   const [isSubmitted, setIsSubmitted] = useState(false);
   
-  const whatsappNumber = "919876543210"; // Replace with actual number
+  const whatsappNumber = "919372345545";
   const whatsappMessage = encodeURIComponent("Hi Trescent, I'm interested in learning more about your smart home solutions.");
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+  const googleMapsUrl = "https://www.google.com/maps/search/?api=1&query=324+TV+Industrial+Estate+Behind+Glaxo+Labs+Worli+Mumbai+400030";
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
@@ -282,14 +283,24 @@ export default function Contact() {
                   <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                     <MapPin className="w-6 h-6 text-primary" />
                   </div>
-                  <div>
-                    <h3 className="text-lg font-medium text-foreground mb-2" data-testid="text-address-title">Visit Our Experience Center</h3>
-                    <address className="text-muted-foreground not-italic text-sm leading-relaxed" data-testid="text-address">
-                      Trescent Lifestyles<br />
-                      123 Smart Home Boulevard<br />
-                      Bandra West, Mumbai 400050<br />
-                      Maharashtra, India
+                  <div className="flex-1">
+                    <h3 className="text-lg font-medium text-foreground mb-1" data-testid="text-address-title">Experience Studio</h3>
+                    <p className="text-xs text-primary/80 mb-2 font-medium">(By Appointment Only)</p>
+                    <address className="text-muted-foreground not-italic text-sm leading-relaxed mb-3" data-testid="text-address">
+                      324 TV Industrial Estate,<br />
+                      Behind Glaxo Labs,<br />
+                      Worli, Mumbai 400030
                     </address>
+                    <a 
+                      href={googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-primary text-sm hover:underline"
+                      data-testid="link-google-maps"
+                    >
+                      <MapPin className="w-4 h-4" />
+                      View on Google Maps
+                    </a>
                   </div>
                 </div>
               </Card>
@@ -302,22 +313,13 @@ export default function Contact() {
                   </div>
                   <div>
                     <h3 className="text-lg font-medium text-foreground mb-2" data-testid="text-email-title">Email Us</h3>
-                    <div className="space-y-2">
-                      <a 
-                        href="mailto:info@trescentlifestyles.com" 
-                        className="text-primary hover:underline block text-sm"
-                        data-testid="link-email-info"
-                      >
-                        info@trescentlifestyles.com
-                      </a>
-                      <a 
-                        href="mailto:sales@trescentlifestyles.com" 
-                        className="text-muted-foreground hover:text-primary block text-sm"
-                        data-testid="link-email-sales"
-                      >
-                        sales@trescentlifestyles.com
-                      </a>
-                    </div>
+                    <a 
+                      href="mailto:sales-team@trescent.in" 
+                      className="text-primary hover:underline block text-sm"
+                      data-testid="link-email-sales"
+                    >
+                      sales-team@trescent.in
+                    </a>
                   </div>
                 </div>
               </Card>
@@ -330,22 +332,13 @@ export default function Contact() {
                   </div>
                   <div>
                     <h3 className="text-lg font-medium text-foreground mb-2" data-testid="text-phone-title">Call Us</h3>
-                    <div className="space-y-2">
-                      <a 
-                        href="tel:+912212345678" 
-                        className="text-primary hover:underline block text-sm"
-                        data-testid="link-phone-main"
-                      >
-                        +91 22 1234 5678
-                      </a>
-                      <a 
-                        href="tel:+919876543210" 
-                        className="text-muted-foreground hover:text-primary block text-sm"
-                        data-testid="link-phone-mobile"
-                      >
-                        +91 98765 43210
-                      </a>
-                    </div>
+                    <a 
+                      href="tel:+919372345545" 
+                      className="text-primary hover:underline block text-lg font-medium"
+                      data-testid="link-phone-main"
+                    >
+                      +91 93723-45545
+                    </a>
                     <p className="text-xs text-muted-foreground mt-2">
                       Mon - Sat: 10:00 AM - 7:00 PM
                     </p>

@@ -1,4 +1,5 @@
-import { Github, Twitter, Linkedin, Mail } from "lucide-react";
+import { Twitter, Linkedin, Mail, Phone, MapPin } from "lucide-react";
+import { SiWhatsapp, SiInstagram } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
@@ -71,24 +72,74 @@ export default function Footer() {
               <div className="text-2xl font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-blue-600 bg-clip-text text-transparent mb-4">
                 Trescent Lifestyles
               </div>
-              <p className="text-muted-foreground mb-6 leading-relaxed" data-testid="text-footer-description">
+              <p className="text-muted-foreground mb-4 leading-relaxed text-sm" data-testid="text-footer-description">
                 Architectural intelligence powered by AURA. Unifying luxury smart home brands into seamless living experiences.
               </p>
+              
+              <div className="space-y-2 mb-5">
+                <a 
+                  href="mailto:sales-team@trescent.in" 
+                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  data-testid="link-footer-email"
+                >
+                  <Mail className="w-4 h-4" />
+                  sales-team@trescent.in
+                </a>
+                <a 
+                  href="tel:+919372345545" 
+                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  data-testid="link-footer-phone"
+                >
+                  <Phone className="w-4 h-4" />
+                  +91 93723-45545
+                </a>
+                <a 
+                  href="https://www.google.com/maps/search/?api=1&query=324+TV+Industrial+Estate+Behind+Glaxo+Labs+Worli+Mumbai+400030"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  data-testid="link-footer-address"
+                >
+                  <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                  <span>324 TV Industrial Estate, Worli, Mumbai 400030</span>
+                </a>
+              </div>
+              
               <div className="flex gap-3">
-                {[
-                  { icon: Github, label: "github" },
-                  { icon: Twitter, label: "twitter" },
-                  { icon: Linkedin, label: "linkedin" },
-                  { icon: Mail, label: "email" },
-                ].map((social, index) => (
-                  <button
-                    key={index}
-                    className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
-                    data-testid={`button-social-${social.label}`}
-                  >
-                    <social.icon className="w-5 h-5 text-foreground/70" />
-                  </button>
-                ))}
+                <a
+                  href="https://wa.me/919372345545"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                  data-testid="button-social-whatsapp"
+                >
+                  <SiWhatsapp className="w-5 h-5 text-foreground/70" />
+                </a>
+                <a
+                  href="https://instagram.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                  data-testid="button-social-instagram"
+                >
+                  <SiInstagram className="w-5 h-5 text-foreground/70" />
+                </a>
+                <a
+                  href="https://linkedin.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                  data-testid="button-social-linkedin"
+                >
+                  <Linkedin className="w-5 h-5 text-foreground/70" />
+                </a>
+                <a
+                  href="mailto:sales-team@trescent.in"
+                  className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                  data-testid="button-social-email"
+                >
+                  <Mail className="w-5 h-5 text-foreground/70" />
+                </a>
               </div>
             </div>
 
