@@ -603,8 +603,8 @@ function generateDesignerNotificationHTML(moodboard: Moodboard, flipbookUrl: str
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
       </head>
-      <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0A1120 0%, #0D1528 100%); color: #E2E8F0;">
-        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 40px auto; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(0, 200, 255, 0.2); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);">
+      <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1E293B 0%, #334155 100%); color: #E2E8F0;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 40px auto; background: rgba(15, 23, 42, 0.98); border: 1px solid rgba(0, 200, 255, 0.25); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);">
           <!-- Header -->
           <tr>
             <td style="padding: 40px 40px 32px; text-align: center; background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(15, 23, 42, 0.9) 100%); border-bottom: 1px solid rgba(16, 185, 129, 0.3); position: relative;">
@@ -727,8 +727,8 @@ function generateClientNotificationHTML(moodboard: Moodboard, flipbookUrl: strin
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
       </head>
-      <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0A1120 0%, #0D1528 100%); color: #E2E8F0;">
-        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 40px auto; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(0, 200, 255, 0.2); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);">
+      <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1E293B 0%, #334155 100%); color: #E2E8F0;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 40px auto; background: rgba(15, 23, 42, 0.98); border: 1px solid rgba(0, 200, 255, 0.25); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);">
           <!-- Header -->
           <tr>
             <td style="padding: 40px 40px 32px; text-align: center; background: linear-gradient(135deg, rgba(0, 200, 255, 0.15) 0%, rgba(15, 23, 42, 0.9) 100%); border-bottom: 1px solid rgba(0, 200, 255, 0.3); position: relative;">
