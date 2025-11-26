@@ -437,9 +437,10 @@ export default function Contact() {
               <ul className="text-sm text-muted-foreground space-y-1">
                 <li>• Mumbai & Navi Mumbai</li>
                 <li>• Delhi NCR</li>
+                <li>• Kolkata</li>
                 <li>• Bangalore</li>
                 <li>• Hyderabad</li>
-                <li>• Pan-India projects available</li>
+                <li>• Pan India project execution</li>
               </ul>
             </Card>
           </div>
