@@ -60,8 +60,9 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
   - **Testimonials**: Client quotes with name, role, company, content, rating (1-5 stars), and avatar image. Featured flag for highlighting key testimonials.
   - **Stats**: Numeric highlights (e.g., "20+ Years", "500+ Projects") with label, value, optional description, and icon name.
   - **Brand Logos**: Partner/featured brand logos with name, image URL, website link, and category (partner, featured, certification).
+  - **Footer Links**: Footer navigation links organized by category (Solutions, Partners, Company, Support). Each link has label, URL, sort order, and active toggle. Pre-populated with default links; Footer component fetches from CMS with fallback to hardcoded defaults.
   - All CMS content supports sort ordering and active/inactive toggle.
-  - Frontend components (HeroSection, TestimonialsSection) fetch from CMS API with fallback to hardcoded defaults when CMS is empty.
+  - Frontend components (HeroSection, TestimonialsSection, Footer) fetch from CMS API with fallback to hardcoded defaults when CMS is empty.
   - Full Zod validation on all CMS API endpoints ensures data integrity.
 
 ## External Dependencies

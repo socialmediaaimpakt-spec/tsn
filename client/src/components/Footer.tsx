@@ -1,14 +1,32 @@
 import { Github, Twitter, Linkedin, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useQuery } from "@tanstack/react-query";
+import type { FooterLink } from "@shared/schema";
+
+const defaultFooterLinks = {
+  Solutions: ["Lighting Control", "Audio Systems", "Home Cinema", "Integration"],
+  Partners: ["Lutron", "Crestron", "Basalte", "C SEED"],
+  Company: ["About", "Portfolio", "Careers", "Contact"],
+  Support: ["Resources", "Installation", "Service", "Privacy"],
+};
 
 export default function Footer() {
-  const footerLinks = {
-    Solutions: ["Lighting Control", "Audio Systems", "Home Cinema", "Integration"],
-    Partners: ["Lutron", "Crestron", "Basalte", "C SEED"],
-    Company: ["About", "Portfolio", "Careers", "Contact"],
-    Support: ["Resources", "Installation", "Service", "Privacy"],
-  };
+  const { data: cmsLinks = [] } = useQuery<FooterLink[]>({
+    queryKey: ['/api/cms/footer-links', { active: true }],
+  });
+
+  const footerLinksByCategory = cmsLinks.length > 0
+    ? cmsLinks.reduce((acc, link) => {
+        if (!acc[link.category]) {
+          acc[link.category] = [];
+        }
+        acc[link.category].push({ label: link.label, url: link.url });
+        return acc;
+      }, {} as Record<string, { label: string; url: string }[]>)
+    : null;
+
+  const hasCustomLinks = footerLinksByCategory && Object.keys(footerLinksByCategory).length > 0;
 
   return (
     <footer id="contact" className="backdrop-blur-xl bg-gradient-to-b from-card/30 to-card/60 border-t border-card-border/50 relative overflow-hidden">
@@ -40,26 +58,49 @@ export default function Footer() {
             </div>
           </div>
 
-          {Object.entries(footerLinks).map(([category, links]) => (
-            <div key={category}>
-              <h3 className="font-semibold mb-4 text-card-foreground" data-testid={`text-footer-category-${category.toLowerCase()}`}>
-                {category}
-              </h3>
-              <ul className="space-y-3">
-                {links.map((link) => (
-                  <li key={link}>
-                    <a
-                      href="#"
-                      className="text-muted-foreground hover:text-foreground transition-colors duration-300"
-                      data-testid={`link-footer-${link.toLowerCase().replace(/\s+/g, '-')}`}
-                    >
-                      {link}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          {hasCustomLinks ? (
+            Object.entries(footerLinksByCategory).map(([category, links]) => (
+              <div key={category}>
+                <h3 className="font-semibold mb-4 text-card-foreground" data-testid={`text-footer-category-${category.toLowerCase()}`}>
+                  {category}
+                </h3>
+                <ul className="space-y-3">
+                  {links.map((link) => (
+                    <li key={link.label}>
+                      <a
+                        href={link.url}
+                        className="text-muted-foreground hover:text-foreground transition-colors duration-300"
+                        data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          ) : (
+            Object.entries(defaultFooterLinks).map(([category, links]) => (
+              <div key={category}>
+                <h3 className="font-semibold mb-4 text-card-foreground" data-testid={`text-footer-category-${category.toLowerCase()}`}>
+                  {category}
+                </h3>
+                <ul className="space-y-3">
+                  {links.map((link) => (
+                    <li key={link}>
+                      <a
+                        href="#"
+                        className="text-muted-foreground hover:text-foreground transition-colors duration-300"
+                        data-testid={`link-footer-${link.toLowerCase().replace(/\s+/g, '-')}`}
+                      >
+                        {link}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          )}
         </div>
 
         <div className="glass-heavy border border-primary/20 rounded-2xl p-8 mb-12 relative overflow-hidden">

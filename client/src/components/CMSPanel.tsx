@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { HeroSlide, Testimonial, Stat, BrandLogo } from "@shared/schema";
+import type { HeroSlide, Testimonial, Stat, BrandLogo, FooterLink } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,9 +13,9 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, GripVertical, Image as ImageIcon, Star, Quote, TrendingUp, Building2, Save, X } from "lucide-react";
+import { Plus, Edit, Trash2, GripVertical, Image as ImageIcon, Star, Quote, TrendingUp, Building2, Link as LinkIcon, Save, X } from "lucide-react";
 
-type CMSTab = "hero" | "testimonials" | "stats" | "brands";
+type CMSTab = "hero" | "testimonials" | "stats" | "brands" | "footer";
 
 export default function CMSPanel() {
   const { toast } = useToast();
@@ -32,6 +32,9 @@ export default function CMSPanel() {
   
   const [brandDialogOpen, setBrandDialogOpen] = useState(false);
   const [editingBrand, setEditingBrand] = useState<BrandLogo | null>(null);
+  
+  const [footerDialogOpen, setFooterDialogOpen] = useState(false);
+  const [editingFooterLink, setEditingFooterLink] = useState<FooterLink | null>(null);
 
   const { data: heroSlides = [], isLoading: loadingHero } = useQuery<HeroSlide[]>({
     queryKey: ["/api/cms/hero-slides"],
@@ -48,6 +51,10 @@ export default function CMSPanel() {
   const { data: brandLogos = [], isLoading: loadingBrands } = useQuery<BrandLogo[]>({
     queryKey: ["/api/cms/brand-logos"],
   });
+  
+  const { data: footerLinks = [], isLoading: loadingFooter } = useQuery<FooterLink[]>({
+    queryKey: ["/api/cms/footer-links"],
+  });
 
   return (
     <div className="space-y-6">
@@ -59,7 +66,7 @@ export default function CMSPanel() {
       </div>
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as CMSTab)}>
-        <TabsList className="grid grid-cols-4 w-full max-w-2xl">
+        <TabsList className="grid grid-cols-5 w-full max-w-3xl">
           <TabsTrigger value="hero" data-testid="cms-tab-hero">
             <ImageIcon className="w-4 h-4 mr-2" />
             Hero Slides
@@ -74,7 +81,11 @@ export default function CMSPanel() {
           </TabsTrigger>
           <TabsTrigger value="brands" data-testid="cms-tab-brands">
             <Building2 className="w-4 h-4 mr-2" />
-            Brand Logos
+            Brands
+          </TabsTrigger>
+          <TabsTrigger value="footer" data-testid="cms-tab-footer">
+            <LinkIcon className="w-4 h-4 mr-2" />
+            Footer
           </TabsTrigger>
         </TabsList>
 
@@ -119,6 +130,17 @@ export default function CMSPanel() {
             setDialogOpen={setBrandDialogOpen}
             editingItem={editingBrand}
             setEditingItem={setEditingBrand}
+          />
+        </TabsContent>
+
+        <TabsContent value="footer" className="mt-6">
+          <FooterLinksSection
+            links={footerLinks}
+            isLoading={loadingFooter}
+            dialogOpen={footerDialogOpen}
+            setDialogOpen={setFooterDialogOpen}
+            editingItem={editingFooterLink}
+            setEditingItem={setEditingFooterLink}
           />
         </TabsContent>
       </Tabs>
@@ -1105,6 +1127,242 @@ function BrandLogosSection({
             <div className="flex justify-end gap-2 pt-4">
               <Button variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>Cancel</Button>
               <Button onClick={handleSubmit} disabled={!formData.name || !formData.logoUrl} data-testid="button-save-brand">
+                <Save className="w-4 h-4 mr-2" />
+                {editingItem ? "Update" : "Create"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+const FOOTER_CATEGORIES = ["Solutions", "Partners", "Company", "Support"];
+
+function FooterLinksSection({
+  links,
+  isLoading,
+  dialogOpen,
+  setDialogOpen,
+  editingItem,
+  setEditingItem,
+}: {
+  links: FooterLink[];
+  isLoading: boolean;
+  dialogOpen: boolean;
+  setDialogOpen: (open: boolean) => void;
+  editingItem: FooterLink | null;
+  setEditingItem: (item: FooterLink | null) => void;
+}) {
+  const { toast } = useToast();
+  const [formData, setFormData] = useState({
+    category: "Solutions",
+    label: "",
+    url: "#",
+    sortOrder: 0,
+    active: true,
+  });
+
+  const resetForm = () => {
+    setFormData({
+      category: "Solutions",
+      label: "",
+      url: "#",
+      sortOrder: links.length,
+      active: true,
+    });
+    setEditingItem(null);
+  };
+
+  const createMutation = useMutation({
+    mutationFn: (data: typeof formData) => apiRequest("POST", "/api/cms/footer-links", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cms/footer-links"] });
+      toast({ title: "Footer link added!" });
+      setDialogOpen(false);
+      resetForm();
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (data: { id: string; updates: Partial<typeof formData> }) => 
+      apiRequest("PATCH", `/api/cms/footer-links/${data.id}`, data.updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cms/footer-links"] });
+      toast({ title: "Footer link updated!" });
+      setDialogOpen(false);
+      resetForm();
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/cms/footer-links/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cms/footer-links"] });
+      toast({ title: "Footer link deleted!" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const handleEdit = (item: FooterLink) => {
+    setEditingItem(item);
+    setFormData({
+      category: item.category,
+      label: item.label,
+      url: item.url,
+      sortOrder: item.sortOrder,
+      active: item.active,
+    });
+    setDialogOpen(true);
+  };
+
+  const handleSubmit = () => {
+    if (editingItem) {
+      updateMutation.mutate({ id: editingItem.id, updates: formData });
+    } else {
+      createMutation.mutate(formData);
+    }
+  };
+
+  const linksByCategory = FOOTER_CATEGORIES.reduce((acc, cat) => {
+    acc[cat] = links.filter(l => l.category === cat).sort((a, b) => a.sortOrder - b.sortOrder);
+    return acc;
+  }, {} as Record<string, FooterLink[]>);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <p className="text-sm text-muted-foreground">
+          Manage footer navigation links by category
+        </p>
+        <Button onClick={() => { resetForm(); setDialogOpen(true); }} data-testid="button-add-footer-link">
+          <Plus className="w-4 h-4 mr-2" />
+          Add Link
+        </Button>
+      </div>
+
+      {isLoading ? (
+        <div className="grid grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Card key={i} className="animate-pulse p-4 h-32" />
+          ))}
+        </div>
+      ) : links.length === 0 ? (
+        <Card className="p-8 text-center">
+          <LinkIcon className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+          <h3 className="font-medium mb-2">No Footer Links</h3>
+          <p className="text-sm text-muted-foreground mb-4">Add footer navigation links by category.</p>
+          <Button onClick={() => { resetForm(); setDialogOpen(true); }}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Link
+          </Button>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {FOOTER_CATEGORIES.map((category) => (
+            <Card key={category} className="p-4">
+              <h4 className="font-medium text-sm mb-3 border-b pb-2">{category}</h4>
+              <div className="space-y-2">
+                {linksByCategory[category].length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">No links in this category</p>
+                ) : (
+                  linksByCategory[category].map((item) => (
+                    <div 
+                      key={item.id} 
+                      className={`flex items-center justify-between p-2 rounded-md bg-muted/30 ${!item.active ? 'opacity-50' : ''}`}
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm truncate">{item.label}</p>
+                        <p className="text-xs text-muted-foreground truncate">{item.url}</p>
+                      </div>
+                      <div className="flex gap-1 ml-2">
+                        <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => handleEdit(item)} data-testid={`button-edit-footer-${item.id}`}>
+                          <Edit className="w-3 h-3" />
+                        </Button>
+                        <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => deleteMutation.mutate(item.id)} data-testid={`button-delete-footer-${item.id}`}>
+                          <Trash2 className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
+        <DialogContent className="max-w-md" data-testid="dialog-footer-link">
+          <DialogHeader>
+            <DialogTitle>{editingItem ? "Edit Footer Link" : "Add Footer Link"}</DialogTitle>
+            <DialogDescription>Add a navigation link to the footer</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Category *</Label>
+              <Select
+                value={formData.category}
+                onValueChange={(v) => setFormData({ ...formData, category: v })}
+              >
+                <SelectTrigger data-testid="select-footer-category">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {FOOTER_CATEGORIES.map((cat) => (
+                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Link Label *</Label>
+              <Input
+                value={formData.label}
+                onChange={(e) => setFormData({ ...formData, label: e.target.value })}
+                placeholder="e.g., Lighting Control"
+                data-testid="input-footer-label"
+              />
+            </div>
+            <div>
+              <Label>URL</Label>
+              <Input
+                value={formData.url}
+                onChange={(e) => setFormData({ ...formData, url: e.target.value })}
+                placeholder="e.g., /solutions/lighting or #lighting"
+                data-testid="input-footer-url"
+              />
+            </div>
+            <div>
+              <Label>Sort Order</Label>
+              <Input
+                type="number"
+                value={formData.sortOrder}
+                onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) || 0 })}
+                placeholder="0"
+                data-testid="input-footer-order"
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <Switch
+                checked={formData.active}
+                onCheckedChange={(checked) => setFormData({ ...formData, active: checked })}
+                data-testid="switch-footer-active"
+              />
+              <Label>Active</Label>
+            </div>
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>Cancel</Button>
+              <Button onClick={handleSubmit} disabled={!formData.label || !formData.category} data-testid="button-save-footer">
                 <Save className="w-4 h-4 mr-2" />
                 {editingItem ? "Update" : "Create"}
               </Button>

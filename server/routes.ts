@@ -4,7 +4,7 @@ import express from "express";
 import path from "path";
 import fs from "fs";
 import { storage } from "./storage";
-import { insertProductSchema, insertMoodboardSchema, insertHeroSlideSchema, insertTestimonialSchema, insertStatSchema, insertBrandLogoSchema, insertContactSubmissionSchema } from "@shared/schema";
+import { insertProductSchema, insertMoodboardSchema, insertHeroSlideSchema, insertTestimonialSchema, insertStatSchema, insertBrandLogoSchema, insertFooterLinkSchema, insertContactSubmissionSchema } from "@shared/schema";
 import { z } from "zod";
 import OpenAI from "openai";
 import { removeBackground } from "./removebg";
@@ -1809,6 +1809,53 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: error.message || "Failed to delete brand logo" });
+    }
+  });
+
+  // CMS: Footer Links
+  app.get("/api/cms/footer-links", async (req, res) => {
+    try {
+      const activeOnly = req.query.active === 'true';
+      const category = req.query.category as string | undefined;
+      const links = await storage.getFooterLinks(activeOnly, category);
+      res.json(links);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch footer links" });
+    }
+  });
+  
+  app.post("/api/cms/footer-links", async (req, res) => {
+    try {
+      const validated = insertFooterLinkSchema.parse(req.body);
+      const link = await storage.createFooterLink(validated);
+      res.status(201).json(link);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create footer link" });
+    }
+  });
+  
+  app.patch("/api/cms/footer-links/:id", async (req, res) => {
+    try {
+      const validated = insertFooterLinkSchema.partial().parse(req.body);
+      const link = await storage.updateFooterLink(req.params.id, validated);
+      res.json(link);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to update footer link" });
+    }
+  });
+  
+  app.delete("/api/cms/footer-links/:id", async (req, res) => {
+    try {
+      await storage.deleteFooterLink(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete footer link" });
     }
   });
 

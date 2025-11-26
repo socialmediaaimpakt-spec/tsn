@@ -554,3 +554,24 @@ export const insertBrandLogoSchema = createInsertSchema(brandLogos).omit({
 
 export type InsertBrandLogo = z.infer<typeof insertBrandLogoSchema>;
 export type BrandLogo = typeof brandLogos.$inferSelect;
+
+// CMS: Footer Links
+export const footerLinks = pgTable("footer_links", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  category: text("category").notNull(), // "Solutions", "Partners", "Company", "Support"
+  label: text("label").notNull(), // Display text
+  url: text("url").default("#").notNull(), // Link URL
+  sortOrder: integer("sort_order").default(0).notNull(),
+  active: boolean("active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertFooterLinkSchema = createInsertSchema(footerLinks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertFooterLink = z.infer<typeof insertFooterLinkSchema>;
+export type FooterLink = typeof footerLinks.$inferSelect;

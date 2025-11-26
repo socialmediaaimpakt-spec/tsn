@@ -27,6 +27,8 @@ import {
   type InsertStat,
   type BrandLogo,
   type InsertBrandLogo,
+  type FooterLink,
+  type InsertFooterLink,
   users, 
   projects,
   passwordResets,
@@ -40,7 +42,8 @@ import {
   heroSlides,
   testimonials,
   stats,
-  brandLogos
+  brandLogos,
+  footerLinks
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, and } from "drizzle-orm";
@@ -139,6 +142,13 @@ export interface IStorage {
   createBrandLogo(logo: InsertBrandLogo): Promise<BrandLogo>;
   updateBrandLogo(id: string, logo: Partial<InsertBrandLogo>): Promise<BrandLogo>;
   deleteBrandLogo(id: string): Promise<void>;
+  
+  // CMS: Footer Links
+  getFooterLinks(activeOnly?: boolean, category?: string): Promise<FooterLink[]>;
+  getFooterLink(id: string): Promise<FooterLink | undefined>;
+  createFooterLink(link: InsertFooterLink): Promise<FooterLink>;
+  updateFooterLink(id: string, link: Partial<InsertFooterLink>): Promise<FooterLink>;
+  deleteFooterLink(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -577,6 +587,45 @@ export class DatabaseStorage implements IStorage {
   
   async deleteBrandLogo(id: string): Promise<void> {
     await db.delete(brandLogos).where(eq(brandLogos.id, id));
+  }
+  
+  // CMS: Footer Links
+  async getFooterLinks(activeOnly = false, category?: string): Promise<FooterLink[]> {
+    if (activeOnly && category) {
+      return await db.select().from(footerLinks)
+        .where(and(eq(footerLinks.active, true), eq(footerLinks.category, category)))
+        .orderBy(asc(footerLinks.sortOrder));
+    }
+    if (activeOnly) {
+      return await db.select().from(footerLinks).where(eq(footerLinks.active, true)).orderBy(asc(footerLinks.sortOrder));
+    }
+    if (category) {
+      return await db.select().from(footerLinks).where(eq(footerLinks.category, category)).orderBy(asc(footerLinks.sortOrder));
+    }
+    return await db.select().from(footerLinks).orderBy(asc(footerLinks.sortOrder));
+  }
+  
+  async getFooterLink(id: string): Promise<FooterLink | undefined> {
+    const [link] = await db.select().from(footerLinks).where(eq(footerLinks.id, id));
+    return link || undefined;
+  }
+  
+  async createFooterLink(insertLink: InsertFooterLink): Promise<FooterLink> {
+    const [link] = await db.insert(footerLinks).values(insertLink).returning();
+    return link;
+  }
+  
+  async updateFooterLink(id: string, updateData: Partial<InsertFooterLink>): Promise<FooterLink> {
+    const [link] = await db
+      .update(footerLinks)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(footerLinks.id, id))
+      .returning();
+    return link;
+  }
+  
+  async deleteFooterLink(id: string): Promise<void> {
+    await db.delete(footerLinks).where(eq(footerLinks.id, id));
   }
 }
 
