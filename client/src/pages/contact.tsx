@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { MapPin, Mail, Phone, MessageCircle, Clock, Building2, Globe, Send, CheckCircle2 } from "lucide-react";
+import { MapPin, Mail, Phone, MessageCircle, Clock, Globe, Send, CheckCircle2 } from "lucide-react";
 import { SiWhatsapp } from "react-icons/si";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -406,25 +406,7 @@ export default function Contact() {
       {/* Additional Info */}
       <section className="pb-20 px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-6">
-            {/* Trade Program */}
-            <Card className="glass-card p-6 border-border/30">
-              <div className="flex items-center gap-3 mb-4">
-                <Building2 className="w-5 h-5 text-primary" />
-                <h3 className="text-base font-medium text-foreground" data-testid="text-trade-title">Trade Program</h3>
-              </div>
-              <p className="text-sm text-muted-foreground mb-3" data-testid="text-trade-description">
-                Interior designers and architects enjoy exclusive pricing, dedicated support, and early access to new products.
-              </p>
-              <a 
-                href="/moodboard" 
-                className="text-primary text-sm hover:underline"
-                data-testid="link-trade-program"
-              >
-                Learn more about our trade program →
-              </a>
-            </Card>
-
+          <div className="max-w-md">
             {/* Service Areas */}
             <Card className="glass-card p-6 border-border/30">
               <div className="flex items-center gap-3 mb-4">
