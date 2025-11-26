@@ -1447,6 +1447,22 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
   
+  // Get homepage section visibility settings
+  app.get("/api/site-settings/homepage", async (req, res) => {
+    try {
+      const showTestimonialsSetting = await storage.getSetting("show_testimonials");
+      const showFeaturedBrandsSetting = await storage.getSetting("show_featured_brands");
+      
+      res.json({
+        showTestimonials: showTestimonialsSetting?.value === "true",
+        showFeaturedBrands: showFeaturedBrandsSetting?.value === "true",
+      });
+    } catch (error: any) {
+      console.error("Error fetching homepage settings:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch homepage settings" });
+    }
+  });
+  
   // ============================================
   // Consultation Requests API Routes
   // ============================================

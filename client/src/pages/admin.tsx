@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles, FileDown, Settings, Mail, LayoutDashboard, LogOut } from "lucide-react";
 import GlassNavbar from "@/components/GlassNavbar";
@@ -2378,11 +2379,35 @@ interface SettingsPanelProps {
 function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: SettingsPanelProps) {
   const { toast } = useToast();
   const [initialized, setInitialized] = useState(false);
+  const [showTestimonials, setShowTestimonials] = useState(false);
+  const [showFeaturedBrands, setShowFeaturedBrands] = useState(false);
   
   // Fetch team notification emails setting
   const { data: teamEmailsSetting, isLoading } = useQuery<{ key: string; value: string } | null>({
     queryKey: ['/api/settings/team_notification_emails'],
   });
+  
+  // Fetch homepage section settings
+  const { data: testimonialsSetting } = useQuery<{ key: string; value: string } | null>({
+    queryKey: ['/api/settings/show_testimonials'],
+  });
+  
+  const { data: brandsSetting } = useQuery<{ key: string; value: string } | null>({
+    queryKey: ['/api/settings/show_featured_brands'],
+  });
+  
+  // Initialize homepage section toggles
+  useEffect(() => {
+    if (testimonialsSetting?.value !== undefined) {
+      setShowTestimonials(testimonialsSetting.value === "true");
+    }
+  }, [testimonialsSetting]);
+  
+  useEffect(() => {
+    if (brandsSetting?.value !== undefined) {
+      setShowFeaturedBrands(brandsSetting.value === "true");
+    }
+  }, [brandsSetting]);
   
   // Update local state when setting is loaded
   useEffect(() => {
@@ -2423,6 +2448,46 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
     },
   });
   
+  // Save homepage section toggle
+  const saveToggleMutation = useMutation({
+    mutationFn: async ({ key, value, description }: { key: string; value: string; description: string }) => {
+      return apiRequest('POST', '/api/settings', { key, value, description });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: [`/api/settings/${variables.key}`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/site-settings/homepage'] });
+      toast({
+        title: "Setting updated",
+        description: "Homepage section visibility has been updated.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error saving setting",
+        description: error.message || "Failed to save setting",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const handleToggleTestimonials = (checked: boolean) => {
+    setShowTestimonials(checked);
+    saveToggleMutation.mutate({
+      key: 'show_testimonials',
+      value: String(checked),
+      description: 'Show testimonials section on homepage',
+    });
+  };
+  
+  const handleToggleFeaturedBrands = (checked: boolean) => {
+    setShowFeaturedBrands(checked);
+    saveToggleMutation.mutate({
+      key: 'show_featured_brands',
+      value: String(checked),
+      description: 'Show featured brands section on homepage',
+    });
+  };
+  
   const handleAddEmail = () => {
     const email = newEmail.trim().toLowerCase();
     if (!email) return;
@@ -2461,6 +2526,50 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
   
   return (
     <div className="space-y-6">
+      {/* Homepage Section Visibility */}
+      <Card className="glass-premium border-border/40">
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <LayoutDashboard className="w-5 h-5 text-primary" />
+            <CardTitle className="text-xl font-light">Homepage Sections</CardTitle>
+          </div>
+          <CardDescription>
+            Control which optional sections are visible on the homepage. Enable these when you have content ready.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg border border-border/30">
+            <div className="space-y-0.5">
+              <Label className="text-base font-medium">Testimonials</Label>
+              <p className="text-sm text-muted-foreground">
+                Show client testimonials section on the homepage
+              </p>
+            </div>
+            <Switch
+              checked={showTestimonials}
+              onCheckedChange={handleToggleTestimonials}
+              disabled={saveToggleMutation.isPending}
+              data-testid="switch-show-testimonials"
+            />
+          </div>
+          
+          <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg border border-border/30">
+            <div className="space-y-0.5">
+              <Label className="text-base font-medium">Featured Brands</Label>
+              <p className="text-sm text-muted-foreground">
+                Show scrolling brand logos between Testimonials and CTA
+              </p>
+            </div>
+            <Switch
+              checked={showFeaturedBrands}
+              onCheckedChange={handleToggleFeaturedBrands}
+              disabled={saveToggleMutation.isPending}
+              data-testid="switch-show-brands"
+            />
+          </div>
+        </CardContent>
+      </Card>
+      
       {/* Team Notification Emails */}
       <Card className="glass-premium border-border/40">
         <CardHeader>
