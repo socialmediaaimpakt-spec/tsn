@@ -1196,6 +1196,62 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
   
+  // Admin endpoint: Resend moodboard email (regenerates PDF and sends email)
+  app.post("/api/moodboards/:id/resend-email", async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Get moodboard by ID
+      const moodboard = await storage.getMoodboard(id);
+      if (!moodboard) {
+        return res.status(404).json({ error: "Moodboard not found" });
+      }
+      
+      // Get product data from moodboard
+      let productData: any[] = [];
+      try {
+        productData = moodboard.productData ? JSON.parse(moodboard.productData as string) : [];
+      } catch (e) {
+        console.error("Failed to parse productData:", e);
+        productData = [];
+      }
+      
+      if (!Array.isArray(productData) || productData.length === 0) {
+        return res.status(400).json({ error: "Moodboard has no products" });
+      }
+      
+      // Product data already contains all necessary info including selectedImageIndex
+      const productsWithVariants = productData.map((product: any) => ({
+        ...product,
+        selectedImageIndex: product.selectedImageIndex || 0
+      }));
+      
+      // Get reply-to email from env
+      const replyToEmail = process.env.TRESCENT_REPLY_TO_EMAIL || 'info@trescentlifestyles.com';
+      
+      console.log(`🔄 Resending email for moodboard ${moodboard.id} to ${moodboard.userEmail}`);
+      
+      // Send the email with PDF
+      const emailResult = await sendMoodboardEmail({
+        moodboard,
+        products: productsWithVariants,
+        replyToEmail,
+        replyToName: 'Trescent Lifestyles Team',
+      });
+      
+      console.log(`✅ Email resent successfully for moodboard ${moodboard.id}`);
+      
+      res.json({ 
+        success: true, 
+        message: "Email sent successfully",
+        flipbookUrl: emailResult?.flipbookUrl || null
+      });
+    } catch (error: any) {
+      console.error("Error resending moodboard email:", error);
+      res.status(500).json({ error: error.message || "Failed to resend email" });
+    }
+  });
+
   // Note: GET/PATCH/DELETE endpoints for moodboards are intentionally not exposed to prevent PII exposure
   // AURA backend business intelligence platform accesses the database directly to:
   // - Process moodboards (generate PDFs, send emails with attachments)
