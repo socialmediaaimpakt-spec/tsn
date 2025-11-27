@@ -807,7 +807,62 @@ function generateMagazineHTML(
             border-radius: 12px;
             padding: 32px;
             max-width: 500px;
-            margin-top: 48px;
+            margin-top: 32px;
+          }
+          
+          /* Smart Home Subsystem Icons */
+          .subsystem-icons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+          }
+          
+          .subsystem-icon-box {
+            width: 70px;
+            height: 70px;
+            border: 1.5px solid rgba(0, 200, 255, 0.5);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 200, 255, 0.03);
+            transition: all 0.3s ease;
+          }
+          
+          .subsystem-icon-box.active {
+            border-color: rgba(0, 200, 255, 0.8);
+            background: rgba(0, 200, 255, 0.08);
+            box-shadow: 0 0 20px rgba(0, 200, 255, 0.15);
+          }
+          
+          .subsystem-icon-box svg {
+            width: 32px;
+            height: 32px;
+            stroke: #00C8FF;
+            stroke-width: 1.5;
+            fill: none;
+          }
+          
+          .subsystem-icon-box.active svg {
+            stroke-width: 2;
+          }
+          
+          /* Wave Pattern Backdrop */
+          .wave-backdrop {
+            position: absolute;
+            bottom: 60px;
+            left: 0;
+            right: 0;
+            height: 140px;
+            overflow: hidden;
+            pointer-events: none;
+          }
+          
+          .wave-backdrop svg {
+            width: 100%;
+            height: 100%;
           }
           
           .info-row {
@@ -1212,9 +1267,96 @@ function generateMagazineHTML(
       <body>
         <!-- Cover Page -->
         <div class="page cover-page" style="position: relative;">
+          <!-- Wave Backdrop -->
+          <div class="wave-backdrop">
+            <svg viewBox="0 0 800 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="waveGradient1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:rgba(0,200,255,0.0)"/>
+                  <stop offset="30%" style="stop-color:rgba(0,200,255,0.15)"/>
+                  <stop offset="70%" style="stop-color:rgba(0,200,255,0.15)"/>
+                  <stop offset="100%" style="stop-color:rgba(0,200,255,0.0)"/>
+                </linearGradient>
+                <linearGradient id="waveGradient2" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:rgba(0,200,255,0.0)"/>
+                  <stop offset="25%" style="stop-color:rgba(0,200,255,0.1)"/>
+                  <stop offset="75%" style="stop-color:rgba(0,200,255,0.1)"/>
+                  <stop offset="100%" style="stop-color:rgba(0,200,255,0.0)"/>
+                </linearGradient>
+                <linearGradient id="waveGradient3" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:rgba(0,200,255,0.0)"/>
+                  <stop offset="20%" style="stop-color:rgba(0,200,255,0.08)"/>
+                  <stop offset="80%" style="stop-color:rgba(0,200,255,0.08)"/>
+                  <stop offset="100%" style="stop-color:rgba(0,200,255,0.0)"/>
+                </linearGradient>
+              </defs>
+              <!-- Wave lines -->
+              <path d="M0,120 Q100,80 200,120 T400,120 T600,120 T800,120" stroke="url(#waveGradient1)" stroke-width="1.5" fill="none" opacity="0.8"/>
+              <path d="M0,100 Q100,140 200,100 T400,100 T600,100 T800,100" stroke="url(#waveGradient2)" stroke-width="1" fill="none" opacity="0.6"/>
+              <path d="M0,140 Q100,100 200,140 T400,140 T600,140 T800,140" stroke="url(#waveGradient2)" stroke-width="1" fill="none" opacity="0.5"/>
+              <path d="M0,80 Q100,120 200,80 T400,80 T600,80 T800,80" stroke="url(#waveGradient3)" stroke-width="0.8" fill="none" opacity="0.4"/>
+              <path d="M0,160 Q100,120 200,160 T400,160 T600,160 T800,160" stroke="url(#waveGradient3)" stroke-width="0.8" fill="none" opacity="0.3"/>
+              <path d="M0,60 Q100,100 200,60 T400,60 T600,60 T800,60" stroke="url(#waveGradient3)" stroke-width="0.5" fill="none" opacity="0.25"/>
+              <path d="M0,180 Q100,140 200,180 T400,180 T600,180 T800,180" stroke="url(#waveGradient3)" stroke-width="0.5" fill="none" opacity="0.2"/>
+            </svg>
+          </div>
+          
           <div class="magazine-title">TRESCENT</div>
           <div class="magazine-subtitle">Architectural Intelligence</div>
-          <div style="font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 200; color: #00C8FF; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 48px; opacity: 0.85;">— Moodboard —</div>
+          <div style="font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 200; color: #00C8FF; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 32px; opacity: 0.85;">— Moodboard —</div>
+          
+          <!-- Smart Home Subsystem Icons -->
+          <div class="subsystem-icons">
+            <!-- Lighting -->
+            <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('light')) ? 'active' : ''}">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 21h6M12 3a6 6 0 0 0-6 6c0 3 2 5 2 8h8c0-3 2-5 2-8a6 6 0 0 0-6-6z" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M10 17v1a2 2 0 0 0 4 0v-1" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <!-- Climate/HVAC -->
+            <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('climate') || c.toLowerCase().includes('hvac')) ? 'active' : ''}">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2v20M12 6l-2-2M12 6l2-2M12 10l-3-3M12 10l3-3M12 14l-3 3M12 14l3 3M12 18l-2 2M12 18l2 2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <!-- Audio -->
+            <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('audio') || c.toLowerCase().includes('sound')) ? 'active' : ''}">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <!-- Home Theater/Video -->
+            <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('theater') || c.toLowerCase().includes('video') || c.toLowerCase().includes('tv') || c.toLowerCase().includes('display')) ? 'active' : ''}">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="8" y1="21" x2="16" y2="21" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="12" y1="17" x2="12" y2="21" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <!-- Shades/Blinds -->
+            <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('shade') || c.toLowerCase().includes('blind') || c.toLowerCase().includes('window')) ? 'active' : ''}">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="18" height="18" rx="1" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="3" y1="9" x2="21" y2="9" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="3" y1="15" x2="21" y2="15" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="12" y1="15" x2="12" y2="21" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="12" cy="18" r="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <!-- Control/Automation -->
+            <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('control') || c.toLowerCase().includes('automation') || c.toLowerCase().includes('system')) ? 'active' : ''}">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="4" width="16" height="16" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="9" cy="9" r="1.5" fill="#00C8FF"/>
+                <circle cx="15" cy="9" r="1.5" fill="#00C8FF"/>
+                <circle cx="9" cy="15" r="1.5" fill="#00C8FF"/>
+                <circle cx="15" cy="15" r="1.5" fill="#00C8FF"/>
+              </svg>
+            </div>
+          </div>
+          
           <div class="cover-info">
             ${projectName ? `
               <div class="info-row" style="padding: 14px 0; border-bottom: 2px solid rgba(0, 200, 255, 0.3);">
