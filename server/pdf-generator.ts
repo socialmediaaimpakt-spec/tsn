@@ -811,24 +811,12 @@ function generateMagazineHTML(
           .cover-page {
             display: flex;
             flex-direction: column;
-            justify-content: flex-start;
+            justify-content: center;
             align-items: center;
             text-align: center;
             padding: 60px 50px;
             background: radial-gradient(circle at top right, rgba(0, 200, 255, 0.08) 0%, transparent 70%);
             page-break-after: always;
-          }
-          
-          .cover-top-spacer {
-            flex: 0 0 80px;
-          }
-          
-          .cover-bottom-group {
-            margin-top: auto;
-            margin-bottom: 100px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
           }
           
           .magazine-title {
@@ -1574,65 +1562,9 @@ function generateMagazineHTML(
             </svg>
           </div>
           
-          <div class="cover-top-spacer"></div>
-          
           <div class="magazine-title">TRESCENT</div>
           <div class="magazine-subtitle">Architectural Intelligence</div>
-          <div style="font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 200; color: #00C8FF; letter-spacing: 5px; text-transform: uppercase; opacity: 0.85;">— Moodboard —</div>
-          
-          <!-- Icons + Project Info grouped together -->
-          <div class="cover-bottom-group">
-            <!-- Smart Home Subsystem Icons -->
-            <div class="subsystem-icons" style="margin-top: 0; margin-bottom: 20px;">
-            <!-- Lighting -->
-            <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('light')) ? 'active' : ''}">
-              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path d="M9 21h6M12 3a6 6 0 0 0-6 6c0 3 2 5 2 8h8c0-3 2-5 2-8a6 6 0 0 0-6-6z" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M10 17v1a2 2 0 0 0 4 0v-1" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <!-- Climate/HVAC -->
-            <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('climate') || c.toLowerCase().includes('hvac')) ? 'active' : ''}">
-              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2v20M12 6l-2-2M12 6l2-2M12 10l-3-3M12 10l3-3M12 14l-3 3M12 14l3 3M12 18l-2 2M12 18l2 2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <!-- Audio -->
-            <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('audio') || c.toLowerCase().includes('sound')) ? 'active' : ''}">
-              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <!-- Home Theater/Video -->
-            <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('theater') || c.toLowerCase().includes('video') || c.toLowerCase().includes('tv') || c.toLowerCase().includes('display')) ? 'active' : ''}">
-              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <line x1="8" y1="21" x2="16" y2="21" stroke-linecap="round" stroke-linejoin="round"/>
-                <line x1="12" y1="17" x2="12" y2="21" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <!-- Shades/Blinds -->
-            <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('shade') || c.toLowerCase().includes('blind') || c.toLowerCase().includes('window')) ? 'active' : ''}">
-              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <rect x="3" y="3" width="18" height="18" rx="1" stroke-linecap="round" stroke-linejoin="round"/>
-                <line x1="3" y1="9" x2="21" y2="9" stroke-linecap="round" stroke-linejoin="round"/>
-                <line x1="3" y1="15" x2="21" y2="15" stroke-linecap="round" stroke-linejoin="round"/>
-                <line x1="12" y1="15" x2="12" y2="21" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="12" cy="18" r="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <!-- Control/Automation -->
-            <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('control') || c.toLowerCase().includes('automation') || c.toLowerCase().includes('system')) ? 'active' : ''}">
-              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <rect x="4" y="4" width="16" height="16" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="9" cy="9" r="1.5" fill="#00C8FF"/>
-                <circle cx="15" cy="9" r="1.5" fill="#00C8FF"/>
-                <circle cx="9" cy="15" r="1.5" fill="#00C8FF"/>
-                <circle cx="15" cy="15" r="1.5" fill="#00C8FF"/>
-              </svg>
-            </div>
-          </div>
+          <div style="font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 200; color: #00C8FF; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 48px; opacity: 0.85;">— Moodboard —</div>
           
           <div class="cover-info">
             ${projectName ? `
@@ -1664,7 +1596,6 @@ function generateMagazineHTML(
               <span class="info-value">${formatDate()}</span>
             </div>
           </div>
-          </div><!-- End cover-bottom-group -->
           
           <!-- Cover Page Footer -->
           <div class="cover-footer">
