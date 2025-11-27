@@ -17,6 +17,7 @@ interface PDFGeneratorOptions {
   projectLocation?: string;
   layoutStyle?: 'standard' | 'magazine';
   shareToken?: string; // Optional: if provided, saves PDF with this token for flipbook access
+  primaryInterests?: string[]; // Areas of interest selected by the user
 }
 
 async function imageToDataUri(imagePath: string): Promise<string> {
@@ -78,7 +79,7 @@ async function imageToDataUri(imagePath: string): Promise<string> {
 }
 
 export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promise<string> {
-  const { products, userName, userEmail, clientName, projectName, projectLocation, layoutStyle = 'standard', shareToken } = options;
+  const { products, userName, userEmail, clientName, projectName, projectLocation, layoutStyle = 'standard', shareToken, primaryInterests = [] } = options;
 
   // Convert all product images to data URIs
   // Note: Frontend flattens variant images before sending, so images array contains all variants
@@ -116,7 +117,7 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
   );
 
   const html = layoutStyle === 'magazine' 
-    ? generateMagazineHTML(productsWithDataUris, userName, userEmail, clientName, projectName, projectLocation)
+    ? generateMagazineHTML(productsWithDataUris, userName, userEmail, clientName, projectName, projectLocation, primaryInterests)
     : generateMoodboardHTML(productsWithDataUris, userName, userEmail, clientName, projectName, projectLocation);
 
   // Standard Puppeteer configuration - works on any Node host
@@ -677,7 +678,8 @@ function generateMagazineHTML(
   userEmail?: string,
   clientName?: string,
   projectName?: string,
-  projectLocation?: string
+  projectLocation?: string,
+  primaryInterests: string[] = []
 ): string {
   const productsByCategory = products.reduce((acc, product) => {
     if (!acc[product.category]) {
@@ -733,6 +735,41 @@ function generateMagazineHTML(
     });
     return { productPage, lifestylePages };
   });
+
+  // Pre-generate systems of interest HTML for closing page
+  const systemOrder = [
+    { key: 'Lighting Control', display: 'Lighting Control' },
+    { key: 'Shading', display: 'Motorised Shades & Curtains' },
+    { key: 'Climate Control', display: 'Climate Control' },
+    { key: 'Audio Systems', display: 'Whole House Audio' },
+    { key: 'Home Theater', display: 'Home Theater' },
+    { key: 'Security', display: 'Security' },
+    { key: 'Complete Automation', display: 'Integrated Home Automation' },
+    { key: 'Outdoor Integration', display: 'Outdoor Integration' }
+  ];
+  
+  const systemIconMap: Record<string, string> = {
+    'Lighting Control': '<path d="M9 21h6M12 3a6 6 0 0 0-6 6c0 3 2 5 2 8h8c0-3 2-5 2-8a6 6 0 0 0-6-6z" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 17v1a2 2 0 0 0 4 0v-1" stroke-linecap="round" stroke-linejoin="round"/>',
+    'Shading': '<rect x="3" y="3" width="18" height="18" rx="1" stroke-linecap="round" stroke-linejoin="round"/><line x1="3" y1="9" x2="21" y2="9" stroke-linecap="round" stroke-linejoin="round"/><line x1="3" y1="15" x2="21" y2="15" stroke-linecap="round" stroke-linejoin="round"/>',
+    'Climate Control': '<path d="M12 2v20M12 6l-2-2M12 6l2-2M12 10l-3-3M12 10l3-3M12 14l-3 3M12 14l3 3M12 18l-2 2M12 18l2 2" stroke-linecap="round" stroke-linejoin="round"/>',
+    'Audio Systems': '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" stroke-linecap="round" stroke-linejoin="round"/>',
+    'Home Theater': '<rect x="2" y="3" width="20" height="14" rx="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="8" y1="21" x2="16" y2="21" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="17" x2="12" y2="21" stroke-linecap="round" stroke-linejoin="round"/>',
+    'Security': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/>',
+    'Complete Automation': '<rect x="4" y="4" width="16" height="16" rx="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.5" fill="#00C8FF"/><circle cx="15" cy="9" r="1.5" fill="#00C8FF"/><circle cx="9" cy="15" r="1.5" fill="#00C8FF"/><circle cx="15" cy="15" r="1.5" fill="#00C8FF"/>',
+    'Outdoor Integration': '<circle cx="12" cy="12" r="5" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="1" x2="12" y2="3" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="21" x2="12" y2="23" stroke-linecap="round" stroke-linejoin="round"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke-linecap="round" stroke-linejoin="round"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke-linecap="round" stroke-linejoin="round"/><line x1="1" y1="12" x2="3" y2="12" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="23" y2="12" stroke-linecap="round" stroke-linejoin="round"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke-linecap="round" stroke-linejoin="round"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  
+  const selectedSystems = systemOrder.filter(sys => primaryInterests.includes(sys.key));
+  const systemsHtml = selectedSystems.map(sys => `
+    <div class="system-card">
+      <div class="system-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${systemIconMap[sys.key] || ''}</svg>
+      </div>
+      <div>
+        <div class="system-name">${sys.display}</div>
+      </div>
+    </div>
+  `).join('');
 
   return `
     <!DOCTYPE html>
@@ -807,7 +844,7 @@ function generateMagazineHTML(
             border-radius: 12px;
             padding: 32px;
             max-width: 500px;
-            margin-top: 32px;
+            margin-top: 0;
           }
           
           /* Smart Home Subsystem Icons */
@@ -815,7 +852,8 @@ function generateMagazineHTML(
             display: flex;
             justify-content: center;
             gap: 20px;
-            margin-top: 40px;
+            margin-top: 60px;
+            margin-bottom: 24px;
             flex-wrap: wrap;
           }
           
@@ -1815,38 +1853,7 @@ function generateMagazineHTML(
           
           <div class="systems-section">
             <div class="systems-grid">
-              ${categories.map(category => {
-                const count = productsByCategory[category].length;
-                const iconMap: Record<string, string> = {
-                  'lighting': '<path d="M9 21h6M12 3a6 6 0 0 0-6 6c0 3 2 5 2 8h8c0-3 2-5 2-8a6 6 0 0 0-6-6z" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 17v1a2 2 0 0 0 4 0v-1" stroke-linecap="round" stroke-linejoin="round"/>',
-                  'audio': '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" stroke-linecap="round" stroke-linejoin="round"/>',
-                  'theater': '<rect x="2" y="3" width="20" height="14" rx="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="8" y1="21" x2="16" y2="21" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="17" x2="12" y2="21" stroke-linecap="round" stroke-linejoin="round"/>',
-                  'climate': '<path d="M12 2v20M12 6l-2-2M12 6l2-2M12 10l-3-3M12 10l3-3M12 14l-3 3M12 14l3 3M12 18l-2 2M12 18l2 2" stroke-linecap="round" stroke-linejoin="round"/>',
-                  'shade': '<rect x="3" y="3" width="18" height="18" rx="1" stroke-linecap="round" stroke-linejoin="round"/><line x1="3" y1="9" x2="21" y2="9" stroke-linecap="round" stroke-linejoin="round"/><line x1="3" y1="15" x2="21" y2="15" stroke-linecap="round" stroke-linejoin="round"/>',
-                  'control': '<rect x="4" y="4" width="16" height="16" rx="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.5" fill="#00C8FF"/><circle cx="15" cy="9" r="1.5" fill="#00C8FF"/><circle cx="9" cy="15" r="1.5" fill="#00C8FF"/><circle cx="15" cy="15" r="1.5" fill="#00C8FF"/>',
-                  'default': '<circle cx="12" cy="12" r="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6v6l4 2" stroke-linecap="round" stroke-linejoin="round"/>'
-                };
-                const catLower = category.toLowerCase();
-                let icon = iconMap['default'];
-                if (catLower.includes('light')) icon = iconMap['lighting'];
-                else if (catLower.includes('audio') || catLower.includes('sound')) icon = iconMap['audio'];
-                else if (catLower.includes('theater') || catLower.includes('video') || catLower.includes('tv') || catLower.includes('display')) icon = iconMap['theater'];
-                else if (catLower.includes('climate') || catLower.includes('hvac')) icon = iconMap['climate'];
-                else if (catLower.includes('shade') || catLower.includes('blind')) icon = iconMap['shade'];
-                else if (catLower.includes('control') || catLower.includes('automation')) icon = iconMap['control'];
-                
-                return `
-                  <div class="system-card">
-                    <div class="system-icon">
-                      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${icon}</svg>
-                    </div>
-                    <div>
-                      <div class="system-name">${category}</div>
-                      <div class="system-count">${count} product${count !== 1 ? 's' : ''} selected</div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
+              ${systemsHtml}
             </div>
           </div>
           

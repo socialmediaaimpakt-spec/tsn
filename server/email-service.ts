@@ -33,6 +33,7 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
     projectLocation: moodboard.projectLocation || undefined,
     layoutStyle: 'magazine',
     shareToken: moodboard.shareToken || undefined,
+    primaryInterests: moodboard.primaryInterests || [],
   });
 
   if (!fs.existsSync(pdfFilepath)) {
