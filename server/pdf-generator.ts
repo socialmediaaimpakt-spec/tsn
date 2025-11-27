@@ -811,12 +811,24 @@ function generateMagazineHTML(
           .cover-page {
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: center;
             text-align: center;
             padding: 60px 50px;
             background: radial-gradient(circle at top right, rgba(0, 200, 255, 0.08) 0%, transparent 70%);
             page-break-after: always;
+          }
+          
+          .cover-top-spacer {
+            flex: 0 0 80px;
+          }
+          
+          .cover-bottom-group {
+            margin-top: auto;
+            margin-bottom: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
           }
           
           .magazine-title {
@@ -1186,7 +1198,7 @@ function generateMagazineHTML(
           .hero-image-container {
             width: 100%;
             height: 420px;
-            background: rgba(15, 23, 42, 0.3);
+            background: transparent;
             border-radius: 12px;
             overflow: hidden;
             margin-bottom: 20px;
@@ -1269,7 +1281,7 @@ function generateMagazineHTML(
           .grid-image-container {
             width: 100%;
             height: 320px;
-            background: rgba(15, 23, 42, 0.3);
+            background: transparent;
             position: relative;
           }
           
@@ -1562,12 +1574,16 @@ function generateMagazineHTML(
             </svg>
           </div>
           
+          <div class="cover-top-spacer"></div>
+          
           <div class="magazine-title">TRESCENT</div>
           <div class="magazine-subtitle">Architectural Intelligence</div>
-          <div style="font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 200; color: #00C8FF; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 32px; opacity: 0.85;">— Moodboard —</div>
+          <div style="font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 200; color: #00C8FF; letter-spacing: 5px; text-transform: uppercase; opacity: 0.85;">— Moodboard —</div>
           
-          <!-- Smart Home Subsystem Icons -->
-          <div class="subsystem-icons">
+          <!-- Icons + Project Info grouped together -->
+          <div class="cover-bottom-group">
+            <!-- Smart Home Subsystem Icons -->
+            <div class="subsystem-icons" style="margin-top: 0; margin-bottom: 20px;">
             <!-- Lighting -->
             <div class="subsystem-icon-box ${categories.some(c => c.toLowerCase().includes('light')) ? 'active' : ''}">
               <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -1648,6 +1664,7 @@ function generateMagazineHTML(
               <span class="info-value">${formatDate()}</span>
             </div>
           </div>
+          </div><!-- End cover-bottom-group -->
           
           <!-- Cover Page Footer -->
           <div class="cover-footer">
