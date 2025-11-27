@@ -704,7 +704,7 @@ function generateMagazineHTML(
     return `${day}/${month}/${year}`;
   };
 
-  // Pre-calculate total pages: 1 (cover) + product pages + lifestyle pages
+  // Pre-calculate total pages: 1 (cover) + product pages + lifestyle pages + 1 (closing)
   let lifestylePageCount = 0;
   categories.forEach(category => {
     const categoryProducts = productsByCategory[category];
@@ -714,7 +714,7 @@ function generateMagazineHTML(
       }
     });
   });
-  const totalPages = 1 + categories.length + lifestylePageCount;
+  const totalPages = 1 + categories.length + lifestylePageCount + 1; // +1 for closing page
   
   // Track page numbers for each category (product page + lifestyle pages)
   let pageTracker = 1; // Start after cover
@@ -863,6 +863,229 @@ function generateMagazineHTML(
           .wave-backdrop svg {
             width: 100%;
             height: 100%;
+          }
+          
+          /* Closing Page Styles */
+          .closing-page {
+            display: flex;
+            flex-direction: column;
+            padding: 50px;
+            background: radial-gradient(circle at bottom left, rgba(0, 200, 255, 0.06) 0%, transparent 60%);
+            position: relative;
+          }
+          
+          .closing-header {
+            text-align: center;
+            margin-bottom: 40px;
+          }
+          
+          .closing-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 28px;
+            font-weight: 300;
+            color: #00C8FF;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+          }
+          
+          .closing-subtitle {
+            font-size: 13px;
+            color: #64748B;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+          }
+          
+          .systems-section {
+            margin-bottom: 40px;
+          }
+          
+          .systems-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+          }
+          
+          .system-card {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(0, 200, 255, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+          }
+          
+          .system-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: rgba(0, 200, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+          }
+          
+          .system-icon svg {
+            width: 22px;
+            height: 22px;
+            stroke: #00C8FF;
+            stroke-width: 1.5;
+            fill: none;
+          }
+          
+          .system-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #E2E8F0;
+          }
+          
+          .system-count {
+            font-size: 11px;
+            color: #64748B;
+            margin-top: 2px;
+          }
+          
+          .about-section {
+            flex: 1;
+          }
+          
+          .about-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 30px;
+          }
+          
+          .about-left {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(0, 200, 255, 0.15);
+            border-radius: 14px;
+            padding: 28px;
+          }
+          
+          .about-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 22px;
+            font-weight: 300;
+            color: #E2E8F0;
+            margin-bottom: 16px;
+          }
+          
+          .about-text {
+            font-size: 12px;
+            color: #94A3B8;
+            line-height: 1.7;
+            margin-bottom: 20px;
+          }
+          
+          .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+          }
+          
+          .stat-item {
+            text-align: center;
+            padding: 16px 8px;
+            background: rgba(0, 200, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 200, 255, 0.1);
+          }
+          
+          .stat-value {
+            font-family: 'Poppins', sans-serif;
+            font-size: 24px;
+            font-weight: 300;
+            color: #00C8FF;
+          }
+          
+          .stat-label {
+            font-size: 10px;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+          }
+          
+          .about-right {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+          }
+          
+          .awards-box {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(0, 200, 255, 0.15);
+            border-radius: 14px;
+            padding: 22px;
+            flex: 1;
+          }
+          
+          .awards-title {
+            font-size: 13px;
+            color: #00C8FF;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+          }
+          
+          .award-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(100, 116, 139, 0.15);
+          }
+          
+          .award-item:last-child {
+            border-bottom: none;
+          }
+          
+          .award-icon {
+            width: 6px;
+            height: 6px;
+            background: #00C8FF;
+            border-radius: 50%;
+          }
+          
+          .award-text {
+            font-size: 11px;
+            color: #94A3B8;
+          }
+          
+          .contact-box {
+            background: linear-gradient(135deg, rgba(0, 200, 255, 0.08) 0%, rgba(15, 23, 42, 0.6) 100%);
+            border: 1px solid rgba(0, 200, 255, 0.25);
+            border-radius: 14px;
+            padding: 22px;
+          }
+          
+          .contact-title {
+            font-size: 13px;
+            color: #E2E8F0;
+            font-weight: 500;
+            margin-bottom: 14px;
+          }
+          
+          .contact-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+          }
+          
+          .contact-label {
+            font-size: 10px;
+            color: #64748B;
+            text-transform: uppercase;
+            width: 60px;
+          }
+          
+          .contact-value {
+            font-size: 11px;
+            color: #E2E8F0;
           }
           
           .info-row {
@@ -1582,6 +1805,133 @@ function generateMagazineHTML(
             ${lifestylePagesHtml}
           `;
         }).join('')}
+        
+        <!-- Closing Page -->
+        <div class="page closing-page">
+          <div class="closing-header">
+            <div class="closing-title">Your Smart Home Vision</div>
+            <div class="closing-subtitle">Systems of Interest</div>
+          </div>
+          
+          <div class="systems-section">
+            <div class="systems-grid">
+              ${categories.map(category => {
+                const count = productsByCategory[category].length;
+                const iconMap: Record<string, string> = {
+                  'lighting': '<path d="M9 21h6M12 3a6 6 0 0 0-6 6c0 3 2 5 2 8h8c0-3 2-5 2-8a6 6 0 0 0-6-6z" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 17v1a2 2 0 0 0 4 0v-1" stroke-linecap="round" stroke-linejoin="round"/>',
+                  'audio': '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" stroke-linecap="round" stroke-linejoin="round"/>',
+                  'theater': '<rect x="2" y="3" width="20" height="14" rx="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="8" y1="21" x2="16" y2="21" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="17" x2="12" y2="21" stroke-linecap="round" stroke-linejoin="round"/>',
+                  'climate': '<path d="M12 2v20M12 6l-2-2M12 6l2-2M12 10l-3-3M12 10l3-3M12 14l-3 3M12 14l3 3M12 18l-2 2M12 18l2 2" stroke-linecap="round" stroke-linejoin="round"/>',
+                  'shade': '<rect x="3" y="3" width="18" height="18" rx="1" stroke-linecap="round" stroke-linejoin="round"/><line x1="3" y1="9" x2="21" y2="9" stroke-linecap="round" stroke-linejoin="round"/><line x1="3" y1="15" x2="21" y2="15" stroke-linecap="round" stroke-linejoin="round"/>',
+                  'control': '<rect x="4" y="4" width="16" height="16" rx="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.5" fill="#00C8FF"/><circle cx="15" cy="9" r="1.5" fill="#00C8FF"/><circle cx="9" cy="15" r="1.5" fill="#00C8FF"/><circle cx="15" cy="15" r="1.5" fill="#00C8FF"/>',
+                  'default': '<circle cx="12" cy="12" r="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6v6l4 2" stroke-linecap="round" stroke-linejoin="round"/>'
+                };
+                const catLower = category.toLowerCase();
+                let icon = iconMap['default'];
+                if (catLower.includes('light')) icon = iconMap['lighting'];
+                else if (catLower.includes('audio') || catLower.includes('sound')) icon = iconMap['audio'];
+                else if (catLower.includes('theater') || catLower.includes('video') || catLower.includes('tv') || catLower.includes('display')) icon = iconMap['theater'];
+                else if (catLower.includes('climate') || catLower.includes('hvac')) icon = iconMap['climate'];
+                else if (catLower.includes('shade') || catLower.includes('blind')) icon = iconMap['shade'];
+                else if (catLower.includes('control') || catLower.includes('automation')) icon = iconMap['control'];
+                
+                return `
+                  <div class="system-card">
+                    <div class="system-icon">
+                      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${icon}</svg>
+                    </div>
+                    <div>
+                      <div class="system-name">${category}</div>
+                      <div class="system-count">${count} product${count !== 1 ? 's' : ''} selected</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          
+          <div class="about-section">
+            <div class="about-grid">
+              <div class="about-left">
+                <div class="about-title">About Trescent Lifestyles</div>
+                <div class="about-text">
+                  Founded in 2006 by visionary entrepreneur Harshul Parikh, Trescent Lifestyles has spent nearly two decades bringing world-class smart home experiences to India's most discerning residents.
+                </div>
+                <div class="about-text">
+                  Today, Trescent 2.0 represents our evolution from smart home installation to <span style="color: #00C8FF;">Architectural Intelligence</span> — where technology becomes an invisible extension of architecture itself.
+                </div>
+                <div class="stats-row">
+                  <div class="stat-item">
+                    <div class="stat-value">20+</div>
+                    <div class="stat-label">Years Experience</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-value">500+</div>
+                    <div class="stat-label">Projects Delivered</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-value">1,20,000</div>
+                    <div class="stat-label">Largest Install (sq ft)</div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="about-right">
+                <div class="awards-box">
+                  <div class="awards-title">Industry Recognition</div>
+                  <div class="award-item">
+                    <div class="award-icon"></div>
+                    <div class="award-text">Smart Home Expo Best Residential Award 2022</div>
+                  </div>
+                  <div class="award-item">
+                    <div class="award-icon"></div>
+                    <div class="award-text">Lutron West India Champion — 2 Consecutive Years</div>
+                  </div>
+                  <div class="award-item">
+                    <div class="award-icon"></div>
+                    <div class="award-text">#1 Home Theatre Install — What Hi-Fi Magazine</div>
+                  </div>
+                  <div class="award-item">
+                    <div class="award-icon"></div>
+                    <div class="award-text">Featured in Robb Report — 5 Consecutive Years</div>
+                  </div>
+                </div>
+                
+                <div class="contact-box">
+                  <div class="contact-title">Ready to Transform Your Space?</div>
+                  <div class="contact-row">
+                    <span class="contact-label">Email</span>
+                    <span class="contact-value">sales-team@trescent.in</span>
+                  </div>
+                  <div class="contact-row">
+                    <span class="contact-label">Phone</span>
+                    <span class="contact-value">+91-93723-45545</span>
+                  </div>
+                  <div class="contact-row">
+                    <span class="contact-label">Studio</span>
+                    <span class="contact-value">Experience Studio, Worli, Mumbai</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Footer -->
+          <div class="footer" style="position: absolute; bottom: 30px; left: 50px; right: 50px;">
+            <div class="footer-left">
+              <span>${formatDateFooter()}</span>
+            </div>
+            <div class="footer-center">
+              ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
+              <span>Page ${totalPages} of ${totalPages}</span>
+            </div>
+            <div class="footer-right">
+              <span>Trescent Lifestyles</span>
+              <span style="color: #475569;">•</span>
+              <span style="color: #00C8FF;">Powered by AURA</span>
+            </div>
+          </div>
+        </div>
       </body>
     </html>
   `;
