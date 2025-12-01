@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Loader2, FileText, Mail, CheckCircle, ExternalLink } from "lucide-react";
+import { Loader2, FileText, Mail, CheckCircle } from "lucide-react";
 
 interface CompanyProfileModalProps {
   open: boolean;
@@ -20,7 +20,6 @@ export default function CompanyProfileModal({ open, onOpenChange }: CompanyProfi
   const [company, setCompany] = useState("");
   const [phone, setPhone] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [flipbookUrl, setFlipbookUrl] = useState("");
 
   const resetForm = () => {
     setName("");
@@ -28,7 +27,6 @@ export default function CompanyProfileModal({ open, onOpenChange }: CompanyProfi
     setCompany("");
     setPhone("");
     setIsSubmitted(false);
-    setFlipbookUrl("");
   };
 
   const handleClose = (open: boolean) => {
@@ -43,11 +41,8 @@ export default function CompanyProfileModal({ open, onOpenChange }: CompanyProfi
       const response = await apiRequest("POST", "/api/company-profile/request", data);
       return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       setIsSubmitted(true);
-      if (data.flipbookUrl) {
-        setFlipbookUrl(data.flipbookUrl);
-      }
       toast({
         title: "Company Profile Sent",
         description: "Check your email for the company profile with flipbook link.",
@@ -202,18 +197,6 @@ export default function CompanyProfileModal({ open, onOpenChange }: CompanyProfi
               </p>
             </div>
             
-            {flipbookUrl && (
-              <Button
-                variant="outline"
-                data-testid="button-open-flipbook"
-                onClick={() => window.open(flipbookUrl, "_blank")}
-                className="mt-4"
-              >
-                <ExternalLink className="mr-2 h-4 w-4" />
-                View Flipbook Now
-              </Button>
-            )}
-
             <Button
               variant="ghost"
               data-testid="button-close-modal"
