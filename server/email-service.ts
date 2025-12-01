@@ -1455,6 +1455,7 @@ export async function sendCompanyProfileEmail(options: CompanyProfileEmailOption
     {
       filename: pdfFilename,
       content: pdfBase64,
+      content_type: 'application/pdf',
     },
   ];
   
@@ -1528,16 +1529,28 @@ function generateCompanyProfileEmailHTML(name: string, company: string | undefin
                 From pioneering smart home integration in India to partnering with the world's most prestigious brands, our journey represents a commitment to creating living spaces where technology becomes invisible and experiences become extraordinary.
               </p>
               
+              <!-- PDF Attachment Notice - Prominent -->
+              <div style="margin: 24px 0; padding: 20px; background: linear-gradient(135deg, #1a2744 0%, #0f172a 100%); border: 2px solid #00C8FF; border-radius: 12px; text-align: center;">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="text-align: center;">
+                      <div style="display: inline-block; width: 48px; height: 48px; background: rgba(0, 200, 255, 0.15); border-radius: 12px; line-height: 48px; margin-bottom: 12px;">
+                        <span style="font-size: 24px;">📎</span>
+                      </div>
+                      <p style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600; color: #E2E8F0;">PDF Attached Below</p>
+                      <p style="margin: 0; font-size: 13px; color: #94A3B8;">Trescent-Company-Profile.pdf • Scroll down to view attachment</p>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+              
               <!-- Flipbook Button -->
               <div style="text-align: center; margin: 32px 0;">
                 <a href="${flipbookUrl}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 16px 40px; box-shadow: 0 8px 25px rgba(0, 200, 255, 0.35); color: #0A1120; text-decoration: none; font-weight: 600; font-size: 15px; letter-spacing: 0.5px;">
                   View Interactive Magazine
                 </a>
+                <p style="margin: 12px 0 0 0; font-size: 12px; color: #64748B;">Best viewing experience with page-turning animation</p>
               </div>
-              
-              <p style="margin: 24px 0 8px; font-size: 14px; color: #64748B; text-align: center;">
-                Or download the PDF attached to this email
-              </p>
               
               <!-- Highlights -->
               <div style="margin: 32px 0; padding: 24px; background: rgba(0, 200, 255, 0.05); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px;">
