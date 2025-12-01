@@ -1895,7 +1895,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Current version - increment this when making changes to force regeneration
-export const COMPANY_PROFILE_VERSION = 'v5';
+export const COMPANY_PROFILE_VERSION = 'v6';
 
 export async function generateCompanyProfilePDF(forceRegenerate: boolean = false): Promise<string> {
   const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
@@ -2068,15 +2068,14 @@ function generateCompanyProfileHTML(): string {
           }
           
           /* Cover Page Styles */
-          .cover-page {
+          .cover-page .page-content {
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            height: 297mm;
-            padding: 60px 50px;
-            padding-bottom: 70px;
+            height: calc(297mm - 120px);
+            padding-top: 10px;
           }
           
           .cover-badge {
