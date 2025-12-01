@@ -1895,7 +1895,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Current version - increment this when making changes to force regeneration
-export const COMPANY_PROFILE_VERSION = 'v3';
+export const COMPANY_PROFILE_VERSION = 'v4';
 
 export async function generateCompanyProfilePDF(forceRegenerate: boolean = false): Promise<string> {
   const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
@@ -1957,6 +1957,7 @@ export async function generateCompanyProfilePDF(forceRegenerate: boolean = false
 }
 
 function generateCompanyProfileHTML(): string {
+  const version = COMPANY_PROFILE_VERSION;
   const milestones = [
     { year: "2006", title: "Foundation", description: "Trescent Lifestyles founded by Harshul Parikh with a vision to redefine luxury living" },
     { year: "2010", title: "Steinway Lyngdorf", description: "Brought Steinway Lyngdorf to India, becoming exclusive distributor for 10+ years" },
@@ -2485,7 +2486,7 @@ function generateCompanyProfileHTML(): string {
           </div>
           
           <div class="footer">
-            <span>${formatDate()}</span>
+            <span>${formatDate()} • ${version}</span>
             <span class="footer-accent">www.trescent.com</span>
           </div>
           </div>
@@ -2554,7 +2555,7 @@ function generateCompanyProfileHTML(): string {
             <div class="footer-center">
               <span>Page 2</span>
             </div>
-            <span>Trescent Lifestyles • <span class="footer-accent">Powered by AURA</span></span>
+            <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
           </div>
           </div>
         </div>
@@ -2600,7 +2601,7 @@ function generateCompanyProfileHTML(): string {
             <div class="footer-center">
               <span>Page 3</span>
             </div>
-            <span>Trescent Lifestyles • <span class="footer-accent">Powered by AURA</span></span>
+            <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
           </div>
           </div>
         </div>
@@ -2690,7 +2691,7 @@ function generateCompanyProfileHTML(): string {
             <div class="footer-center">
               <span>Page 4</span>
             </div>
-            <span>Trescent Lifestyles • <span class="footer-accent">Powered by AURA</span></span>
+            <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
           </div>
           </div>
         </div>
