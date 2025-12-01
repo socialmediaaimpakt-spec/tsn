@@ -1506,7 +1506,8 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
           if (!baseUrl) {
             console.warn('⚠️ No public URL available for Heyzine - skipping flipbook creation');
           } else {
-            const pdfPublicUrl = `${baseUrl}/api/company-profile/view`;
+            // Add version parameter to bust Heyzine's cache when PDF content changes
+            const pdfPublicUrl = `${baseUrl}/api/company-profile/view?v=${COMPANY_PROFILE_VERSION}`;
           
             console.log(`📚 Creating Heyzine flipbook for: ${pdfPublicUrl}`);
           

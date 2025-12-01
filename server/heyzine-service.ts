@@ -130,8 +130,10 @@ async function pollForCompletion(apiUrl: string, maxAttempts = 30, delayMs = 200
   return { success: false, error: 'Conversion timeout - flipbook may still be processing' };
 }
 
-export function getPublicPdfUrl(shareToken: string, baseUrl?: string): string {
+export function getPublicPdfUrl(shareToken: string, baseUrl?: string, version?: string): string {
   // Use APP_URL for production, fallback to Replit URL for dev, or localhost
   const base = baseUrl || process.env.APP_URL || process.env.REPLIT_URL || 'http://localhost:5000';
-  return `${base}/api/pdf/${shareToken}`;
+  // Add version parameter to bust Heyzine cache when PDF content changes
+  const versionParam = version ? `?v=${version}` : '';
+  return `${base}/api/pdf/${shareToken}${versionParam}`;
 }
