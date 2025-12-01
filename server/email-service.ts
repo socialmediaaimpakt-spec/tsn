@@ -1451,12 +1451,15 @@ export async function sendCompanyProfileEmail(options: CompanyProfileEmailOption
   const subject = `Your Trescent Company Profile - 20 Years of Architectural Intelligence`;
   const htmlContent = generateCompanyProfileEmailHTML(name, company, flipbookUrl);
   
+  // Log PDF attachment details for debugging
+  const pdfSizeBytes = Buffer.from(pdfBase64, 'base64').length;
+  console.log(`[Company Profile Email] PDF size: ${(pdfSizeBytes / 1024).toFixed(1)}KB, base64 length: ${pdfBase64.length}`);
+  
   const pdfFilename = `Trescent-Company-Profile.pdf`;
   const attachments = [
     {
       filename: pdfFilename,
       content: pdfBase64,
-      content_type: 'application/pdf',
     },
   ];
   
