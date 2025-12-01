@@ -2029,7 +2029,6 @@ function generateCompanyProfileHTML(): string {
             text-align: center;
             min-height: 297mm;
             padding: 60px 50px;
-            background: radial-gradient(circle at top right, rgba(0, 200, 255, 0.08) 0%, transparent 70%);
           }
           
           .cover-badge {
@@ -2151,11 +2150,11 @@ function generateCompanyProfileHTML(): string {
           }
           
           .achievement-box {
-            background: rgba(0, 200, 255, 0.05);
-            border: 1px solid rgba(0, 200, 255, 0.15);
+            background: rgba(12, 22, 42, 0.8);
             border-radius: 12px;
             padding: 16px;
             margin-bottom: 12px;
+            box-shadow: inset 0 0 0 1px rgba(0, 200, 255, 0.12);
           }
           
           .achievement-title {
@@ -2320,11 +2319,11 @@ function generateCompanyProfileHTML(): string {
           }
           
           .vision-box {
-            background: linear-gradient(135deg, rgba(0, 200, 255, 0.08) 0%, rgba(0, 200, 255, 0.02) 100%);
-            border: 1px solid rgba(0, 200, 255, 0.2);
+            background: rgba(12, 22, 42, 0.85);
             border-radius: 20px;
             padding: 40px;
             text-align: center;
+            box-shadow: inset 0 0 0 1px rgba(0, 200, 255, 0.15);
           }
           
           .vision-title {
@@ -2350,25 +2349,13 @@ function generateCompanyProfileHTML(): string {
           }
           
           .contact-section {
-            background: linear-gradient(135deg, rgba(0, 200, 255, 0.08) 0%, rgba(0, 150, 200, 0.04) 50%, rgba(0, 100, 150, 0.06) 100%);
-            border: 1px solid rgba(0, 200, 255, 0.25);
+            background: rgba(12, 22, 42, 0.9);
             border-radius: 16px;
             padding: 20px;
             margin-top: auto;
-            position: relative;
-            overflow: hidden;
+            box-shadow: inset 0 0 0 1px rgba(0, 200, 255, 0.2), inset 0 1px 0 0 rgba(0, 200, 255, 0.3);
             page-break-inside: avoid;
             break-inside: avoid;
-          }
-          
-          .contact-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: linear-gradient(90deg, transparent 0%, rgba(0, 200, 255, 0.5) 50%, transparent 100%);
           }
           
           .contact-title {
