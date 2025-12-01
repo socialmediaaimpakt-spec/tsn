@@ -2457,7 +2457,7 @@ function generateCompanyProfileHTML(): string {
         </div>
         
         <!-- Page 2: The Journey -->
-        <div class="page">
+        <div class="page" style="background: linear-gradient(135deg, rgba(0, 200, 255, 0.03) 0%, rgba(10, 17, 32, 0.95) 30%, rgba(15, 25, 45, 0.9) 70%, rgba(0, 150, 200, 0.05) 100%);">
           <div class="section-subtitle">OUR STORY</div>
           <div class="section-title">The Journey</div>
           
@@ -2521,7 +2521,7 @@ function generateCompanyProfileHTML(): string {
         </div>
         
         <!-- Page 3: Awards & Press -->
-        <div class="page">
+        <div class="page" style="background: linear-gradient(225deg, rgba(0, 200, 255, 0.04) 0%, rgba(10, 17, 32, 0.95) 25%, rgba(15, 25, 45, 0.9) 75%, rgba(0, 150, 200, 0.06) 100%);">
           <div class="section-subtitle">INDUSTRY RECOGNITION</div>
           <div class="section-title">Awards & Accolades</div>
           
