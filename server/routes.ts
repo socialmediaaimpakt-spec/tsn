@@ -1467,17 +1467,18 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         source: 'about_page',
       });
       
-      // Generate or get cached company profile PDF
-      const { generateCompanyProfilePDF } = await import("./pdf-generator");
+      // Generate or get cached company profile PDF (with versioning)
+      const { generateCompanyProfilePDF, COMPANY_PROFILE_VERSION } = await import("./pdf-generator");
       const pdfPath = await generateCompanyProfilePDF();
       
       // Read PDF as base64
       const pdfBuffer = fs.readFileSync(pdfPath);
       const pdfBase64 = pdfBuffer.toString('base64');
       
-      // Get or create Heyzine flipbook URL (persistent)
+      // Get or create Heyzine flipbook URL (versioned cache)
+      const flipbookCacheKey = `company_profile_flipbook_url_${COMPANY_PROFILE_VERSION}`;
       let flipbookUrl = '';
-      const cachedFlipbookSetting = await storage.getSetting('company_profile_flipbook_url');
+      const cachedFlipbookSetting = await storage.getSetting(flipbookCacheKey);
       
       if (cachedFlipbookSetting && cachedFlipbookSetting.value) {
         // Use cached flipbook URL
@@ -1513,13 +1514,13 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
           
             if (heyzineResult.success && heyzineResult.flipbookUrl) {
               flipbookUrl = heyzineResult.flipbookUrl;
-              // Cache the flipbook URL
+              // Cache the versioned flipbook URL
               await storage.upsertSetting(
-                'company_profile_flipbook_url',
+                flipbookCacheKey,
                 flipbookUrl,
-                'Heyzine flipbook URL for company profile PDF (regenerate by deleting this setting)'
+                `Heyzine flipbook URL for company profile PDF ${COMPANY_PROFILE_VERSION}`
               );
-              console.log(`✅ Heyzine flipbook created and cached: ${flipbookUrl}`);
+              console.log(`✅ Heyzine flipbook created and cached (${COMPANY_PROFILE_VERSION}): ${flipbookUrl}`);
             } else {
               console.warn(`⚠️ Heyzine conversion failed: ${heyzineResult.error}`);
             }

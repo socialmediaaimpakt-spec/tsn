@@ -1893,8 +1893,27 @@ function generateMagazineHTML(
   `;
 }
 
-// Company Profile PDF Generator
-export async function generateCompanyProfilePDF(): Promise<string> {
+// Company Profile PDF Generator with versioning
+// Current version - increment this when making changes to force regeneration
+export const COMPANY_PROFILE_VERSION = 'v2';
+
+export async function generateCompanyProfilePDF(forceRegenerate: boolean = false): Promise<string> {
+  const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
+  if (!fs.existsSync(pdfDir)) {
+    fs.mkdirSync(pdfDir, { recursive: true });
+  }
+
+  // Use versioned filename
+  const filename = `trescent-company-profile-${COMPANY_PROFILE_VERSION}.pdf`;
+  const filepath = path.join(pdfDir, filename);
+
+  // Check if versioned PDF already exists (skip regeneration unless forced)
+  if (!forceRegenerate && fs.existsSync(filepath)) {
+    console.log(`[Company Profile] Using cached PDF: ${filename}`);
+    return filepath;
+  }
+
+  console.log(`[Company Profile] Generating new PDF: ${filename}`);
   const html = generateCompanyProfileHTML();
 
   const browser = await puppeteer.launch({
@@ -1917,14 +1936,6 @@ export async function generateCompanyProfilePDF(): Promise<string> {
     // Additional wait to ensure fonts are rendered
     await new Promise(resolve => setTimeout(resolve, 1000));
 
-    const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
-    if (!fs.existsSync(pdfDir)) {
-      fs.mkdirSync(pdfDir, { recursive: true });
-    }
-
-    const filename = `trescent-company-profile.pdf`;
-    const filepath = path.join(pdfDir, filename);
-
     await page.pdf({
       path: filepath,
       format: 'A4',
@@ -1938,6 +1949,7 @@ export async function generateCompanyProfilePDF(): Promise<string> {
       },
     });
 
+    console.log(`[Company Profile] PDF generated successfully: ${filename}`);
     return filepath;
   } finally {
     await browser.close();
