@@ -1015,7 +1015,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         return;
       }
 
-      const replyToEmail = process.env.TRESCENT_REPLY_TO_EMAIL || 'info@trescentlifestyles.com';
+      const replyToEmail = process.env.TRESCENT_REPLY_TO_EMAIL || 'info@trescent.com';
       let emailSuccess = false;
       let auraSuccess = false;
       let emailError: string | null = null;
@@ -1227,7 +1227,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       }));
       
       // Get reply-to email from env
-      const replyToEmail = process.env.TRESCENT_REPLY_TO_EMAIL || 'info@trescentlifestyles.com';
+      const replyToEmail = process.env.TRESCENT_REPLY_TO_EMAIL || 'info@trescent.com';
       
       console.log(`🔄 Resending email for moodboard ${moodboard.id} to ${moodboard.userEmail}`);
       
@@ -1765,7 +1765,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
             projectLocation: consultation.projectLocation,
             primaryInterests: consultation.primaryInterests,
           },
-          replyToEmail: process.env.TRESCENT_REPLY_TO_EMAIL || 'info@trescentlifestyles.com',
+          replyToEmail: process.env.TRESCENT_REPLY_TO_EMAIL || 'info@trescent.com',
         });
       } catch (ackError) {
         console.error('Failed to send acknowledgement email:', ackError);

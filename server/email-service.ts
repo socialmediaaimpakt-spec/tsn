@@ -87,7 +87,7 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
   // Use APP_URL for production, fallback to Replit URLs for dev, or default to production domain
   const baseUrl = process.env.APP_URL 
     || (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : null)
-    || 'https://trescentlifestyles.com';
+    || 'https://trescent.com';
   
   const flipbookUrl = heyzineFlipbookUrl || (moodboard.shareToken 
     ? `${baseUrl}/view/${moodboard.shareToken}`
@@ -1365,7 +1365,7 @@ export async function sendConsultationAcknowledgement(options: ConsultationAckno
               <p style="margin: 0 0 20px 0; color: rgba(255, 255, 255, 0.6); font-size: 14px;">
                 While you wait, explore our curated smart home solutions
               </p>
-              <a href="https://trescentlifestyles.com/moodboard" style="display: inline-block; background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 14px 32px; box-shadow: 0 4px 16px rgba(0, 200, 255, 0.3); color: #0A1120; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
+              <a href="https://trescent.com/moodboard" style="display: inline-block; background: linear-gradient(135deg, #00C8FF 0%, #0088CC 100%); border-radius: 8px; padding: 14px 32px; box-shadow: 0 4px 16px rgba(0, 200, 255, 0.3); color: #0A1120; text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;">
                 Browse Our Product Gallery
               </a>
             </td>
@@ -1379,7 +1379,7 @@ export async function sendConsultationAcknowledgement(options: ConsultationAckno
                   <td style="text-align: center;">
                     <p style="margin: 0 0 8px 0; color: rgba(255, 255, 255, 0.6); font-size: 13px;">Questions? We're here to help</p>
                     <p style="margin: 0; color: #00C8FF; font-size: 14px;">
-                      <a href="mailto:info@trescentlifestyles.com" style="color: #00C8FF; text-decoration: none;">info@trescentlifestyles.com</a>
+                      <a href="mailto:info@trescent.com" style="color: #00C8FF; text-decoration: none;">info@trescent.com</a>
                       &nbsp;•&nbsp;
                       <a href="tel:+912248888800" style="color: #00C8FF; text-decoration: none;">+91 22 4888 8800</a>
                     </p>

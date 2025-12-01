@@ -1813,7 +1813,7 @@ function generateMagazineHTML(
                   Founded in 2006 by visionary entrepreneur Harshul Parikh, Trescent Lifestyles has spent nearly two decades bringing world-class smart home experiences to India's most discerning residents.
                 </div>
                 <div class="about-text">
-                  Today, Trescent 2.0 represents our evolution from smart home installation to <span style="color: #00C8FF;">Architectural Intelligence</span> — where technology becomes an invisible extension of architecture itself.
+                  <br/>Today, Trescent 2.0 represents our evolution from smart home installation to <span style="color: #00C8FF;">Architectural Intelligence</span> — where technology becomes an invisible extension of architecture itself.
                 </div>
                 <div class="stats-row">
                   <div class="stat-item">
@@ -2445,7 +2445,7 @@ function generateCompanyProfileHTML(): string {
           
           <div class="footer">
             <span>${formatDate()}</span>
-            <span class="footer-accent">www.trescentlifestyles.com</span>
+            <span class="footer-accent">www.trescent.com</span>
           </div>
         </div>
         
