@@ -1895,7 +1895,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Current version - increment this when making changes to force regeneration
-export const COMPANY_PROFILE_VERSION = 'v2';
+export const COMPANY_PROFILE_VERSION = 'v3';
 
 export async function generateCompanyProfilePDF(forceRegenerate: boolean = false): Promise<string> {
   const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
@@ -2033,7 +2033,31 @@ function generateCompanyProfileHTML(): string {
             padding: 50px;
             page-break-after: always;
             position: relative;
-            background: linear-gradient(135deg, #0A1120 0%, #070B14 50%, #0A1120 100%);
+          }
+          
+          .page-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #070B14;
+            z-index: 0;
+          }
+          
+          .page-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #0D1526 0%, #070B14 50%, #0D1526 100%);
+            z-index: 1;
+          }
+          
+          .page-content {
+            position: relative;
+            z-index: 2;
           }
           
           .page:last-child {
@@ -2443,6 +2467,9 @@ function generateCompanyProfileHTML(): string {
       <body>
         <!-- Cover Page -->
         <div class="cover-page page">
+          <div class="page-bg"></div>
+          <div class="page-gradient"></div>
+          <div class="page-content">
           <div class="cover-badge">EST. 2006</div>
           <div class="cover-years">
             <span class="cover-years-accent">20 YEARS</span> OF EXCELLENCE
@@ -2461,10 +2488,14 @@ function generateCompanyProfileHTML(): string {
             <span>${formatDate()}</span>
             <span class="footer-accent">www.trescent.com</span>
           </div>
+          </div>
         </div>
         
         <!-- Page 2: The Journey -->
-        <div class="page" style="background: linear-gradient(135deg, rgba(0, 200, 255, 0.03) 0%, rgba(10, 17, 32, 0.95) 30%, rgba(15, 25, 45, 0.9) 70%, rgba(0, 150, 200, 0.05) 100%);">
+        <div class="page">
+          <div class="page-bg"></div>
+          <div class="page-gradient"></div>
+          <div class="page-content">
           <div class="section-subtitle">OUR STORY</div>
           <div class="section-title">The Journey</div>
           
@@ -2525,10 +2556,14 @@ function generateCompanyProfileHTML(): string {
             </div>
             <span>Trescent Lifestyles • <span class="footer-accent">Powered by AURA</span></span>
           </div>
+          </div>
         </div>
         
         <!-- Page 3: Awards & Press -->
-        <div class="page" style="background: linear-gradient(225deg, rgba(0, 200, 255, 0.04) 0%, rgba(10, 17, 32, 0.95) 25%, rgba(15, 25, 45, 0.9) 75%, rgba(0, 150, 200, 0.06) 100%);">
+        <div class="page">
+          <div class="page-bg"></div>
+          <div class="page-gradient"></div>
+          <div class="page-content">
           <div class="section-subtitle">INDUSTRY RECOGNITION</div>
           <div class="section-title">Awards & Accolades</div>
           
@@ -2567,10 +2602,14 @@ function generateCompanyProfileHTML(): string {
             </div>
             <span>Trescent Lifestyles • <span class="footer-accent">Powered by AURA</span></span>
           </div>
+          </div>
         </div>
         
         <!-- Page 4: Clients & Vision -->
-        <div class="page" style="display: flex; flex-direction: column; height: 297mm; overflow: hidden;">
+        <div class="page">
+          <div class="page-bg"></div>
+          <div class="page-gradient"></div>
+          <div class="page-content" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">
           <div class="section-subtitle">TRUSTED BY THE ELITE</div>
           <div class="section-title" style="font-size: 22px; margin-bottom: 12px;">Notable Clients</div>
           
@@ -2652,6 +2691,7 @@ function generateCompanyProfileHTML(): string {
               <span>Page 4</span>
             </div>
             <span>Trescent Lifestyles • <span class="footer-accent">Powered by AURA</span></span>
+          </div>
           </div>
         </div>
       </body>
