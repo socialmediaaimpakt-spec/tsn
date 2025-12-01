@@ -100,6 +100,7 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
     {
       filename: pdfFilename,
       content: pdfBase64,
+      content_type: 'application/pdf',
     },
   ];
   
