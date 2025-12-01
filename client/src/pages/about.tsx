@@ -1,7 +1,8 @@
 import GlassNavbar from "@/components/GlassNavbar";
 import Footer from "@/components/Footer";
 import AmbientBackground from "@/components/AmbientBackground";
-import { Award, Users, Building2, Sparkles, CheckCircle, Trophy, Newspaper, Download, Loader2 } from "lucide-react";
+import CompanyProfileModal from "@/components/CompanyProfileModal";
+import { Award, Users, Building2, Sparkles, CheckCircle, Trophy, Newspaper, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 
@@ -56,29 +57,7 @@ const pressFeatures = [
 ];
 
 export default function About() {
-  const [isDownloading, setIsDownloading] = useState(false);
-
-  const handleDownloadProfile = async () => {
-    setIsDownloading(true);
-    try {
-      const response = await fetch('/api/company-profile/download');
-      if (!response.ok) throw new Error('Download failed');
-      
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'trescent-company-profile.pdf';
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-    } catch (error) {
-      console.error('Download error:', error);
-    } finally {
-      setIsDownloading(false);
-    }
-  };
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen relative">
@@ -108,22 +87,12 @@ export default function About() {
             </p>
             
             <Button
-              onClick={handleDownloadProfile}
-              disabled={isDownloading}
+              onClick={() => setIsProfileModalOpen(true)}
               className="glass-heavy bg-gradient-to-r from-primary/20 to-cyan-500/20 border border-primary/40 hover-elevate active-elevate-2 text-foreground font-light tracking-wide"
               data-testid="button-download-profile"
             >
-              {isDownloading ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Generating PDF...
-                </>
-              ) : (
-                <>
-                  <Download className="w-4 h-4 mr-2" />
-                  Download Company Profile
-                </>
-              )}
+              <Download className="w-4 h-4 mr-2" />
+              Download Company Profile
             </Button>
           </div>
         </section>
@@ -424,6 +393,11 @@ export default function About() {
 
         <Footer />
       </div>
+
+      <CompanyProfileModal 
+        open={isProfileModalOpen} 
+        onOpenChange={setIsProfileModalOpen} 
+      />
     </div>
   );
 }
