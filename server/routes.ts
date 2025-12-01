@@ -1488,35 +1488,64 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         try {
           const { convertPDFToFlipbook, getPublicPdfUrl } = await import("./heyzine-service");
           
-          // Get public URL for the company profile PDF
-          const baseUrl = process.env.APP_URL || process.env.REPLIT_URL || 'http://localhost:5000';
-          const pdfPublicUrl = `${baseUrl}/api/company-profile/view`;
+          // Get public URL for the company profile PDF - must be publicly accessible
+          const replitDevDomain = process.env.REPLIT_DEV_DOMAIN;
+          const replitDomains = process.env.REPLIT_DOMAINS;
+          let baseUrl = process.env.APP_URL;
           
-          console.log(`📚 Creating Heyzine flipbook for: ${pdfPublicUrl}`);
+          // Use Replit domains if no APP_URL configured
+          if (!baseUrl && replitDevDomain) {
+            baseUrl = `https://${replitDevDomain}`;
+          } else if (!baseUrl && replitDomains) {
+            // REPLIT_DOMAINS might contain multiple domains, use the first one
+            const firstDomain = replitDomains.split(',')[0];
+            baseUrl = `https://${firstDomain}`;
+          }
           
-          const heyzineResult = await convertPDFToFlipbook(pdfPublicUrl);
-          
-          if (heyzineResult.success && heyzineResult.flipbookUrl) {
-            flipbookUrl = heyzineResult.flipbookUrl;
-            // Cache the flipbook URL
-            await storage.upsertSetting(
-              'company_profile_flipbook_url',
-              flipbookUrl,
-              'Heyzine flipbook URL for company profile PDF (regenerate by deleting this setting)'
-            );
-            console.log(`✅ Heyzine flipbook created and cached: ${flipbookUrl}`);
+          if (!baseUrl) {
+            console.warn('⚠️ No public URL available for Heyzine - skipping flipbook creation');
           } else {
-            console.warn(`⚠️ Heyzine conversion failed: ${heyzineResult.error}`);
+            const pdfPublicUrl = `${baseUrl}/api/company-profile/view`;
+          
+            console.log(`📚 Creating Heyzine flipbook for: ${pdfPublicUrl}`);
+          
+            const heyzineResult = await convertPDFToFlipbook(pdfPublicUrl);
+          
+            if (heyzineResult.success && heyzineResult.flipbookUrl) {
+              flipbookUrl = heyzineResult.flipbookUrl;
+              // Cache the flipbook URL
+              await storage.upsertSetting(
+                'company_profile_flipbook_url',
+                flipbookUrl,
+                'Heyzine flipbook URL for company profile PDF (regenerate by deleting this setting)'
+              );
+              console.log(`✅ Heyzine flipbook created and cached: ${flipbookUrl}`);
+            } else {
+              console.warn(`⚠️ Heyzine conversion failed: ${heyzineResult.error}`);
+            }
           }
         } catch (heyzineError) {
           console.error('Heyzine integration error:', heyzineError);
         }
       }
       
-      // Fallback to local viewer if no Heyzine URL
+      // Fallback to local PDF viewer if no Heyzine URL
       if (!flipbookUrl) {
-        const baseUrl = process.env.APP_URL || process.env.REPLIT_URL || 'http://localhost:5000';
-        flipbookUrl = `${baseUrl}/api/company-profile/view`;
+        // Build public URL for fallback
+        const replitDevDomain = process.env.REPLIT_DEV_DOMAIN;
+        const replitDomains = process.env.REPLIT_DOMAINS;
+        let fallbackBaseUrl = process.env.APP_URL;
+        
+        if (!fallbackBaseUrl && replitDevDomain) {
+          fallbackBaseUrl = `https://${replitDevDomain}`;
+        } else if (!fallbackBaseUrl && replitDomains) {
+          const firstDomain = replitDomains.split(',')[0];
+          fallbackBaseUrl = `https://${firstDomain}`;
+        } else if (!fallbackBaseUrl) {
+          fallbackBaseUrl = 'http://localhost:5000';
+        }
+        
+        flipbookUrl = `${fallbackBaseUrl}/api/company-profile/view`;
       }
       
       // Send email with PDF and flipbook link

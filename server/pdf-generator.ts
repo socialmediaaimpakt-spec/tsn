@@ -2353,10 +2353,12 @@ function generateCompanyProfileHTML(): string {
             background: linear-gradient(135deg, rgba(0, 200, 255, 0.08) 0%, rgba(0, 150, 200, 0.04) 50%, rgba(0, 100, 150, 0.06) 100%);
             border: 1px solid rgba(0, 200, 255, 0.25);
             border-radius: 16px;
-            padding: 30px;
-            margin-top: 30px;
+            padding: 20px;
+            margin-top: auto;
             position: relative;
             overflow: hidden;
+            page-break-inside: avoid;
+            break-inside: avoid;
           }
           
           .contact-section::before {
@@ -2561,18 +2563,18 @@ function generateCompanyProfileHTML(): string {
         </div>
         
         <!-- Page 4: Clients & Vision -->
-        <div class="page">
+        <div class="page" style="display: flex; flex-direction: column; height: 297mm; overflow: hidden;">
           <div class="section-subtitle">TRUSTED BY THE ELITE</div>
-          <div class="section-title">Notable Clients</div>
+          <div class="section-title" style="font-size: 22px; margin-bottom: 12px;">Notable Clients</div>
           
-          <div class="clients-section" style="margin-top: 24px;">
+          <div class="clients-section" style="margin-top: 12px;">
             <div>
               <div class="clients-column-title">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
                 Bollywood Icons
               </div>
-              <p style="font-size: 11px; color: rgba(148, 163, 184, 0.7); margin-bottom: 12px;">
-                Trusted by India's most celebrated entertainment personalities
+              <p style="font-size: 10px; color: rgba(148, 163, 184, 0.7); margin-bottom: 8px;">
+                India's most celebrated entertainment personalities
               </p>
               ${celebrities.map(c => `
                 <div class="client-item">
@@ -2586,8 +2588,8 @@ function generateCompanyProfileHTML(): string {
                 <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="6" x2="12" y2="18"/><line x1="8" y1="10" x2="8" y2="18"/><line x1="16" y1="10" x2="16" y2="18"/></svg>
                 Business Families
               </div>
-              <p style="font-size: 11px; color: rgba(148, 163, 184, 0.7); margin-bottom: 12px;">
-                Private residences of owners from India's leading business houses
+              <p style="font-size: 10px; color: rgba(148, 163, 184, 0.7); margin-bottom: 8px;">
+                India's leading business houses
               </p>
               ${corporateClients.map(c => `
                 <div class="client-item">
@@ -2598,39 +2600,39 @@ function generateCompanyProfileHTML(): string {
             </div>
           </div>
           
-          <div style="margin-top: 36px;">
-            <div class="vision-box">
-              <div class="vision-title">The Future: Architectural Intelligence</div>
-              <p class="vision-text">
-                At our 20th anniversary, we're not just celebrating the past — we're pioneering the future.
-                <span class="vision-highlight"> Trescent 2.0</span> represents our evolution into an era where 
-                homes don't just contain technology, <span class="vision-highlight">they think with you</span>.
+          <div style="margin-top: 20px; flex-shrink: 0;">
+            <div class="vision-box" style="padding: 16px 20px;">
+              <div class="vision-title" style="font-size: 16px; margin-bottom: 8px;">The Future: Architectural Intelligence</div>
+              <p class="vision-text" style="font-size: 11px; margin-bottom: 6px;">
+                At our 20th anniversary, we're pioneering the future.
+                <span class="vision-highlight"> Trescent 2.0</span> represents our evolution where 
+                homes <span class="vision-highlight">think with you</span>.
               </p>
-              <p class="vision-text">
+              <p class="vision-text" style="font-size: 11px; margin-bottom: 0;">
                 Powered by <span class="vision-highlight">AURA</span> — our Autonomous Unified Response Agent — 
-                we're building intelligent spaces that are silent, seamless, and invisible.
+                building intelligent spaces that are silent, seamless, and invisible.
               </p>
             </div>
           </div>
           
-          <div class="contact-section">
-            <div class="contact-title">Ready to Transform Your Living Space?</div>
+          <div class="contact-section" style="margin-top: 16px; flex-shrink: 0;">
+            <div class="contact-title" style="font-size: 16px; margin-bottom: 16px;">Ready to Transform Your Living Space?</div>
             <div class="contact-grid">
               <div class="contact-item">
-                <div class="contact-label">Email</div>
-                <div class="contact-value">sales-team@trescent.in</div>
+                <div class="contact-label" style="font-size: 8px;">Email</div>
+                <div class="contact-value" style="font-size: 11px;">sales-team@trescent.in</div>
               </div>
               <div class="contact-item">
-                <div class="contact-label">Phone</div>
-                <div class="contact-value">+91-93723-45545</div>
+                <div class="contact-label" style="font-size: 8px;">Phone</div>
+                <div class="contact-value" style="font-size: 11px;">+91-93723-45545</div>
               </div>
               <div class="contact-item">
-                <div class="contact-label">Website</div>
-                <div class="contact-value">www.trescent.com</div>
+                <div class="contact-label" style="font-size: 8px;">Website</div>
+                <div class="contact-value" style="font-size: 11px;">www.trescent.com</div>
               </div>
               <div class="contact-item">
-                <div class="contact-label">Experience Studio</div>
-                <div class="contact-value">324 TV Industrial Estate, Behind Glaxo Labs, Worli, Mumbai 400030</div>
+                <div class="contact-label" style="font-size: 8px;">Experience Studio</div>
+                <div class="contact-value" style="font-size: 10px; line-height: 1.3;">324 TV Industrial Estate, Behind Glaxo Labs, Worli, Mumbai 400030</div>
               </div>
             </div>
           </div>
