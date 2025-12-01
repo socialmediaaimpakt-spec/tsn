@@ -2156,11 +2156,11 @@ function generateCompanyProfileHTML(): string {
           }
           
           .achievement-box {
-            background: rgba(12, 22, 42, 0.8);
+            background: #0c1628;
+            border: 1px solid #1a3a5c;
             border-radius: 12px;
             padding: 16px;
             margin-bottom: 12px;
-            box-shadow: inset 0 0 0 1px rgba(0, 200, 255, 0.12);
           }
           
           .achievement-title {
@@ -2303,8 +2303,8 @@ function generateCompanyProfileHTML(): string {
             align-items: center;
             gap: 10px;
             padding: 10px 14px;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: #0a1220;
+            border: 1px solid #1a2840;
             border-radius: 8px;
             margin-bottom: 6px;
           }
@@ -2325,11 +2325,11 @@ function generateCompanyProfileHTML(): string {
           }
           
           .vision-box {
-            background: rgba(12, 22, 42, 0.85);
+            background: #0c1628;
+            border: 1px solid #1a3a5c;
             border-radius: 20px;
             padding: 40px;
             text-align: center;
-            box-shadow: inset 0 0 0 1px rgba(0, 200, 255, 0.15);
           }
           
           .vision-title {
@@ -2355,11 +2355,11 @@ function generateCompanyProfileHTML(): string {
           }
           
           .contact-section {
-            background: rgba(12, 22, 42, 0.9);
+            background: #0c1628;
+            border: 1px solid #1a3a5c;
             border-radius: 16px;
             padding: 20px;
             margin-top: auto;
-            box-shadow: inset 0 0 0 1px rgba(0, 200, 255, 0.2), inset 0 1px 0 0 rgba(0, 200, 255, 0.3);
             page-break-inside: avoid;
             break-inside: avoid;
           }
@@ -2382,9 +2382,9 @@ function generateCompanyProfileHTML(): string {
           .contact-item {
             text-align: center;
             padding: 12px 8px;
-            background: rgba(255, 255, 255, 0.03);
+            background: #0f1a2e;
             border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid #1e3048;
           }
           
           .contact-label {
