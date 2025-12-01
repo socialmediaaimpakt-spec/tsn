@@ -2595,10 +2595,12 @@ function generateCompanyProfileHTML(): string {
           
           <div style="margin-top: 20px; flex-shrink: 0;">
             <div class="vision-box" style="padding: 16px 20px;">
-              <div class="vision-title" style="font-size: 16px; margin-bottom: 8px;">The Future: Architectural Intelligence</div>
-              <p class="vision-text" style="font-size: 11px; margin-bottom: 6px;">
+              <div class="vision-title" style="font-size: 16px; margin-bottom: 12px;">The Future: Architectural Intelligence</div>
+              <p class="vision-text" style="font-size: 11px; margin-bottom: 10px;">
                 At our 20th anniversary, we're pioneering the future.
-                <span class="vision-highlight"> Trescent 2.0</span> represents our evolution where 
+              </p>
+              <p class="vision-text" style="font-size: 11px; margin-bottom: 10px;">
+                <span class="vision-highlight">Trescent 2.0</span> represents our evolution where 
                 homes <span class="vision-highlight">think with you</span>.
               </p>
               <p class="vision-text" style="font-size: 11px; margin-bottom: 0;">
