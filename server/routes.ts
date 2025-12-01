@@ -1447,6 +1447,106 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
   
+  // Request company profile via email (with lead capture)
+  app.post("/api/company-profile/request", async (req, res) => {
+    try {
+      const { name, email, company, phone } = req.body;
+      
+      if (!name || !email) {
+        return res.status(400).json({ error: "Name and email are required" });
+      }
+      
+      console.log(`📧 Company profile request from: ${name} (${email})`);
+      
+      // Save the request to database
+      const request = await storage.createCompanyProfileRequest({
+        name,
+        email,
+        company: company || null,
+        phone: phone || null,
+        source: 'about_page',
+      });
+      
+      // Generate or get cached company profile PDF
+      const { generateCompanyProfilePDF } = await import("./pdf-generator");
+      const pdfPath = await generateCompanyProfilePDF();
+      
+      // Read PDF as base64
+      const pdfBuffer = fs.readFileSync(pdfPath);
+      const pdfBase64 = pdfBuffer.toString('base64');
+      
+      // Get or create Heyzine flipbook URL (persistent)
+      let flipbookUrl = '';
+      const cachedFlipbookSetting = await storage.getSetting('company_profile_flipbook_url');
+      
+      if (cachedFlipbookSetting && cachedFlipbookSetting.value) {
+        // Use cached flipbook URL
+        flipbookUrl = cachedFlipbookSetting.value;
+        console.log(`📚 Using cached flipbook URL: ${flipbookUrl}`);
+      } else if (process.env.HEYZINE_API_KEY) {
+        // Create new Heyzine flipbook
+        try {
+          const { convertPDFToFlipbook, getPublicPdfUrl } = await import("./heyzine-service");
+          
+          // Get public URL for the company profile PDF
+          const baseUrl = process.env.APP_URL || process.env.REPLIT_URL || 'http://localhost:5000';
+          const pdfPublicUrl = `${baseUrl}/api/company-profile/view`;
+          
+          console.log(`📚 Creating Heyzine flipbook for: ${pdfPublicUrl}`);
+          
+          const heyzineResult = await convertPDFToFlipbook(pdfPublicUrl);
+          
+          if (heyzineResult.success && heyzineResult.flipbookUrl) {
+            flipbookUrl = heyzineResult.flipbookUrl;
+            // Cache the flipbook URL
+            await storage.upsertSetting(
+              'company_profile_flipbook_url',
+              flipbookUrl,
+              'Heyzine flipbook URL for company profile PDF (regenerate by deleting this setting)'
+            );
+            console.log(`✅ Heyzine flipbook created and cached: ${flipbookUrl}`);
+          } else {
+            console.warn(`⚠️ Heyzine conversion failed: ${heyzineResult.error}`);
+          }
+        } catch (heyzineError) {
+          console.error('Heyzine integration error:', heyzineError);
+        }
+      }
+      
+      // Fallback to local viewer if no Heyzine URL
+      if (!flipbookUrl) {
+        const baseUrl = process.env.APP_URL || process.env.REPLIT_URL || 'http://localhost:5000';
+        flipbookUrl = `${baseUrl}/api/company-profile/view`;
+      }
+      
+      // Send email with PDF and flipbook link
+      const { sendCompanyProfileEmail } = await import("./email-service");
+      
+      await sendCompanyProfileEmail({
+        name,
+        email,
+        company,
+        flipbookUrl,
+        pdfBase64,
+        replyToEmail: process.env.TRESCENT_REPLY_TO_EMAIL || 'sales-team@trescent.in',
+      });
+      
+      // Update request as email sent
+      await storage.updateCompanyProfileRequestEmailSent(request.id);
+      
+      console.log(`✅ Company profile email sent to ${email}`);
+      
+      res.json({ 
+        success: true, 
+        message: 'Company profile sent to your email',
+        flipbookUrl 
+      });
+    } catch (error: any) {
+      console.error("Error processing company profile request:", error);
+      res.status(500).json({ error: error.message || "Failed to send company profile" });
+    }
+  });
+  
   // Moodboard Presentation routes (admin only - for magazine template authoring)
   app.get("/api/moodboards", async (req, res) => {
     try {
