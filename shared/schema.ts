@@ -462,6 +462,29 @@ export const insertContactSubmissionSchema = createInsertSchema(contactSubmissio
 export type InsertContactSubmission = z.infer<typeof insertContactSubmissionSchema>;
 export type ContactSubmission = typeof contactSubmissions.$inferSelect;
 
+// Company Profile Requests (leads who download company profile)
+export const companyProfileRequests = pgTable("company_profile_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  company: text("company"),
+  phone: text("phone"),
+  source: text("source").default("about_page").notNull(), // "about_page", "footer", etc.
+  emailSent: boolean("email_sent").default(false).notNull(),
+  emailSentAt: timestamp("email_sent_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertCompanyProfileRequestSchema = createInsertSchema(companyProfileRequests).omit({
+  id: true,
+  emailSent: true,
+  emailSentAt: true,
+  createdAt: true,
+});
+
+export type InsertCompanyProfileRequest = z.infer<typeof insertCompanyProfileRequestSchema>;
+export type CompanyProfileRequest = typeof companyProfileRequests.$inferSelect;
+
 // CMS: Hero Slides
 export const heroSlides = pgTable("hero_slides", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

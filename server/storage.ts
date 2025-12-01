@@ -19,6 +19,8 @@ import {
   type InsertConsultation,
   type ContactSubmission,
   type InsertContactSubmission,
+  type CompanyProfileRequest,
+  type InsertCompanyProfileRequest,
   type HeroSlide,
   type InsertHeroSlide,
   type Testimonial,
@@ -41,6 +43,7 @@ import {
   siteSettings,
   consultations,
   contactSubmissions,
+  companyProfileRequests,
   heroSlides,
   testimonials,
   stats,
@@ -117,6 +120,11 @@ export interface IStorage {
   getContactSubmission(id: string): Promise<ContactSubmission | undefined>;
   createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission>;
   updateContactSubmission(id: string, submission: Partial<{ status: string; notes: string }>): Promise<ContactSubmission>;
+  
+  // Company Profile Request methods
+  getCompanyProfileRequests(): Promise<CompanyProfileRequest[]>;
+  createCompanyProfileRequest(request: InsertCompanyProfileRequest): Promise<CompanyProfileRequest>;
+  updateCompanyProfileRequestEmailSent(id: string): Promise<CompanyProfileRequest>;
   
   // CMS: Hero Slides
   getHeroSlides(activeOnly?: boolean): Promise<HeroSlide[]>;
@@ -465,6 +473,28 @@ export class DatabaseStorage implements IStorage {
       .where(eq(contactSubmissions.id, id))
       .returning();
     return submission;
+  }
+  
+  // Company Profile Requests
+  async getCompanyProfileRequests(): Promise<CompanyProfileRequest[]> {
+    return await db.select().from(companyProfileRequests).orderBy(desc(companyProfileRequests.createdAt));
+  }
+  
+  async createCompanyProfileRequest(insertRequest: InsertCompanyProfileRequest): Promise<CompanyProfileRequest> {
+    const [request] = await db
+      .insert(companyProfileRequests)
+      .values(insertRequest)
+      .returning();
+    return request;
+  }
+  
+  async updateCompanyProfileRequestEmailSent(id: string): Promise<CompanyProfileRequest> {
+    const [request] = await db
+      .update(companyProfileRequests)
+      .set({ emailSent: true, emailSentAt: new Date() })
+      .where(eq(companyProfileRequests.id, id))
+      .returning();
+    return request;
   }
   
   // CMS: Hero Slides

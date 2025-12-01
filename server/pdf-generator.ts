@@ -2350,43 +2350,61 @@ function generateCompanyProfileHTML(): string {
           }
           
           .contact-section {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: linear-gradient(135deg, rgba(0, 200, 255, 0.08) 0%, rgba(0, 150, 200, 0.04) 50%, rgba(0, 100, 150, 0.06) 100%);
+            border: 1px solid rgba(0, 200, 255, 0.25);
             border-radius: 16px;
             padding: 30px;
             margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+          }
+          
+          .contact-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(0, 200, 255, 0.5) 50%, transparent 100%);
           }
           
           .contact-title {
-            font-size: 18px;
-            font-weight: 400;
+            font-size: 20px;
+            font-weight: 500;
             color: #FFFFFF;
-            margin-bottom: 20px;
+            margin-bottom: 24px;
             text-align: center;
+            text-shadow: 0 0 20px rgba(0, 200, 255, 0.3);
           }
           
           .contact-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
           }
           
           .contact-item {
             text-align: center;
+            padding: 12px 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
           }
           
           .contact-label {
-            font-size: 10px;
-            font-weight: 400;
+            font-size: 9px;
+            font-weight: 500;
             letter-spacing: 2px;
             text-transform: uppercase;
-            color: rgba(0, 200, 255, 0.8);
-            margin-bottom: 6px;
+            color: #00C8FF;
+            margin-bottom: 8px;
           }
           
           .contact-value {
-            font-size: 13px;
-            font-weight: 300;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.4;
             color: #E2E8F0;
           }
           
@@ -2607,8 +2625,12 @@ function generateCompanyProfileHTML(): string {
                 <div class="contact-value">+91-93723-45545</div>
               </div>
               <div class="contact-item">
+                <div class="contact-label">Website</div>
+                <div class="contact-value">www.trescent.com</div>
+              </div>
+              <div class="contact-item">
                 <div class="contact-label">Experience Studio</div>
-                <div class="contact-value">324 TV Industrial Estate, Worli, Mumbai</div>
+                <div class="contact-value">324 TV Industrial Estate, Behind Glaxo Labs, Worli, Mumbai 400030</div>
               </div>
             </div>
           </div>
