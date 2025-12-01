@@ -1397,6 +1397,56 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
   
+  // ============================================
+  // Company Profile PDF Routes
+  // ============================================
+  
+  // Generate and download company profile PDF
+  app.get("/api/company-profile/download", async (req, res) => {
+    try {
+      console.log('📄 Generating company profile PDF...');
+      
+      const { generateCompanyProfilePDF } = await import("./pdf-generator");
+      const pdfPath = await generateCompanyProfilePDF();
+      
+      console.log('✅ Company profile PDF generated:', pdfPath);
+      
+      res.download(pdfPath, 'trescent-company-profile.pdf');
+    } catch (error: any) {
+      console.error("Error generating company profile PDF:", error);
+      res.status(500).json({ error: error.message || "Failed to generate PDF" });
+    }
+  });
+  
+  // Stream company profile PDF (for viewing in browser)
+  app.get("/api/company-profile/view", async (req, res) => {
+    try {
+      console.log('📄 Generating company profile PDF for viewing...');
+      
+      const { generateCompanyProfilePDF } = await import("./pdf-generator");
+      const pdfPath = await generateCompanyProfilePDF();
+      
+      const stats = fs.statSync(pdfPath);
+      
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Length', stats.size);
+      res.setHeader('Cache-Control', 'private, max-age=3600, must-revalidate');
+      res.setHeader('Content-Disposition', 'inline; filename="trescent-company-profile.pdf"');
+      
+      const stream = fs.createReadStream(pdfPath);
+      stream.on('error', (err) => {
+        console.error('PDF stream error:', err);
+        if (!res.headersSent) {
+          res.status(500).json({ error: "Failed to stream PDF" });
+        }
+      });
+      stream.pipe(res);
+    } catch (error: any) {
+      console.error("Error viewing company profile PDF:", error);
+      res.status(500).json({ error: error.message || "Failed to view PDF" });
+    }
+  });
+  
   // Moodboard Presentation routes (admin only - for magazine template authoring)
   app.get("/api/moodboards", async (req, res) => {
     try {

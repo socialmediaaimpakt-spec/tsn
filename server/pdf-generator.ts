@@ -1891,3 +1891,737 @@ function generateMagazineHTML(
     </html>
   `;
 }
+
+// Company Profile PDF Generator
+export async function generateCompanyProfilePDF(): Promise<string> {
+  const html = generateCompanyProfileHTML();
+
+  const browser = await puppeteer.launch({
+    headless: true,
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-gpu'
+    ],
+  });
+
+  try {
+    const page = await browser.newPage();
+    await page.setContent(html, { waitUntil: 'networkidle0', timeout: 60000 });
+
+    const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
+    if (!fs.existsSync(pdfDir)) {
+      fs.mkdirSync(pdfDir, { recursive: true });
+    }
+
+    const filename = `trescent-company-profile.pdf`;
+    const filepath = path.join(pdfDir, filename);
+
+    await page.pdf({
+      path: filepath,
+      format: 'A4',
+      printBackground: true,
+      margin: {
+        top: '0mm',
+        right: '0mm',
+        bottom: '0mm',
+        left: '0mm',
+      },
+    });
+
+    return filepath;
+  } finally {
+    await browser.close();
+  }
+}
+
+function generateCompanyProfileHTML(): string {
+  const milestones = [
+    { year: "2006", title: "Foundation", description: "Trescent Lifestyles founded by Harshul Parikh with a vision to redefine luxury living" },
+    { year: "2010", title: "Steinway Lyngdorf", description: "Brought Steinway Lyngdorf to India, becoming exclusive distributor for 10+ years" },
+    { year: "2012", title: "CEDIA India", description: "Founding member of CEDIA India Chapter, establishing industry standards" },
+    { year: "2016", title: "Design Collaboration", description: "Strategic partnership with Steinway Lyngdorf and Gauri Khan Design" },
+    { year: "2022", title: "Best Residential Award", description: "Smart Home Expo recognition for groundbreaking residential automation" },
+    { year: "2026", title: "Trescent 2.0", description: "20th Anniversary evolution into Architectural Intelligence" },
+  ];
+
+  const awards = [
+    "Best of Houzz Design - 3 Consecutive Years",
+    "Lutron West India Champion - 2 Consecutive Years",
+    "#1 Home Theatre Install - What Hi-Fi Magazine",
+    "Smart Home Expo Best Residential Award 2022",
+    "THX Home Theater Certified - Level 1 & 2",
+    "Featured in Robb Report - 5 Consecutive Years",
+  ];
+
+  const celebrities = [
+    "Shah Rukh Khan",
+    "Ranbir Kapoor",
+    "Alia Bhatt",
+    "Shilpa Shetty Kundra",
+    "Akshay Kumar",
+    "Twinkle Khanna",
+    "Shahid Kapoor",
+  ];
+
+  const corporateClients = [
+    "Reliance Group",
+    "Orbit Construction",
+    "Lupin Pharma",
+    "ISPAT Industries",
+    "Kamala Group",
+    "Biyanis",
+    "Zee Entertainment",
+    "Emami Group",
+  ];
+
+  const pressFeatures = [
+    { publication: "Robb Report", description: "Featured 5 consecutive years for luxury smart home innovation" },
+    { publication: "Architectural Digest", description: "Showcasing India's most prestigious smart home installations" },
+    { publication: "Elle Decor", description: "Featured for seamless integration of technology and design" },
+    { publication: "GQ India", description: "Luxury lifestyle technology for India's elite" },
+    { publication: "Bloomberg TV India", description: "Industry leadership and technology excellence coverage" },
+    { publication: "The Economic Times", description: "Pioneering smart home automation in India" },
+  ];
+
+  const formatDate = () => new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  return `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Poppins:wght@300;400;500;600&display=swap');
+          
+          * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+          }
+          
+          body {
+            font-family: 'Inter', sans-serif;
+            background: #070B14;
+            color: #E2E8F0;
+          }
+          
+          .page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 50px;
+            page-break-after: always;
+            position: relative;
+            background: linear-gradient(135deg, #0A1120 0%, #070B14 50%, #0A1120 100%);
+          }
+          
+          .page:last-child {
+            page-break-after: avoid;
+          }
+          
+          /* Cover Page Styles */
+          .cover-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 297mm;
+            padding: 60px 50px;
+            background: radial-gradient(circle at top right, rgba(0, 200, 255, 0.08) 0%, transparent 70%);
+          }
+          
+          .cover-badge {
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(148, 163, 184, 0.8);
+            margin-bottom: 20px;
+          }
+          
+          .cover-years {
+            font-family: 'Poppins', sans-serif;
+            font-size: 28px;
+            font-weight: 300;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+          }
+          
+          .cover-years-accent {
+            background: linear-gradient(90deg, #00C8FF, #60E0FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+          }
+          
+          .cover-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 72px;
+            font-weight: 300;
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            color: #FFFFFF;
+            margin-bottom: 12px;
+            text-shadow: 0 0 60px rgba(0, 200, 255, 0.3);
+          }
+          
+          .cover-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 18px;
+            font-weight: 300;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: #00C8FF;
+            margin-bottom: 50px;
+          }
+          
+          .cover-label {
+            font-family: 'Poppins', sans-serif;
+            font-size: 20px;
+            font-weight: 200;
+            color: rgba(0, 200, 255, 0.85);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 60px;
+          }
+          
+          .cover-divider {
+            width: 120px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 200, 255, 0.5), transparent);
+            margin: 0 auto 40px;
+          }
+          
+          .cover-tagline {
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 300;
+            color: rgba(148, 163, 184, 0.7);
+            max-width: 400px;
+            line-height: 1.8;
+          }
+          
+          /* Content Page Styles */
+          .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 32px;
+            font-weight: 300;
+            color: #FFFFFF;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+          }
+          
+          .section-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(0, 200, 255, 0.8);
+            margin-bottom: 30px;
+          }
+          
+          .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+          }
+          
+          .journey-text {
+            font-size: 13px;
+            font-weight: 300;
+            color: rgba(148, 163, 184, 0.9);
+            line-height: 1.8;
+            margin-bottom: 16px;
+          }
+          
+          .journey-highlight {
+            color: #00C8FF;
+            font-weight: 400;
+          }
+          
+          .journey-name {
+            color: #FFFFFF;
+            font-weight: 400;
+          }
+          
+          .achievement-box {
+            background: rgba(0, 200, 255, 0.05);
+            border: 1px solid rgba(0, 200, 255, 0.15);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+          }
+          
+          .achievement-title {
+            font-size: 14px;
+            font-weight: 400;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+          }
+          
+          .achievement-desc {
+            font-size: 11px;
+            font-weight: 300;
+            color: rgba(148, 163, 184, 0.8);
+          }
+          
+          .milestone-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+          }
+          
+          .milestone-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 20px;
+          }
+          
+          .milestone-year {
+            font-family: 'Poppins', sans-serif;
+            font-size: 28px;
+            font-weight: 300;
+            color: #00C8FF;
+            margin-bottom: 8px;
+          }
+          
+          .milestone-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #FFFFFF;
+            margin-bottom: 6px;
+          }
+          
+          .milestone-desc {
+            font-size: 11px;
+            font-weight: 300;
+            color: rgba(148, 163, 184, 0.8);
+            line-height: 1.5;
+          }
+          
+          .award-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            margin-bottom: 8px;
+          }
+          
+          .award-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(0, 200, 255, 0.15);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+          }
+          
+          .award-icon svg {
+            width: 16px;
+            height: 16px;
+            stroke: #00C8FF;
+            fill: none;
+            stroke-width: 2;
+          }
+          
+          .award-text {
+            font-size: 12px;
+            font-weight: 300;
+            color: #E2E8F0;
+          }
+          
+          .press-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+          }
+          
+          .press-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 16px;
+          }
+          
+          .press-publication {
+            font-size: 14px;
+            font-weight: 500;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+          }
+          
+          .press-desc {
+            font-size: 11px;
+            font-weight: 300;
+            color: rgba(148, 163, 184, 0.8);
+            line-height: 1.4;
+          }
+          
+          .clients-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+          }
+          
+          .clients-column-title {
+            font-size: 16px;
+            font-weight: 400;
+            color: #FFFFFF;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+          }
+          
+          .clients-column-title svg {
+            width: 18px;
+            height: 18px;
+            stroke: #00C8FF;
+            fill: none;
+            stroke-width: 2;
+          }
+          
+          .client-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 6px;
+          }
+          
+          .client-check {
+            width: 14px;
+            height: 14px;
+            stroke: #00C8FF;
+            fill: none;
+            stroke-width: 2;
+            flex-shrink: 0;
+          }
+          
+          .client-name {
+            font-size: 12px;
+            font-weight: 300;
+            color: #E2E8F0;
+          }
+          
+          .vision-box {
+            background: linear-gradient(135deg, rgba(0, 200, 255, 0.08) 0%, rgba(0, 200, 255, 0.02) 100%);
+            border: 1px solid rgba(0, 200, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+          }
+          
+          .vision-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 26px;
+            font-weight: 300;
+            color: #FFFFFF;
+            margin-bottom: 20px;
+          }
+          
+          .vision-text {
+            font-size: 14px;
+            font-weight: 300;
+            color: rgba(148, 163, 184, 0.9);
+            line-height: 1.8;
+            max-width: 500px;
+            margin: 0 auto 16px;
+          }
+          
+          .vision-highlight {
+            color: #00C8FF;
+            font-weight: 400;
+          }
+          
+          .contact-section {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 30px;
+          }
+          
+          .contact-title {
+            font-size: 18px;
+            font-weight: 400;
+            color: #FFFFFF;
+            margin-bottom: 20px;
+            text-align: center;
+          }
+          
+          .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+          }
+          
+          .contact-item {
+            text-align: center;
+          }
+          
+          .contact-label {
+            font-size: 10px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(0, 200, 255, 0.8);
+            margin-bottom: 6px;
+          }
+          
+          .contact-value {
+            font-size: 13px;
+            font-weight: 300;
+            color: #E2E8F0;
+          }
+          
+          .footer {
+            position: absolute;
+            bottom: 30px;
+            left: 50px;
+            right: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 9px;
+            color: rgba(100, 116, 139, 0.8);
+          }
+          
+          .footer-center {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+          }
+          
+          .footer-accent {
+            color: #00C8FF;
+          }
+        </style>
+      </head>
+      <body>
+        <!-- Cover Page -->
+        <div class="cover-page page">
+          <div class="cover-badge">EST. 2006</div>
+          <div class="cover-years">
+            <span class="cover-years-accent">20 YEARS</span> OF EXCELLENCE
+          </div>
+          <div class="cover-title">TRESCENT</div>
+          <div class="cover-subtitle">Architectural Intelligence</div>
+          <div class="cover-label">— Company Profile —</div>
+          <div class="cover-divider"></div>
+          <div class="cover-tagline">
+            Two decades of pioneering luxury smart home innovation.<br/>
+            From India's first ultra-luxury automation experiences<br/>
+            to the evolution of Architectural Intelligence.
+          </div>
+          
+          <div class="footer">
+            <span>${formatDate()}</span>
+            <span class="footer-accent">www.trescentlifestyles.com</span>
+          </div>
+        </div>
+        
+        <!-- Page 2: The Journey -->
+        <div class="page">
+          <div class="section-subtitle">OUR STORY</div>
+          <div class="section-title">The Journey</div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px;">
+            <div>
+              <p class="journey-text">
+                Founded in 2006 by visionary entrepreneur <span class="journey-name">Harshul Parikh</span>, 
+                Trescent Lifestyles began with a singular mission: to bring world-class smart home 
+                experiences to India's most discerning residents.
+              </p>
+              <p class="journey-text">
+                Over 20 years, we've delivered India's most prestigious smart home projects, 
+                including the nation's largest fully automated <span class="journey-highlight">1,20,000 sq ft residence</span>, 
+                and established ourselves as the trusted technology partner for Bollywood's elite, 
+                Forbes-listed industrialists, India's wealthiest families, and YPO members.
+              </p>
+              <p class="journey-text">
+                Today, <span class="journey-name">Trescent 2.0</span> represents our evolution from 
+                smart home installation to <span class="journey-highlight">Architectural Intelligence</span> — 
+                where technology becomes an invisible extension of architecture itself.
+              </p>
+            </div>
+            <div>
+              <div class="achievement-box">
+                <div class="achievement-title">India's Largest Residence</div>
+                <div class="achievement-desc">1,20,000 sq ft fully automated estate for one of India's most prominent families</div>
+              </div>
+              <div class="achievement-box">
+                <div class="achievement-title">Ultra-High-Net-Worth Clientele</div>
+                <div class="achievement-desc">Trusted by India's wealthiest families, Forbes listers, and Bollywood's biggest names</div>
+              </div>
+              <div class="achievement-box">
+                <div class="achievement-title">CEDIA Founding Member</div>
+                <div class="achievement-desc">Established industry standards as founding member of CEDIA India Chapter</div>
+              </div>
+            </div>
+          </div>
+          
+          <div style="margin-top: 40px;">
+            <div class="section-subtitle">TWO DECADES OF INNOVATION</div>
+            <div class="section-title" style="font-size: 26px;">Key Milestones</div>
+            
+            <div class="milestone-grid" style="margin-top: 20px;">
+              ${milestones.map(m => `
+                <div class="milestone-card">
+                  <div class="milestone-year">${m.year}</div>
+                  <div class="milestone-title">${m.title}</div>
+                  <div class="milestone-desc">${m.description}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div class="footer">
+            <span>${formatDate()}</span>
+            <div class="footer-center">
+              <span>Page 2</span>
+            </div>
+            <span>Trescent Lifestyles • <span class="footer-accent">Powered by AURA</span></span>
+          </div>
+        </div>
+        
+        <!-- Page 3: Awards & Press -->
+        <div class="page">
+          <div class="section-subtitle">INDUSTRY RECOGNITION</div>
+          <div class="section-title">Awards & Accolades</div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px;">
+            ${awards.map(award => `
+              <div class="award-item">
+                <div class="award-icon">
+                  <svg viewBox="0 0 24 24"><path d="M12 15l-2 5h4l-2-5z"/><circle cx="12" cy="8" r="6"/></svg>
+                </div>
+                <div class="award-text">${award}</div>
+              </div>
+            `).join('')}
+          </div>
+          
+          <div style="margin-top: 40px;">
+            <div class="section-subtitle">IN THE SPOTLIGHT</div>
+            <div class="section-title" style="font-size: 26px;">Press & Media Coverage</div>
+            <p style="font-size: 12px; color: rgba(148, 163, 184, 0.7); margin-top: 8px; margin-bottom: 20px;">
+              Featured in India's most prestigious publications for pioneering luxury smart home innovation
+            </p>
+            
+            <div class="press-grid">
+              ${pressFeatures.map(p => `
+                <div class="press-card">
+                  <div class="press-publication">${p.publication}</div>
+                  <div class="press-desc">${p.description}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div class="footer">
+            <span>${formatDate()}</span>
+            <div class="footer-center">
+              <span>Page 3</span>
+            </div>
+            <span>Trescent Lifestyles • <span class="footer-accent">Powered by AURA</span></span>
+          </div>
+        </div>
+        
+        <!-- Page 4: Clients & Vision -->
+        <div class="page">
+          <div class="section-subtitle">TRUSTED BY THE ELITE</div>
+          <div class="section-title">Notable Clients</div>
+          
+          <div class="clients-section" style="margin-top: 24px;">
+            <div>
+              <div class="clients-column-title">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+                Bollywood Icons
+              </div>
+              <p style="font-size: 11px; color: rgba(148, 163, 184, 0.7); margin-bottom: 12px;">
+                Trusted by India's most celebrated entertainment personalities
+              </p>
+              ${celebrities.map(c => `
+                <div class="client-item">
+                  <svg class="client-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span class="client-name">${c}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div>
+              <div class="clients-column-title">
+                <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="6" x2="12" y2="18"/><line x1="8" y1="10" x2="8" y2="18"/><line x1="16" y1="10" x2="16" y2="18"/></svg>
+                Business Families
+              </div>
+              <p style="font-size: 11px; color: rgba(148, 163, 184, 0.7); margin-bottom: 12px;">
+                Private residences of owners from India's leading business houses
+              </p>
+              ${corporateClients.map(c => `
+                <div class="client-item">
+                  <svg class="client-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span class="client-name">${c}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div style="margin-top: 36px;">
+            <div class="vision-box">
+              <div class="vision-title">The Future: Architectural Intelligence</div>
+              <p class="vision-text">
+                At our 20th anniversary, we're not just celebrating the past — we're pioneering the future.
+                <span class="vision-highlight"> Trescent 2.0</span> represents our evolution into an era where 
+                homes don't just contain technology, <span class="vision-highlight">they think with you</span>.
+              </p>
+              <p class="vision-text">
+                Powered by <span class="vision-highlight">AURA</span> — our Autonomous Unified Response Agent — 
+                we're building intelligent spaces that are silent, seamless, and invisible.
+              </p>
+            </div>
+          </div>
+          
+          <div class="contact-section">
+            <div class="contact-title">Ready to Transform Your Living Space?</div>
+            <div class="contact-grid">
+              <div class="contact-item">
+                <div class="contact-label">Email</div>
+                <div class="contact-value">sales-team@trescent.in</div>
+              </div>
+              <div class="contact-item">
+                <div class="contact-label">Phone</div>
+                <div class="contact-value">+91-93723-45545</div>
+              </div>
+              <div class="contact-item">
+                <div class="contact-label">Experience Studio</div>
+                <div class="contact-value">324 TV Industrial Estate, Worli, Mumbai</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="footer">
+            <span>${formatDate()}</span>
+            <div class="footer-center">
+              <span>Page 4</span>
+            </div>
+            <span>Trescent Lifestyles • <span class="footer-accent">Powered by AURA</span></span>
+          </div>
+        </div>
+      </body>
+    </html>
+  `;
+}

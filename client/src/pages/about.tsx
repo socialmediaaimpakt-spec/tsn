@@ -1,7 +1,9 @@
 import GlassNavbar from "@/components/GlassNavbar";
 import Footer from "@/components/Footer";
 import AmbientBackground from "@/components/AmbientBackground";
-import { Award, Users, Building2, Sparkles, CheckCircle, Trophy, Newspaper } from "lucide-react";
+import { Award, Users, Building2, Sparkles, CheckCircle, Trophy, Newspaper, Download, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
 
 const milestones = [
   { year: "2006", title: "Foundation", description: "Trescent Lifestyles founded by Harshul Parikh with a vision to redefine luxury living" },
@@ -54,6 +56,30 @@ const pressFeatures = [
 ];
 
 export default function About() {
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const handleDownloadProfile = async () => {
+    setIsDownloading(true);
+    try {
+      const response = await fetch('/api/company-profile/download');
+      if (!response.ok) throw new Error('Download failed');
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'trescent-company-profile.pdf';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('Download error:', error);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen relative">
       <AmbientBackground />
@@ -77,9 +103,28 @@ export default function About() {
             <h1 className="text-5xl md:text-7xl font-light mb-6 text-foreground leading-[1.1] tracking-tight" data-testid="text-about-title">
               Welcome to <span className="bg-gradient-to-r from-primary via-cyan-300 to-primary bg-clip-text text-transparent">Trescent 2.0</span>
             </h1>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed" data-testid="text-about-subtitle">
+            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed mb-8" data-testid="text-about-subtitle">
               Two decades of pioneering luxury smart home innovation. From India's first ultra-luxury automation experiences to the evolution of Architectural Intelligence.
             </p>
+            
+            <Button
+              onClick={handleDownloadProfile}
+              disabled={isDownloading}
+              className="glass-heavy bg-gradient-to-r from-primary/20 to-cyan-500/20 border border-primary/40 hover-elevate active-elevate-2 text-foreground font-light tracking-wide"
+              data-testid="button-download-profile"
+            >
+              {isDownloading ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Generating PDF...
+                </>
+              ) : (
+                <>
+                  <Download className="w-4 h-4 mr-2" />
+                  Download Company Profile
+                </>
+              )}
+            </Button>
           </div>
         </section>
 
