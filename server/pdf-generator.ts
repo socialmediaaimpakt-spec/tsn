@@ -1909,6 +1909,11 @@ export async function generateCompanyProfilePDF(): Promise<string> {
   try {
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: 'networkidle0', timeout: 60000 });
+    
+    // Wait for fonts to fully load before generating PDF
+    await page.evaluate(() => document.fonts.ready);
+    // Additional wait to ensure fonts are rendered
+    await new Promise(resolve => setTimeout(resolve, 1000));
 
     const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
     if (!fs.existsSync(pdfDir)) {
@@ -1922,6 +1927,7 @@ export async function generateCompanyProfilePDF(): Promise<string> {
       path: filepath,
       format: 'A4',
       printBackground: true,
+      preferCSSPageSize: true,
       margin: {
         top: '0mm',
         right: '0mm',
