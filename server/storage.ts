@@ -33,6 +33,8 @@ import {
   type InsertFooterLink,
   type SocialLink,
   type InsertSocialLink,
+  type NavLink,
+  type InsertNavLink,
   users, 
   projects,
   passwordResets,
@@ -49,7 +51,8 @@ import {
   stats,
   brandLogos,
   footerLinks,
-  socialLinks
+  socialLinks,
+  navLinks
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, and } from "drizzle-orm";
@@ -167,6 +170,13 @@ export interface IStorage {
   createSocialLink(link: InsertSocialLink): Promise<SocialLink>;
   updateSocialLink(id: string, link: Partial<InsertSocialLink>): Promise<SocialLink>;
   deleteSocialLink(id: string): Promise<void>;
+  
+  // CMS: Navigation Links
+  getNavLinks(activeOnly?: boolean): Promise<NavLink[]>;
+  getNavLink(id: string): Promise<NavLink | undefined>;
+  createNavLink(link: InsertNavLink): Promise<NavLink>;
+  updateNavLink(id: string, link: Partial<InsertNavLink>): Promise<NavLink>;
+  deleteNavLink(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -697,6 +707,37 @@ export class DatabaseStorage implements IStorage {
   
   async deleteSocialLink(id: string): Promise<void> {
     await db.delete(socialLinks).where(eq(socialLinks.id, id));
+  }
+  
+  // CMS: Navigation Links
+  async getNavLinks(activeOnly = false): Promise<NavLink[]> {
+    if (activeOnly) {
+      return await db.select().from(navLinks).where(eq(navLinks.active, true)).orderBy(asc(navLinks.sortOrder));
+    }
+    return await db.select().from(navLinks).orderBy(asc(navLinks.sortOrder));
+  }
+  
+  async getNavLink(id: string): Promise<NavLink | undefined> {
+    const [link] = await db.select().from(navLinks).where(eq(navLinks.id, id));
+    return link || undefined;
+  }
+  
+  async createNavLink(insertLink: InsertNavLink): Promise<NavLink> {
+    const [link] = await db.insert(navLinks).values(insertLink).returning();
+    return link;
+  }
+  
+  async updateNavLink(id: string, updateData: Partial<InsertNavLink>): Promise<NavLink> {
+    const [link] = await db
+      .update(navLinks)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(navLinks.id, id))
+      .returning();
+    return link;
+  }
+  
+  async deleteNavLink(id: string): Promise<void> {
+    await db.delete(navLinks).where(eq(navLinks.id, id));
   }
 }
 

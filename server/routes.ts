@@ -4,7 +4,7 @@ import express from "express";
 import path from "path";
 import fs from "fs";
 import { storage } from "./storage";
-import { insertProductSchema, insertMoodboardSchema, insertHeroSlideSchema, insertTestimonialSchema, insertStatSchema, insertBrandLogoSchema, insertFooterLinkSchema, insertSocialLinkSchema, insertContactSubmissionSchema } from "@shared/schema";
+import { insertProductSchema, insertMoodboardSchema, insertHeroSlideSchema, insertTestimonialSchema, insertStatSchema, insertBrandLogoSchema, insertFooterLinkSchema, insertSocialLinkSchema, insertNavLinkSchema, insertContactSubmissionSchema } from "@shared/schema";
 import { z } from "zod";
 import OpenAI from "openai";
 import { removeBackground } from "./removebg";
@@ -2141,6 +2141,52 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: error.message || "Failed to delete social link" });
+    }
+  });
+
+  // CMS: Navigation Links
+  app.get("/api/cms/nav-links", async (req, res) => {
+    try {
+      const activeOnly = req.query.active === 'true';
+      const links = await storage.getNavLinks(activeOnly);
+      res.json(links);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch nav links" });
+    }
+  });
+  
+  app.post("/api/cms/nav-links", async (req, res) => {
+    try {
+      const validated = insertNavLinkSchema.parse(req.body);
+      const link = await storage.createNavLink(validated);
+      res.status(201).json(link);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create nav link" });
+    }
+  });
+  
+  app.patch("/api/cms/nav-links/:id", async (req, res) => {
+    try {
+      const validated = insertNavLinkSchema.partial().parse(req.body);
+      const link = await storage.updateNavLink(req.params.id, validated);
+      res.json(link);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to update nav link" });
+    }
+  });
+  
+  app.delete("/api/cms/nav-links/:id", async (req, res) => {
+    try {
+      await storage.deleteNavLink(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete nav link" });
     }
   });
 

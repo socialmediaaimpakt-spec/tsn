@@ -1,21 +1,30 @@
 import { Menu, X, ArrowRight } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import TrescentLogo from "./TrescentLogo";
 import ConsultationModal from "./ConsultationModal";
+import type { NavLink } from "@shared/schema";
+
+const defaultNavLinks = [
+  { name: "Intelligence", href: "/" },
+  { name: "Solutions", href: "#solutions" },
+  { name: "Moodboard", href: "/moodboard" },
+  { name: "About", href: "/about" },
+  { name: "Contact", href: "/contact" },
+];
 
 export default function GlassNavbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [showConsultationModal, setShowConsultationModal] = useState(false);
 
-  const navLinks = [
-    { name: "Intelligence", href: "/" },
-    { name: "Solutions", href: "#solutions" },
-    { name: "Moodboard", href: "/moodboard" },
-    { name: "Showcase", href: "/showcase" },
-    { name: "About", href: "/about" },
-    { name: "Contact", href: "/contact" },
-  ];
+  const { data: cmsNavLinks } = useQuery<NavLink[]>({
+    queryKey: ["/api/cms/nav-links?active=true"],
+  });
+
+  const navLinks = cmsNavLinks && cmsNavLinks.length > 0
+    ? [...cmsNavLinks].sort((a, b) => a.sortOrder - b.sortOrder)
+    : defaultNavLinks;
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass-heavy border-b border-border/30 shadow-lg shadow-black/20">

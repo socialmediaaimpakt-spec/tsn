@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { HeroSlide, Testimonial, Stat, BrandLogo, FooterLink, SocialLink } from "@shared/schema";
+import type { HeroSlide, Testimonial, Stat, BrandLogo, FooterLink, SocialLink, NavLink } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,9 +13,9 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, GripVertical, Image as ImageIcon, Star, Quote, TrendingUp, Building2, Link as LinkIcon, Save, X, Share2 } from "lucide-react";
+import { Plus, Edit, Trash2, GripVertical, Image as ImageIcon, Star, Quote, TrendingUp, Building2, Link as LinkIcon, Save, X, Share2, Navigation } from "lucide-react";
 
-type CMSTab = "hero" | "testimonials" | "stats" | "brands" | "footer" | "social";
+type CMSTab = "hero" | "testimonials" | "stats" | "brands" | "footer" | "social" | "nav";
 
 export default function CMSPanel() {
   const { toast } = useToast();
@@ -38,6 +38,9 @@ export default function CMSPanel() {
   
   const [socialDialogOpen, setSocialDialogOpen] = useState(false);
   const [editingSocialLink, setEditingSocialLink] = useState<SocialLink | null>(null);
+  
+  const [navDialogOpen, setNavDialogOpen] = useState(false);
+  const [editingNavLink, setEditingNavLink] = useState<NavLink | null>(null);
 
   const { data: heroSlides = [], isLoading: loadingHero } = useQuery<HeroSlide[]>({
     queryKey: ["/api/cms/hero-slides"],
@@ -62,6 +65,10 @@ export default function CMSPanel() {
   const { data: socialLinks = [], isLoading: loadingSocial } = useQuery<SocialLink[]>({
     queryKey: ["/api/cms/social-links"],
   });
+  
+  const { data: navLinks = [], isLoading: loadingNav } = useQuery<NavLink[]>({
+    queryKey: ["/api/cms/nav-links"],
+  });
 
   return (
     <div className="space-y-6">
@@ -73,7 +80,11 @@ export default function CMSPanel() {
       </div>
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as CMSTab)}>
-        <TabsList className="grid grid-cols-6 w-full max-w-4xl">
+        <TabsList className="grid grid-cols-7 w-full max-w-5xl">
+          <TabsTrigger value="nav" data-testid="cms-tab-nav">
+            <Navigation className="w-4 h-4 mr-2" />
+            Navigation
+          </TabsTrigger>
           <TabsTrigger value="hero" data-testid="cms-tab-hero">
             <ImageIcon className="w-4 h-4 mr-2" />
             Hero
@@ -99,6 +110,17 @@ export default function CMSPanel() {
             Social
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="nav" className="mt-6">
+          <NavLinksSection
+            links={navLinks}
+            isLoading={loadingNav}
+            dialogOpen={navDialogOpen}
+            setDialogOpen={setNavDialogOpen}
+            editingItem={editingNavLink}
+            setEditingItem={setEditingNavLink}
+          />
+        </TabsContent>
 
         <TabsContent value="hero" className="mt-6">
           <HeroSlidesSection 
@@ -1624,6 +1646,225 @@ function SocialLinksSection({
             <div className="flex justify-end gap-2 pt-4">
               <Button variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>Cancel</Button>
               <Button onClick={handleSubmit} disabled={!formData.platform || !formData.url} data-testid="button-save-social">
+                <Save className="w-4 h-4 mr-2" />
+                {editingItem ? "Update" : "Create"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function NavLinksSection({
+  links,
+  isLoading,
+  dialogOpen,
+  setDialogOpen,
+  editingItem,
+  setEditingItem,
+}: {
+  links: NavLink[];
+  isLoading: boolean;
+  dialogOpen: boolean;
+  setDialogOpen: (open: boolean) => void;
+  editingItem: NavLink | null;
+  setEditingItem: (item: NavLink | null) => void;
+}) {
+  const { toast } = useToast();
+  const [formData, setFormData] = useState({
+    name: "",
+    href: "",
+    sortOrder: 0,
+    active: true,
+  });
+
+  const resetForm = () => {
+    setFormData({
+      name: "",
+      href: "",
+      sortOrder: links.length,
+      active: true,
+    });
+    setEditingItem(null);
+  };
+
+  const invalidateNavLinks = () => {
+    queryClient.invalidateQueries({ queryKey: ["/api/cms/nav-links"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/cms/nav-links?active=true"] });
+  };
+
+  const createMutation = useMutation({
+    mutationFn: (data: typeof formData) => apiRequest("POST", "/api/cms/nav-links", data),
+    onSuccess: () => {
+      invalidateNavLinks();
+      toast({ title: "Navigation link added!" });
+      setDialogOpen(false);
+      resetForm();
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (data: { id: string; updates: Partial<typeof formData> }) => 
+      apiRequest("PATCH", `/api/cms/nav-links/${data.id}`, data.updates),
+    onSuccess: () => {
+      invalidateNavLinks();
+      toast({ title: "Navigation link updated!" });
+      setDialogOpen(false);
+      resetForm();
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/cms/nav-links/${id}`),
+    onSuccess: () => {
+      invalidateNavLinks();
+      toast({ title: "Navigation link deleted!" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const handleEdit = (item: NavLink) => {
+    setEditingItem(item);
+    setFormData({
+      name: item.name,
+      href: item.href,
+      sortOrder: item.sortOrder,
+      active: item.active,
+    });
+    setDialogOpen(true);
+  };
+
+  const handleSubmit = () => {
+    if (editingItem) {
+      updateMutation.mutate({ id: editingItem.id, updates: formData });
+    } else {
+      createMutation.mutate(formData);
+    }
+  };
+
+  const handleToggleActive = (item: NavLink) => {
+    updateMutation.mutate({ id: item.id, updates: { active: !item.active } });
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <div>
+          <h3 className="text-lg font-medium">Header Navigation</h3>
+          <p className="text-sm text-muted-foreground">Toggle which navigation links appear in the header menu</p>
+        </div>
+        <Button onClick={() => { resetForm(); setDialogOpen(true); }} data-testid="button-add-nav">
+          <Plus className="w-4 h-4 mr-2" />
+          Add Link
+        </Button>
+      </div>
+
+      {isLoading ? (
+        <div className="text-muted-foreground">Loading...</div>
+      ) : links.length === 0 ? (
+        <Card className="p-8 text-center">
+          <Navigation className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+          <p className="text-muted-foreground mb-4">No navigation links configured yet.</p>
+          <Button onClick={() => { resetForm(); setDialogOpen(true); }}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Navigation Link
+          </Button>
+        </Card>
+      ) : (
+        <div className="space-y-2">
+          {links.sort((a, b) => a.sortOrder - b.sortOrder).map((link) => (
+            <Card key={link.id} className={`p-4 ${!link.active ? "opacity-60" : ""}`}>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <Switch
+                    checked={link.active}
+                    onCheckedChange={() => handleToggleActive(link)}
+                    data-testid={`switch-nav-active-${link.id}`}
+                  />
+                  <div>
+                    <p className="font-medium">{link.name}</p>
+                    <p className="text-sm text-muted-foreground">{link.href}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant={link.active ? "default" : "secondary"}>
+                    {link.active ? "Visible" : "Hidden"}
+                  </Badge>
+                  <Button size="icon" variant="ghost" onClick={() => handleEdit(link)} data-testid={`button-edit-nav-${link.id}`}>
+                    <Edit className="w-4 h-4" />
+                  </Button>
+                  <Button 
+                    size="icon" 
+                    variant="ghost" 
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => deleteMutation.mutate(link.id)}
+                    data-testid={`button-delete-nav-${link.id}`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
+        <DialogContent className="max-w-md" data-testid="dialog-nav-link">
+          <DialogHeader>
+            <DialogTitle>{editingItem ? "Edit Navigation Link" : "Add Navigation Link"}</DialogTitle>
+            <DialogDescription>Configure a header navigation link</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Name *</Label>
+              <Input
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="e.g., Showcase"
+                data-testid="input-nav-name"
+              />
+            </div>
+            <div>
+              <Label>URL *</Label>
+              <Input
+                value={formData.href}
+                onChange={(e) => setFormData({ ...formData, href: e.target.value })}
+                placeholder="e.g., /showcase or #section"
+                data-testid="input-nav-href"
+              />
+            </div>
+            <div>
+              <Label>Sort Order</Label>
+              <Input
+                type="number"
+                value={formData.sortOrder}
+                onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) || 0 })}
+                placeholder="0"
+                data-testid="input-nav-order"
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <Switch
+                checked={formData.active}
+                onCheckedChange={(checked) => setFormData({ ...formData, active: checked })}
+                data-testid="switch-nav-form-active"
+              />
+              <Label>Visible in header</Label>
+            </div>
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>Cancel</Button>
+              <Button onClick={handleSubmit} disabled={!formData.name || !formData.href} data-testid="button-save-nav">
                 <Save className="w-4 h-4 mr-2" />
                 {editingItem ? "Update" : "Create"}
               </Button>

@@ -619,3 +619,23 @@ export const insertSocialLinkSchema = createInsertSchema(socialLinks).omit({
 
 export type InsertSocialLink = z.infer<typeof insertSocialLinkSchema>;
 export type SocialLink = typeof socialLinks.$inferSelect;
+
+// CMS: Navigation Links (Header)
+export const navLinks = pgTable("nav_links", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(), // Display text (e.g., "Showcase", "About")
+  href: text("href").notNull(), // Link URL (e.g., "/showcase", "/about")
+  sortOrder: integer("sort_order").default(0).notNull(),
+  active: boolean("active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertNavLinkSchema = createInsertSchema(navLinks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertNavLink = z.infer<typeof insertNavLinkSchema>;
+export type NavLink = typeof navLinks.$inferSelect;
