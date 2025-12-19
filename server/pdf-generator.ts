@@ -1895,7 +1895,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Current version - increment this when making changes to force regeneration
-export const COMPANY_PROFILE_VERSION = 'v9';
+export const COMPANY_PROFILE_VERSION = 'v10';
 
 export async function generateCompanyProfilePDF(forceRegenerate: boolean = false): Promise<string> {
   const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
@@ -2054,10 +2054,7 @@ function generateCompanyProfileHTML(): string {
             left: 0;
             right: 0;
             bottom: 0;
-            background: 
-              radial-gradient(ellipse at top right, rgba(0, 200, 255, 0.08) 0%, transparent 50%),
-              radial-gradient(ellipse at bottom left, rgba(0, 200, 255, 0.05) 0%, transparent 40%),
-              linear-gradient(135deg, #0D1526 0%, #070B14 50%, #0D1526 100%);
+            background: linear-gradient(135deg, #0D1526 0%, #070B14 50%, #0D1526 100%);
             z-index: 1;
           }
           
@@ -2101,9 +2098,7 @@ function generateCompanyProfileHTML(): string {
           }
           
           .cover-years-accent {
-            background: linear-gradient(90deg, #00C8FF, #60E0FF);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #00C8FF;
           }
           
           .cover-title {
@@ -2114,7 +2109,6 @@ function generateCompanyProfileHTML(): string {
             text-transform: uppercase;
             color: #FFFFFF;
             margin-bottom: 12px;
-            text-shadow: 0 0 60px rgba(0, 200, 255, 0.3);
           }
           
           .cover-subtitle {
@@ -2413,7 +2407,6 @@ function generateCompanyProfileHTML(): string {
             color: #FFFFFF;
             margin-bottom: 24px;
             text-align: center;
-            text-shadow: 0 0 20px rgba(0, 200, 255, 0.3);
           }
           
           .contact-grid {
