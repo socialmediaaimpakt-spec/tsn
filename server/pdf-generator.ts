@@ -1895,7 +1895,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Current version - increment this when making changes to force regeneration
-export const COMPANY_PROFILE_VERSION = 'v8';
+export const COMPANY_PROFILE_VERSION = 'v9';
 
 export async function generateCompanyProfilePDF(forceRegenerate: boolean = false): Promise<string> {
   const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
@@ -2174,11 +2174,10 @@ function generateCompanyProfileHTML(): string {
           }
           
           .glass-card {
-            background: rgba(255, 255, 255, 0.03);
+            background: #0c1628;
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
             padding: 24px;
-            backdrop-filter: blur(10px);
           }
           
           .journey-text {
