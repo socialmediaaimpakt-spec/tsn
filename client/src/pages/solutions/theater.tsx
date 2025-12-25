@@ -1,4 +1,4 @@
-import { Lightbulb, Volume2, Blinds } from "lucide-react";
+import { Lightbulb, Volume2 } from "lucide-react";
 import SolutionPageTemplate from "@/components/SolutionPageTemplate";
 
 export default function TheaterSolution() {
@@ -84,8 +84,7 @@ export default function TheaterSolution() {
       ]}
       relatedSolutions={[
         { title: "Audio Systems", href: "/solutions/audio", icon: Volume2 },
-        { title: "Lighting Control", href: "/solutions/lighting", icon: Lightbulb },
-        { title: "Motorized Shading", href: "/solutions/shading", icon: Blinds }
+        { title: "Lighting Control", href: "/solutions/lighting", icon: Lightbulb }
       ]}
     />
   );

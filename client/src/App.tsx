@@ -11,6 +11,9 @@ import Moodboard from "@/pages/moodboard";
 import ProductDetail from "@/pages/product-detail";
 import Admin from "@/pages/admin";
 import FlipbookViewer from "@/pages/flipbook-viewer";
+import LightingSolution from "@/pages/solutions/lighting";
+import TheaterSolution from "@/pages/solutions/theater";
+import AudioSolution from "@/pages/solutions/audio";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -24,6 +27,9 @@ function Router() {
       <Route path="/product/:id" component={ProductDetail} />
       <Route path="/view/:token" component={FlipbookViewer} />
       <Route path="/admin" component={Admin} />
+      <Route path="/solutions/lighting" component={LightingSolution} />
+      <Route path="/solutions/theater" component={TheaterSolution} />
+      <Route path="/solutions/audio" component={AudioSolution} />
       <Route component={NotFound} />
     </Switch>
   );

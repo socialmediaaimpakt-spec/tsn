@@ -1,4 +1,4 @@
-import { Volume2, Tv, Thermometer } from "lucide-react";
+import { Volume2, Tv } from "lucide-react";
 import SolutionPageTemplate from "@/components/SolutionPageTemplate";
 
 export default function LightingSolution() {
@@ -84,8 +84,7 @@ export default function LightingSolution() {
       ]}
       relatedSolutions={[
         { title: "Audio Systems", href: "/solutions/audio", icon: Volume2 },
-        { title: "Home Theater", href: "/solutions/theater", icon: Tv },
-        { title: "Climate Control", href: "/solutions/climate", icon: Thermometer }
+        { title: "Home Theater", href: "/solutions/theater", icon: Tv }
       ]}
     />
   );

@@ -1,4 +1,4 @@
-import { Lightbulb, Tv, Network } from "lucide-react";
+import { Lightbulb, Tv } from "lucide-react";
 import SolutionPageTemplate from "@/components/SolutionPageTemplate";
 
 export default function AudioSolution() {
@@ -84,8 +84,7 @@ export default function AudioSolution() {
       ]}
       relatedSolutions={[
         { title: "Home Theater", href: "/solutions/theater", icon: Tv },
-        { title: "Lighting Control", href: "/solutions/lighting", icon: Lightbulb },
-        { title: "Network Infrastructure", href: "/solutions/network", icon: Network }
+        { title: "Lighting Control", href: "/solutions/lighting", icon: Lightbulb }
       ]}
     />
   );

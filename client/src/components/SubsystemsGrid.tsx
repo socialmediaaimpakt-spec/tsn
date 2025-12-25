@@ -1,6 +1,7 @@
-import { Lightbulb, Thermometer, Volume2, Tv, Shield, Blinds, Smartphone, Network } from "lucide-react";
+import { Lightbulb, Thermometer, Volume2, Tv, Shield, Blinds, Smartphone, Network, ArrowRight } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useCallback } from "react";
+import { Link } from "wouter";
 
 const subsystems = [
   {
@@ -8,48 +9,56 @@ const subsystems = [
     title: "Lighting Intelligence",
     brand: "Lutron",
     description: "Circadian-responsive lighting that adapts to natural rhythms and architectural intent.",
+    href: "/solutions/lighting",
   },
   {
     icon: Thermometer,
     title: "Climate Harmony",
     brand: "Smart HVAC",
     description: "Zone-based climate control that anticipates comfort needs across every space.",
+    href: null,
   },
   {
     icon: Volume2,
     title: "Architectural Audio",
     brand: "Sonos · Steinway Lyngdorf",
     description: "Invisible multi-room sound systems engineered for acoustic perfection.",
+    href: "/solutions/audio",
   },
   {
     icon: Tv,
     title: "Visual Experiences",
     brand: "C SEED",
     description: "Retractable displays and cinema systems that vanish when not in use.",
+    href: "/solutions/theater",
   },
   {
     icon: Shield,
     title: "Intelligent Security",
     brand: "Enterprise Grade",
     description: "Proactive security systems with facial recognition and behavioral learning.",
+    href: null,
   },
   {
     icon: Blinds,
     title: "Automated Shading",
     brand: "Motorized Systems",
     description: "Light and privacy control that follows the sun's path throughout the day.",
+    href: null,
   },
   {
     icon: Smartphone,
     title: "Unified Control",
     brand: "Basalte · Crestron",
     description: "Elegant interfaces that unify all systems into seamless, intuitive control.",
+    href: null,
   },
   {
     icon: Network,
     title: "Network Foundation",
     brand: "Enterprise Infrastructure",
     description: "Military-grade connectivity ensuring flawless performance across all systems.",
+    href: null,
   },
 ];
 
@@ -77,12 +86,8 @@ export default function SubsystemsGrid() {
 
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {subsystems.map((subsystem, index) => (
-              <div
-                key={index}
-                className="group"
-                data-testid={`card-subsystem-${index}`}
-              >
+            {subsystems.map((subsystem, index) => {
+              const CardContent = (
                 <div className="relative h-[340px] rounded-2xl bg-gradient-to-br from-card via-card to-card/95 border border-border/40 hover-elevate p-6 flex flex-col backdrop-blur-sm">
                   <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
                   
@@ -102,10 +107,36 @@ export default function SubsystemsGrid() {
                     <p className="text-sm text-muted-foreground leading-relaxed font-light flex-1" data-testid={`text-subsystem-description-${index}`}>
                       {subsystem.description}
                     </p>
+                    
+                    {subsystem.href && (
+                      <div className="flex items-center gap-2 text-primary text-sm mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span>Learn more</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </div>
+                    )}
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+
+              return subsystem.href ? (
+                <Link
+                  key={index}
+                  href={subsystem.href}
+                  className="group cursor-pointer"
+                  data-testid={`card-subsystem-${index}`}
+                >
+                  {CardContent}
+                </Link>
+              ) : (
+                <div
+                  key={index}
+                  className="group"
+                  data-testid={`card-subsystem-${index}`}
+                >
+                  {CardContent}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
