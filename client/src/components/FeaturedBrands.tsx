@@ -14,17 +14,17 @@ import somfyLogo from "@assets/Somfy_logo.svg_1767704510151.png";
 import tosoLogo from "@assets/toso-logo_1767704510152.png";
 
 const defaultBrands = [
-  { id: "1", name: "Lutron", logoUrl: lutronLogo, height: "h-6" },
-  { id: "2", name: "Crestron", logoUrl: crestronLogo, height: "h-7" },
-  { id: "3", name: "Basalte", logoUrl: basalteLogo, height: "h-7" },
-  { id: "4", name: "C SEED", logoUrl: null, height: "h-10" },
-  { id: "5", name: "Sonos", logoUrl: sonosLogo, height: "h-8" },
-  { id: "6", name: "Steinway Lyngdorf", logoUrl: steinwayLogo, height: "h-7" },
-  { id: "7", name: "Bowers & Wilkins", logoUrl: null, height: "h-6" },
-  { id: "8", name: "Control4", logoUrl: control4Logo, height: "h-7" },
-  { id: "9", name: "Marantz", logoUrl: marantzLogo, height: "h-8" },
-  { id: "10", name: "Somfy", logoUrl: somfyLogo, height: "h-7" },
-  { id: "11", name: "TOSO", logoUrl: tosoLogo, height: "h-7" },
+  { id: "1", name: "Lutron", logoUrl: lutronLogo },
+  { id: "2", name: "Crestron", logoUrl: crestronLogo },
+  { id: "3", name: "Basalte", logoUrl: basalteLogo },
+  { id: "4", name: "C SEED", logoUrl: null },
+  { id: "5", name: "Sonos", logoUrl: sonosLogo },
+  { id: "6", name: "Steinway Lyngdorf", logoUrl: steinwayLogo },
+  { id: "7", name: "Bowers & Wilkins", logoUrl: null },
+  { id: "8", name: "Control4", logoUrl: control4Logo },
+  { id: "9", name: "Marantz", logoUrl: marantzLogo },
+  { id: "10", name: "Somfy", logoUrl: somfyLogo },
+  { id: "11", name: "TOSO", logoUrl: tosoLogo },
 ];
 
 export default function FeaturedBrands() {
@@ -68,15 +68,15 @@ export default function FeaturedBrands() {
               className="flex-shrink-0 mx-6 md:mx-10"
               data-testid={`brand-logo-${brand.id}`}
             >
-              <div className="h-12 flex items-center justify-center group cursor-default">
+              <div className="h-8 flex items-center justify-center group cursor-default">
                 {brand.logoUrl ? (
                   <img
                     src={brand.logoUrl}
                     alt={brand.name}
-                    className={`${(brand as any).height || 'h-8'} w-auto object-contain brightness-0 invert opacity-50 group-hover:opacity-90 transition-opacity duration-300`}
+                    className="max-h-5 w-auto object-contain brightness-0 invert opacity-50 group-hover:opacity-80 transition-opacity duration-300"
                   />
                 ) : (
-                  <span className="text-white/30 text-sm md:text-base font-light tracking-[0.2em] group-hover:text-white/60 transition-colors duration-300 whitespace-nowrap">
+                  <span className="text-white/40 text-xs font-light tracking-[0.15em] group-hover:text-white/70 transition-colors duration-300 whitespace-nowrap">
                     {brand.name.toUpperCase()}
                   </span>
                 )}
