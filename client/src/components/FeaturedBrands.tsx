@@ -32,8 +32,10 @@ export default function FeaturedBrands() {
     queryKey: ["/api/cms/brand-logos?active=true"],
   });
 
-  const brands = cmsLogos.length > 0 
-    ? cmsLogos.filter(b => b.active).sort((a, b) => a.sortOrder - b.sortOrder)
+  // Use CMS logos only if they have actual logo URLs, otherwise use defaults
+  const cmsLogosWithUrls = cmsLogos.filter(b => b.active && b.logoUrl);
+  const brands = cmsLogosWithUrls.length > 0 
+    ? cmsLogosWithUrls.sort((a, b) => a.sortOrder - b.sortOrder)
     : defaultBrands;
 
   // Double the brands array for seamless infinite scroll
