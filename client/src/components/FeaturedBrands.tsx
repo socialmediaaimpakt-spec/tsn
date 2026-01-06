@@ -14,17 +14,17 @@ import somfyLogo from "@assets/Somfy_logo.svg_1767704510151.png";
 import tosoLogo from "@assets/toso-logo_1767704510152.png";
 
 const defaultBrands = [
-  { id: "1", name: "Lutron", logoUrl: lutronLogo },
-  { id: "2", name: "Crestron", logoUrl: crestronLogo },
-  { id: "3", name: "Basalte", logoUrl: basalteLogo },
-  { id: "4", name: "C SEED", logoUrl: cseedLogo },
-  { id: "5", name: "Sonos", logoUrl: sonosLogo },
-  { id: "6", name: "Steinway Lyngdorf", logoUrl: steinwayLogo },
-  { id: "7", name: "Bowers & Wilkins", logoUrl: bwLogo },
-  { id: "8", name: "Control4", logoUrl: control4Logo },
-  { id: "9", name: "Marantz", logoUrl: marantzLogo },
-  { id: "10", name: "Somfy", logoUrl: somfyLogo },
-  { id: "11", name: "TOSO", logoUrl: tosoLogo },
+  { id: "1", name: "Lutron", logoUrl: lutronLogo, height: "h-6" },
+  { id: "2", name: "Crestron", logoUrl: crestronLogo, height: "h-8" },
+  { id: "3", name: "Basalte", logoUrl: basalteLogo, height: "h-7" },
+  { id: "4", name: "C SEED", logoUrl: cseedLogo, height: "h-6" },
+  { id: "5", name: "Sonos", logoUrl: sonosLogo, height: "h-5" },
+  { id: "6", name: "Steinway Lyngdorf", logoUrl: steinwayLogo, height: "h-8" },
+  { id: "7", name: "Bowers & Wilkins", logoUrl: bwLogo, height: "h-6" },
+  { id: "8", name: "Control4", logoUrl: control4Logo, height: "h-7" },
+  { id: "9", name: "Marantz", logoUrl: marantzLogo, height: "h-5" },
+  { id: "10", name: "Somfy", logoUrl: somfyLogo, height: "h-7" },
+  { id: "11", name: "TOSO", logoUrl: tosoLogo, height: "h-7" },
 ];
 
 export default function FeaturedBrands() {
@@ -73,7 +73,7 @@ export default function FeaturedBrands() {
                   <img
                     src={brand.logoUrl}
                     alt={brand.name}
-                    className="max-w-full max-h-full object-contain brightness-0 invert opacity-40 group-hover:opacity-80 transition-opacity duration-300"
+                    className={`${(brand as any).height || 'h-8'} w-auto object-contain brightness-0 invert opacity-50 group-hover:opacity-90 transition-opacity duration-300`}
                   />
                 ) : (
                   <span className="text-white/30 text-sm md:text-base font-light tracking-[0.2em] group-hover:text-white/60 transition-colors duration-300 whitespace-nowrap">
