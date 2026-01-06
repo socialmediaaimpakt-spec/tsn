@@ -139,7 +139,7 @@ export default function HeroSection() {
               className="text-base md:text-lg text-white/80 max-w-3xl mx-auto font-light tracking-wide leading-relaxed"
               data-testid="text-hero-description"
             >
-              A new design philosophy where technology enhances architecture instead of competing with it. Intelligence that adapts to your lifestyle, your routines, and your space. Powered by <span className="text-white/90">AURA</span> — the Autonomous Unified Response Agent built by Trescent. A seamless blend of design, engineering, and next-generation intelligence.
+              Architectural Intelligence — where smart home technology enhances your space instead of cluttering it. We design and install complete home automation: lighting control, immersive audio, private cinema, climate, security, and motorized shading. All unified into one seamless experience that learns how you live.
             </p>
 
             <div className="flex items-center justify-center mt-8">
