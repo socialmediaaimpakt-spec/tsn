@@ -21,10 +21,10 @@ export default function Home() {
     queryKey: ["/api/site-settings/homepage"],
   });
 
-  // Default to shown for Stats and Brands, hidden for Testimonials
+  // Default to shown for Stats, hidden for Testimonials and Brands
   const showStats = settings?.showStats ?? true;
   const showTestimonials = settings?.showTestimonials ?? false;
-  const showFeaturedBrands = settings?.showFeaturedBrands ?? true;
+  const showFeaturedBrands = settings?.showFeaturedBrands ?? false;
 
   return (
     <div className="min-h-screen relative">
