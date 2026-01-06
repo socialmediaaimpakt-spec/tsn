@@ -15,14 +15,14 @@ import tosoLogo from "@assets/toso-logo_1767704510152.png";
 
 const defaultBrands = [
   { id: "1", name: "Lutron", logoUrl: lutronLogo, height: "h-6" },
-  { id: "2", name: "Crestron", logoUrl: crestronLogo, height: "h-8" },
+  { id: "2", name: "Crestron", logoUrl: crestronLogo, height: "h-7" },
   { id: "3", name: "Basalte", logoUrl: basalteLogo, height: "h-7" },
-  { id: "4", name: "C SEED", logoUrl: cseedLogo, height: "h-6" },
-  { id: "5", name: "Sonos", logoUrl: sonosLogo, height: "h-5" },
-  { id: "6", name: "Steinway Lyngdorf", logoUrl: steinwayLogo, height: "h-8" },
+  { id: "4", name: "C SEED", logoUrl: cseedLogo, height: "h-10" },
+  { id: "5", name: "Sonos", logoUrl: sonosLogo, height: "h-8" },
+  { id: "6", name: "Steinway Lyngdorf", logoUrl: steinwayLogo, height: "h-7" },
   { id: "7", name: "Bowers & Wilkins", logoUrl: bwLogo, height: "h-6" },
   { id: "8", name: "Control4", logoUrl: control4Logo, height: "h-7" },
-  { id: "9", name: "Marantz", logoUrl: marantzLogo, height: "h-5" },
+  { id: "9", name: "Marantz", logoUrl: marantzLogo, height: "h-8" },
   { id: "10", name: "Somfy", logoUrl: somfyLogo, height: "h-7" },
   { id: "11", name: "TOSO", logoUrl: tosoLogo, height: "h-7" },
 ];
