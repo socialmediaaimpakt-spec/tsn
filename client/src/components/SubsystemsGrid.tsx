@@ -74,13 +74,13 @@ export default function SubsystemsGrid() {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-20">
           <p className="text-xs text-muted-foreground mb-3 uppercase tracking-[0.2em] font-light">
-            COMPLETE HOME AUTOMATION
+            CUSTOMIZED SMART HOME SOLUTIONS
           </p>
           <h2 className="text-5xl md:text-6xl font-light text-foreground tracking-tight mb-6" data-testid="text-subsystems-title">
-            What We Integrate
+            Designed For Your Space
           </h2>
           <p className="text-base text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed">
-            Every system unified into one seamless experience — designed, installed, and supported by Trescent
+            We don't just install systems — we design bespoke solutions tailored to your architecture, lifestyle, and vision. Every project engineered from the ground up.
           </p>
         </div>
 
