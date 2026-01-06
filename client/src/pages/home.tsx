@@ -32,11 +32,11 @@ export default function Home() {
       <div className="relative z-10">
         <GlassNavbar />
         <HeroSection />
-        <FeaturesGrid />
         <SubsystemsGrid />
         {showStats && <StatsSection />}
-        {showTestimonials && <TestimonialsSection />}
         {showFeaturedBrands && <FeaturedBrands />}
+        <FeaturesGrid />
+        {showTestimonials && <TestimonialsSection />}
         <CTASection />
         <Footer />
       </div>

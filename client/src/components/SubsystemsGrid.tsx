@@ -74,13 +74,13 @@ export default function SubsystemsGrid() {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-20">
           <p className="text-xs text-muted-foreground mb-3 uppercase tracking-[0.2em] font-light">
-            INTEGRATED ECOSYSTEMS
+            COMPLETE HOME AUTOMATION
           </p>
           <h2 className="text-5xl md:text-6xl font-light text-foreground tracking-tight mb-6" data-testid="text-subsystems-title">
-            Solutions
+            What We Integrate
           </h2>
           <p className="text-base text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed">
-            Every system, every sensor, every interface — orchestrated into a singular intelligent experience
+            Every system unified into one seamless experience — designed, installed, and supported by Trescent
           </p>
         </div>
 
