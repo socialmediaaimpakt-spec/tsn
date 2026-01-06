@@ -31,6 +31,9 @@ export function log(message: string, source = "express") {
 
 export const app = express();
 
+// Trust proxy for deployed environments (Replit, Railway, etc.)
+app.set('trust proxy', 1);
+
 // Session store for production use
 const MemoryStoreSession = MemoryStore(session);
 
@@ -52,6 +55,7 @@ app.use(session({
   cookie: {
     secure: process.env.NODE_ENV === 'production',
     httpOnly: true,
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
     maxAge: 24 * 60 * 60 * 1000 // 24 hours
   }
 }));
