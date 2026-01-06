@@ -80,7 +80,7 @@ export default function SubsystemsGrid() {
             Designed For Your Space
           </h2>
           <p className="text-base text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed">
-            We don't just install systems — we design bespoke solutions tailored to your architecture, lifestyle, and vision. Every project engineered from the ground up.
+            We define bespoke smart home solutions tailored to your architecture, lifestyle, and vision. Every project engineered from the ground up.
           </p>
         </div>
 
