@@ -1,13 +1,30 @@
 import { useQuery } from "@tanstack/react-query";
 import type { BrandLogo } from "@shared/schema";
 
+import lutronLogo from "@assets/lutron-logo-black_1767704510151.png";
+import crestronLogo from "@assets/Crestron-Logo-1536x864_1767704510151.png";
+import basalteLogo from "@assets/Basalte_logo_2053242538_1767704510150.jpg";
+import cseedLogo from "@assets/C-SEED-ENTERTAINMENT-SYSTEMS-GMBH-logo-637038570813282577_1767704510150.jpg";
+import sonosLogo from "@assets/Sonos-Logo.wine_1767704510151.png";
+import steinwayLogo from "@assets/Steinway-Lyngdorf-black-logo-on-two-lines_1767704510151.png";
+import bwLogo from "@assets/B&W_logo_1767704510150.jpg";
+import control4Logo from "@assets/control4-logo_1767704510150.png";
+import marantzLogo from "@assets/Marantz-Logo.wine_1767704510151.png";
+import somfyLogo from "@assets/Somfy_logo.svg_1767704510151.png";
+import tosoLogo from "@assets/toso-logo_1767704510152.png";
+
 const defaultBrands = [
-  { id: "1", name: "LUTRON", logoUrl: "" },
-  { id: "2", name: "CRESTRON", logoUrl: "" },
-  { id: "3", name: "BASALTE", logoUrl: "" },
-  { id: "4", name: "C SEED", logoUrl: "" },
-  { id: "5", name: "SONOS", logoUrl: "" },
-  { id: "6", name: "STEINWAY LYNGDORF", logoUrl: "" },
+  { id: "1", name: "Lutron", logoUrl: lutronLogo },
+  { id: "2", name: "Crestron", logoUrl: crestronLogo },
+  { id: "3", name: "Basalte", logoUrl: basalteLogo },
+  { id: "4", name: "C SEED", logoUrl: cseedLogo },
+  { id: "5", name: "Sonos", logoUrl: sonosLogo },
+  { id: "6", name: "Steinway Lyngdorf", logoUrl: steinwayLogo },
+  { id: "7", name: "Bowers & Wilkins", logoUrl: bwLogo },
+  { id: "8", name: "Control4", logoUrl: control4Logo },
+  { id: "9", name: "Marantz", logoUrl: marantzLogo },
+  { id: "10", name: "Somfy", logoUrl: somfyLogo },
+  { id: "11", name: "TOSO", logoUrl: tosoLogo },
 ];
 
 export default function FeaturedBrands() {

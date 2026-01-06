@@ -21,10 +21,10 @@ export default function Home() {
     queryKey: ["/api/site-settings/homepage"],
   });
 
-  // Default to hidden until enabled in CMS (except Stats which shows by default)
+  // Default to shown for Stats and Brands, hidden for Testimonials
   const showStats = settings?.showStats ?? true;
   const showTestimonials = settings?.showTestimonials ?? false;
-  const showFeaturedBrands = settings?.showFeaturedBrands ?? false;
+  const showFeaturedBrands = settings?.showFeaturedBrands ?? true;
 
   return (
     <div className="min-h-screen relative">
