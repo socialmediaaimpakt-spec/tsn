@@ -43,12 +43,12 @@ export default function FeaturedBrands() {
 
   return (
     <section className="py-12 md:py-16 overflow-hidden border-t border-white/5">
-      <div className="max-w-7xl mx-auto px-6 mb-8">
+      <div className="max-w-7xl mx-auto px-6 mb-12">
         <div className="text-center">
-          <p className="text-[10px] uppercase tracking-[0.4em] text-primary/60 mb-2">
-            Trusted Partners
+          <p className="text-xs text-muted-foreground mb-3 uppercase tracking-[0.2em] font-light">
+            TRUSTED PARTNERS
           </p>
-          <h2 className="text-xl md:text-2xl font-extralight text-white/80 tracking-wide">
+          <h2 className="text-5xl md:text-6xl font-light text-foreground tracking-tight">
             World-Class Brands
           </h2>
         </div>
