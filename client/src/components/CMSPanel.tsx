@@ -13,9 +13,10 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, GripVertical, Image as ImageIcon, Star, Quote, TrendingUp, Building2, Link as LinkIcon, Save, X, Share2, Navigation } from "lucide-react";
+import { Plus, Edit, Trash2, GripVertical, Image as ImageIcon, Star, Quote, TrendingUp, Building2, Link as LinkIcon, Save, X, Share2, Navigation, FileText } from "lucide-react";
+import CompanyProfileEditor from "./CompanyProfileEditor";
 
-type CMSTab = "hero" | "testimonials" | "stats" | "brands" | "footer" | "social" | "nav";
+type CMSTab = "hero" | "testimonials" | "stats" | "brands" | "footer" | "social" | "nav" | "profile";
 
 export default function CMSPanel() {
   const { toast } = useToast();
@@ -80,7 +81,7 @@ export default function CMSPanel() {
       </div>
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as CMSTab)}>
-        <TabsList className="grid grid-cols-7 w-full max-w-5xl">
+        <TabsList className="grid grid-cols-8 w-full max-w-6xl">
           <TabsTrigger value="nav" data-testid="cms-tab-nav">
             <Navigation className="w-4 h-4 mr-2" />
             Navigation
@@ -108,6 +109,10 @@ export default function CMSPanel() {
           <TabsTrigger value="social" data-testid="cms-tab-social">
             <Share2 className="w-4 h-4 mr-2" />
             Social
+          </TabsTrigger>
+          <TabsTrigger value="profile" data-testid="cms-tab-profile">
+            <FileText className="w-4 h-4 mr-2" />
+            Profile PDF
           </TabsTrigger>
         </TabsList>
 
@@ -186,6 +191,10 @@ export default function CMSPanel() {
             editingItem={editingSocialLink}
             setEditingItem={setEditingSocialLink}
           />
+        </TabsContent>
+
+        <TabsContent value="profile" className="mt-6">
+          <CompanyProfileEditor />
         </TabsContent>
       </Tabs>
     </div>
