@@ -35,6 +35,8 @@ import {
   type InsertSocialLink,
   type NavLink,
   type InsertNavLink,
+  type CompanyProfileContent,
+  type InsertCompanyProfileContent,
   users, 
   projects,
   passwordResets,
@@ -52,7 +54,8 @@ import {
   brandLogos,
   footerLinks,
   socialLinks,
-  navLinks
+  navLinks,
+  companyProfileContent
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, and } from "drizzle-orm";
@@ -177,6 +180,12 @@ export interface IStorage {
   createNavLink(link: InsertNavLink): Promise<NavLink>;
   updateNavLink(id: string, link: Partial<InsertNavLink>): Promise<NavLink>;
   deleteNavLink(id: string): Promise<void>;
+  
+  // CMS: Company Profile Content
+  getCompanyProfileContent(): Promise<CompanyProfileContent[]>;
+  getCompanyProfileSection(section: string): Promise<CompanyProfileContent | undefined>;
+  upsertCompanyProfileContent(content: InsertCompanyProfileContent): Promise<CompanyProfileContent>;
+  deleteCompanyProfileContent(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -738,6 +747,35 @@ export class DatabaseStorage implements IStorage {
   
   async deleteNavLink(id: string): Promise<void> {
     await db.delete(navLinks).where(eq(navLinks.id, id));
+  }
+  
+  // CMS: Company Profile Content
+  async getCompanyProfileContent(): Promise<CompanyProfileContent[]> {
+    return await db.select().from(companyProfileContent).orderBy(asc(companyProfileContent.sortOrder));
+  }
+  
+  async getCompanyProfileSection(section: string): Promise<CompanyProfileContent | undefined> {
+    const [content] = await db.select().from(companyProfileContent).where(eq(companyProfileContent.section, section));
+    return content || undefined;
+  }
+  
+  async upsertCompanyProfileContent(insertContent: InsertCompanyProfileContent): Promise<CompanyProfileContent> {
+    // Check if section exists
+    const existing = await this.getCompanyProfileSection(insertContent.section);
+    if (existing) {
+      const [updated] = await db
+        .update(companyProfileContent)
+        .set({ ...insertContent, updatedAt: new Date() })
+        .where(eq(companyProfileContent.section, insertContent.section))
+        .returning();
+      return updated;
+    }
+    const [created] = await db.insert(companyProfileContent).values(insertContent).returning();
+    return created;
+  }
+  
+  async deleteCompanyProfileContent(id: string): Promise<void> {
+    await db.delete(companyProfileContent).where(eq(companyProfileContent.id, id));
   }
 }
 

@@ -4,7 +4,7 @@ import express from "express";
 import path from "path";
 import fs from "fs";
 import { storage } from "./storage";
-import { insertProductSchema, insertMoodboardSchema, insertHeroSlideSchema, insertTestimonialSchema, insertStatSchema, insertBrandLogoSchema, insertFooterLinkSchema, insertSocialLinkSchema, insertNavLinkSchema, insertContactSubmissionSchema } from "@shared/schema";
+import { insertProductSchema, insertMoodboardSchema, insertHeroSlideSchema, insertTestimonialSchema, insertStatSchema, insertBrandLogoSchema, insertFooterLinkSchema, insertSocialLinkSchema, insertNavLinkSchema, insertContactSubmissionSchema, insertCompanyProfileContentSchema } from "@shared/schema";
 import { z } from "zod";
 import OpenAI from "openai";
 import { removeBackground } from "./removebg";
@@ -2187,6 +2187,50 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: error.message || "Failed to delete nav link" });
+    }
+  });
+
+  // CMS: Company Profile Content (for PDF brochure)
+  app.get("/api/cms/company-profile", async (req, res) => {
+    try {
+      const content = await storage.getCompanyProfileContent();
+      res.json(content);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to get company profile content" });
+    }
+  });
+
+  app.get("/api/cms/company-profile/:section", async (req, res) => {
+    try {
+      const content = await storage.getCompanyProfileSection(req.params.section);
+      if (!content) {
+        return res.status(404).json({ error: "Section not found" });
+      }
+      res.json(content);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to get company profile section" });
+    }
+  });
+
+  app.post("/api/cms/company-profile", async (req, res) => {
+    try {
+      const validated = insertCompanyProfileContentSchema.parse(req.body);
+      const content = await storage.upsertCompanyProfileContent(validated);
+      res.status(201).json(content);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to save company profile content" });
+    }
+  });
+
+  app.delete("/api/cms/company-profile/:id", async (req, res) => {
+    try {
+      await storage.deleteCompanyProfileContent(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete company profile content" });
     }
   });
 
