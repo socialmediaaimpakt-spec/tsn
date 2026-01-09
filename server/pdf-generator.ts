@@ -1,8 +1,115 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import puppeteer from 'puppeteer';
 import sharp from 'sharp';
 import type { Product } from '@shared/schema';
+import { storage } from './storage';
+
+// Company profile CMS content interface
+interface CompanyProfileCMSContent {
+  milestones: Array<{ year: string; title: string; description: string }>;
+  awards: string[];
+  celebrities: string[];
+  corporateClients: string[];
+  pressFeatures: Array<{ publication: string; description: string }>;
+}
+
+// Default content as fallback
+const DEFAULT_CMS_CONTENT: CompanyProfileCMSContent = {
+  milestones: [
+    { year: "2006", title: "Foundation", description: "Trescent Lifestyles founded by Harshul Parikh with a vision to redefine luxury living" },
+    { year: "2010", title: "Steinway Lyngdorf", description: "Brought Steinway Lyngdorf to India, becoming exclusive distributor for 10+ years" },
+    { year: "2012", title: "CEDIA India", description: "Founding member of CEDIA India Chapter, establishing industry standards" },
+    { year: "2016", title: "Design Collaboration", description: "Strategic partnership with Steinway Lyngdorf and Gauri Khan Design" },
+    { year: "2022", title: "Best Residential Award", description: "Smart Home Expo recognition for groundbreaking residential automation" },
+    { year: "2026", title: "Trescent 2.0", description: "20th Anniversary evolution into Architectural Intelligence" },
+  ],
+  awards: [
+    "Best of Houzz Design - 3 Consecutive Years",
+    "Lutron West India Champion - 2 Consecutive Years",
+    "#1 Home Theatre Install - What Hi-Fi Magazine",
+    "Smart Home Expo Best Residential Award 2022",
+    "THX Home Theater Certified - Level 1 & 2",
+    "Featured in Robb Report - 5 Consecutive Years",
+  ],
+  celebrities: [
+    "Shah Rukh Khan",
+    "Ranbir Kapoor",
+    "Alia Bhatt",
+    "Shilpa Shetty Kundra",
+    "Akshay Kumar",
+    "Twinkle Khanna",
+    "Shahid Kapoor",
+  ],
+  corporateClients: [
+    "Reliance Group",
+    "Orbit Construction",
+    "Lupin Pharma",
+    "ISPAT Industries",
+    "Kamala Group",
+    "Biyanis",
+    "Zee Entertainment",
+    "Emami Group",
+  ],
+  pressFeatures: [
+    { publication: "Robb Report", description: "Featured 5 consecutive years for luxury smart home innovation" },
+    { publication: "Architectural Digest", description: "Showcasing India's most prestigious smart home installations" },
+    { publication: "Elle Decor", description: "Featured for seamless integration of technology and design" },
+    { publication: "GQ India", description: "Luxury lifestyle technology for India's elite" },
+    { publication: "Bloomberg TV India", description: "Industry leadership and technology excellence coverage" },
+    { publication: "The Economic Times", description: "Pioneering smart home automation in India" },
+  ],
+};
+
+// Fetch CMS content for company profile
+async function getCompanyProfileCMSContent(): Promise<CompanyProfileCMSContent> {
+  try {
+    const sections = await storage.getAllCompanyProfileContent();
+    // Deep clone default content to avoid mutation
+    const content: CompanyProfileCMSContent = JSON.parse(JSON.stringify(DEFAULT_CMS_CONTENT));
+    
+    for (const section of sections) {
+      try {
+        const parsed = JSON.parse(section.content);
+        // Support both camelCase (from frontend) and snake_case (legacy) section names
+        switch (section.section) {
+          case 'milestones':
+            content.milestones = parsed;
+            break;
+          case 'awards':
+            content.awards = parsed;
+            break;
+          case 'celebrities':
+            content.celebrities = parsed;
+            break;
+          case 'corporateClients':
+          case 'corporate_clients':
+            content.corporateClients = parsed;
+            break;
+          case 'pressFeatures':
+          case 'press_features':
+            content.pressFeatures = parsed;
+            break;
+        }
+      } catch (e) {
+        console.error(`Failed to parse CMS content for section ${section.section}:`, e);
+      }
+    }
+    
+    return content;
+  } catch (error) {
+    console.error('Failed to fetch CMS content, using defaults:', error);
+    // Deep clone to avoid mutation
+    return JSON.parse(JSON.stringify(DEFAULT_CMS_CONTENT));
+  }
+}
+
+// Generate content hash for versioning
+function generateContentHash(content: CompanyProfileCMSContent): string {
+  const hash = crypto.createHash('md5').update(JSON.stringify(content)).digest('hex');
+  return hash.substring(0, 8);
+}
 
 interface MoodboardItem extends Product {
   selectedImageIndex?: number;
@@ -1894,27 +2001,44 @@ function generateMagazineHTML(
 }
 
 // Company Profile PDF Generator with versioning
-// Current version - increment this when making changes to force regeneration
-export const COMPANY_PROFILE_VERSION = 'v10';
+// Base version - combined with content hash for dynamic versioning
+export const COMPANY_PROFILE_BASE_VERSION = 'v11';
 
-export async function generateCompanyProfilePDF(forceRegenerate: boolean = false): Promise<string> {
+// Get current version (includes content hash)
+export async function getCompanyProfileVersion(): Promise<string> {
+  const cmsContent = await getCompanyProfileCMSContent();
+  const contentHash = generateContentHash(cmsContent);
+  return `${COMPANY_PROFILE_BASE_VERSION}-${contentHash}`;
+}
+
+export interface CompanyProfilePDFResult {
+  filepath: string;
+  version: string;
+}
+
+export async function generateCompanyProfilePDF(forceRegenerate: boolean = false): Promise<CompanyProfilePDFResult> {
   const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
   if (!fs.existsSync(pdfDir)) {
     fs.mkdirSync(pdfDir, { recursive: true });
   }
 
-  // Use versioned filename
-  const filename = `trescent-company-profile-${COMPANY_PROFILE_VERSION}.pdf`;
+  // Fetch CMS content and generate content-based version hash
+  const cmsContent = await getCompanyProfileCMSContent();
+  const contentHash = generateContentHash(cmsContent);
+  const version = `${COMPANY_PROFILE_BASE_VERSION}-${contentHash}`;
+  
+  // Use versioned filename based on content hash
+  const filename = `trescent-company-profile-${version}.pdf`;
   const filepath = path.join(pdfDir, filename);
 
   // Check if versioned PDF already exists (skip regeneration unless forced)
   if (!forceRegenerate && fs.existsSync(filepath)) {
     console.log(`[Company Profile] Using cached PDF: ${filename}`);
-    return filepath;
+    return { filepath, version };
   }
 
-  console.log(`[Company Profile] Generating new PDF: ${filename}`);
-  const html = generateCompanyProfileHTML();
+  console.log(`[Company Profile] Generating new PDF with CMS content: ${filename}`);
+  const html = generateCompanyProfileHTML(cmsContent, version);
 
   const browser = await puppeteer.launch({
     headless: true,
@@ -1950,62 +2074,15 @@ export async function generateCompanyProfilePDF(forceRegenerate: boolean = false
     });
 
     console.log(`[Company Profile] PDF generated successfully: ${filename}`);
-    return filepath;
+    return { filepath, version };
   } finally {
     await browser.close();
   }
 }
 
-function generateCompanyProfileHTML(): string {
-  const version = COMPANY_PROFILE_VERSION;
-  const milestones = [
-    { year: "2006", title: "Foundation", description: "Trescent Lifestyles founded by Harshul Parikh with a vision to redefine luxury living" },
-    { year: "2010", title: "Steinway Lyngdorf", description: "Brought Steinway Lyngdorf to India, becoming exclusive distributor for 10+ years" },
-    { year: "2012", title: "CEDIA India", description: "Founding member of CEDIA India Chapter, establishing industry standards" },
-    { year: "2016", title: "Design Collaboration", description: "Strategic partnership with Steinway Lyngdorf and Gauri Khan Design" },
-    { year: "2022", title: "Best Residential Award", description: "Smart Home Expo recognition for groundbreaking residential automation" },
-    { year: "2026", title: "Trescent 2.0", description: "20th Anniversary evolution into Architectural Intelligence" },
-  ];
-
-  const awards = [
-    "Best of Houzz Design - 3 Consecutive Years",
-    "Lutron West India Champion - 2 Consecutive Years",
-    "#1 Home Theatre Install - What Hi-Fi Magazine",
-    "Smart Home Expo Best Residential Award 2022",
-    "THX Home Theater Certified - Level 1 & 2",
-    "Featured in Robb Report - 5 Consecutive Years",
-  ];
-
-  const celebrities = [
-    "Shah Rukh Khan",
-    "Ranbir Kapoor",
-    "Alia Bhatt",
-    "Shilpa Shetty Kundra",
-    "Akshay Kumar",
-    "Twinkle Khanna",
-    "Shahid Kapoor",
-  ];
-
-  const corporateClients = [
-    "Reliance Group",
-    "Orbit Construction",
-    "Lupin Pharma",
-    "ISPAT Industries",
-    "Kamala Group",
-    "Biyanis",
-    "Zee Entertainment",
-    "Emami Group",
-  ];
-
-  const pressFeatures = [
-    { publication: "Robb Report", description: "Featured 5 consecutive years for luxury smart home innovation" },
-    { publication: "Architectural Digest", description: "Showcasing India's most prestigious smart home installations" },
-    { publication: "Elle Decor", description: "Featured for seamless integration of technology and design" },
-    { publication: "GQ India", description: "Luxury lifestyle technology for India's elite" },
-    { publication: "Bloomberg TV India", description: "Industry leadership and technology excellence coverage" },
-    { publication: "The Economic Times", description: "Pioneering smart home automation in India" },
-  ];
-
+function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: string): string {
+  const { milestones, awards, celebrities, corporateClients, pressFeatures } = content;
+  
   const formatDate = () => new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   return `
