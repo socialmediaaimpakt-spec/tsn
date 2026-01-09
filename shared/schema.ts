@@ -639,3 +639,25 @@ export const insertNavLinkSchema = createInsertSchema(navLinks).omit({
 
 export type InsertNavLink = z.infer<typeof insertNavLinkSchema>;
 export type NavLink = typeof navLinks.$inferSelect;
+
+// CMS: Company Profile Content (for PDF brochure)
+export const companyProfileContent = pgTable("company_profile_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  section: text("section").notNull().unique(), // "cover", "milestones", "awards", "celebrities", "corporateClients", "pressFeatures", "journey"
+  title: text("title"),
+  subtitle: text("subtitle"),
+  content: text("content"), // JSON string for complex data
+  sortOrder: integer("sort_order").default(0).notNull(),
+  active: boolean("active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertCompanyProfileContentSchema = createInsertSchema(companyProfileContent).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertCompanyProfileContent = z.infer<typeof insertCompanyProfileContentSchema>;
+export type CompanyProfileContent = typeof companyProfileContent.$inferSelect;
