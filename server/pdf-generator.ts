@@ -3042,15 +3042,13 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
         
         <!-- Page 4: Solutions -->
         ${isPremium ? `
-        <!-- PREMIUM ENHANCED - Dashboard Solutions with Luxury Gradients -->
-        <div class="page premium-circuit-bg">
+        <!-- PREMIUM ENHANCED - Dashboard Solutions with Luxury Styling -->
+        <div class="page">
           <div class="page-bg"></div>
           <div class="page-gradient"></div>
-          <div class="premium-glow"></div>
-          <div class="premium-glow-purple"></div>
           <div class="page-content">
             <div style="font-size: 10px; letter-spacing: 4px; color: rgba(0, 200, 255, 0.7); margin-bottom: 12px; text-transform: uppercase;">Architectural Intelligence</div>
-            <div class="premium-gradient-text" style="font-size: 30px; font-weight: 600; margin-bottom: 10px;">Our Solutions</div>
+            <div style="font-size: 30px; font-weight: 600; color: #00C8FF; margin-bottom: 10px;">Our Solutions</div>
             <div class="premium-shimmer" style="width: 80px; margin-bottom: 16px;"></div>
             <p style="font-size: 12px; color: rgba(148, 163, 184, 0.9); max-width: 600px; line-height: 1.5;">
               Comprehensive smart home automation that seamlessly integrates with your architecture, 
@@ -3083,7 +3081,7 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
                 </svg>
               </div>
               <div style="flex: 1;">
-                <div class="premium-gradient-text" style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">Complete Integration</div>
+                <div style="font-size: 14px; font-weight: 600; color: #00C8FF; margin-bottom: 4px;">Complete Integration</div>
                 <div style="font-size: 11px; color: rgba(148, 163, 184, 0.9); line-height: 1.5;">All systems work together harmoniously, controlled from a single elegant interface</div>
               </div>
             </div>
@@ -3150,15 +3148,13 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
         
         <!-- Page 5: Notable Clients -->
         ${isPremium ? `
-        <!-- PREMIUM ENHANCED - Dashboard Clients with Gradient Pills -->
-        <div class="page premium-circuit-bg">
+        <!-- PREMIUM ENHANCED - Dashboard Clients with Premium Styling -->
+        <div class="page">
           <div class="page-bg"></div>
           <div class="page-gradient"></div>
-          <div class="premium-glow"></div>
-          <div class="premium-glow-purple"></div>
           <div class="page-content">
             <div style="font-size: 10px; letter-spacing: 4px; color: rgba(0, 200, 255, 0.7); margin-bottom: 12px; text-transform: uppercase;">Trusted by the Elite</div>
-            <div class="premium-gradient-text" style="font-size: 30px; font-weight: 600; margin-bottom: 10px;">Notable Clients</div>
+            <div style="font-size: 30px; font-weight: 600; color: #00C8FF; margin-bottom: 10px;">Notable Clients</div>
             <div class="premium-shimmer" style="width: 80px; margin-bottom: 16px;"></div>
             <p style="font-size: 12px; color: rgba(148, 163, 184, 0.9); margin-bottom: 24px; max-width: 600px; line-height: 1.5;">
               For two decades, we've had the privilege of creating intelligent living spaces for India's most discerning families and personalities.
@@ -3173,7 +3169,7 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
                   </svg>
                 </div>
                 <div>
-                  <div class="premium-gradient-text" style="font-size: 16px; font-weight: 600;">Entertainment Icons</div>
+                  <div style="font-size: 16px; font-weight: 600; color: #00C8FF;">Entertainment Icons</div>
                   <div style="font-size: 10px; color: rgba(148, 163, 184, 0.8);">India's celebrated personalities</div>
                 </div>
               </div>
@@ -3196,7 +3192,7 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
                   </svg>
                 </div>
                 <div>
-                  <div class="premium-gradient-text" style="font-size: 16px; font-weight: 600;">Business Families</div>
+                  <div style="font-size: 16px; font-weight: 600; color: #00C8FF;">Business Families</div>
                   <div style="font-size: 10px; color: rgba(148, 163, 184, 0.8);">India's leading business houses</div>
                 </div>
               </div>
@@ -3290,15 +3286,10 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
         
         <!-- Page 6: Vision & Contact -->
         ${isPremium ? `
-        <!-- PREMIUM ENHANCED - Dashboard Vision with Hero Background -->
-        <div class="page premium-circuit-bg">
+        <!-- PREMIUM ENHANCED - Dashboard Vision with Premium Styling -->
+        <div class="page">
           <div class="page-bg"></div>
           <div class="page-gradient"></div>
-          <div class="premium-glow" style="top: -30%; right: -10%; width: 70%; height: 80%;"></div>
-          <div class="premium-glow-purple" style="bottom: -20%; left: -10%; width: 60%; height: 60%;"></div>
-          
-          <!-- Hero Background Glow -->
-          <div style="position: absolute; top: 0; left: 0; right: 0; height: 45%; background: linear-gradient(180deg, rgba(0, 100, 150, 0.08) 0%, transparent 100%); z-index: 1;"></div>
           
           <div class="page-content" style="height: calc(100% - 40px); display: flex; flex-direction: column; justify-content: space-between;">
             
@@ -3306,8 +3297,8 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             <div style="text-align: center; padding-top: 32px;">
               <div style="font-size: 10px; letter-spacing: 5px; color: rgba(0, 200, 255, 0.8); margin-bottom: 20px; text-transform: uppercase;">Celebrating 20 Years</div>
               
-              <div class="premium-gradient-text" style="font-size: 42px; font-weight: 700; margin-bottom: 8px; letter-spacing: 1px; line-height: 1.1;">The Future</div>
-              <div class="premium-gradient-text" style="font-size: 42px; font-weight: 700; margin-bottom: 28px; letter-spacing: 1px; line-height: 1.1;">of Living</div>
+              <div style="font-size: 42px; font-weight: 700; color: #00C8FF; margin-bottom: 8px; letter-spacing: 1px; line-height: 1.1;">The Future</div>
+              <div style="font-size: 42px; font-weight: 700; color: #00C8FF; margin-bottom: 28px; letter-spacing: 1px; line-height: 1.1;">of Living</div>
               
               <div class="premium-shimmer" style="width: 100px; margin: 0 auto 28px;"></div>
               
@@ -3316,7 +3307,7 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
                   At our 20th anniversary, we're pioneering the future of architectural intelligence — where technology becomes an invisible extension of your home.
                 </p>
                 <p style="font-size: 15px; color: #E2E8F0; line-height: 1.7; font-weight: 500;">
-                  <span class="premium-gradient-text">Trescent 2.0</span> — where homes <span style="color: #00C8FF;">think with you</span>.
+                  <span style="color: #00C8FF; font-weight: 600;">Trescent 2.0</span> — where homes <span style="color: #00C8FF;">think with you</span>.
                 </p>
               </div>
               
@@ -3326,10 +3317,10 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
               </div>
             </div>
             
-            <!-- Contact Section with Gradient Cards -->
+            <!-- Contact Section with Premium Cards -->
             <div style="padding-bottom: 20px;">
               <div style="text-align: center; margin-bottom: 24px;">
-                <div class="premium-gradient-text" style="font-size: 20px; font-weight: 600; margin-bottom: 6px;">Ready to Transform Your Space?</div>
+                <div style="font-size: 20px; font-weight: 600; color: #00C8FF; margin-bottom: 6px;">Ready to Transform Your Space?</div>
                 <div style="font-size: 12px; color: rgba(148, 163, 184, 0.7); letter-spacing: 1px;">Let's begin your journey</div>
               </div>
               
