@@ -2081,7 +2081,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v18';
+export const COMPANY_PROFILE_BASE_VERSION = 'v19';
 
 // Get current version (includes content hash)
 export async function getCompanyProfileVersion(): Promise<string> {
@@ -2264,13 +2264,13 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             align-items: center;
             text-align: center;
             height: 100%;
-            padding-top: 120px;
+            padding-top: 100px;
             position: relative;
             z-index: 2;
           }
           
           .cover-logo {
-            max-width: 600px;
+            max-width: 420px;
             height: auto;
             margin-bottom: 30px;
             filter: drop-shadow(0 4px 30px rgba(0, 200, 255, 0.3));
@@ -2632,9 +2632,9 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             ${logoImage ? `<img src="${logoImage}" class="cover-logo" alt="Trescent" />` : '<div class="cover-title" style="font-size: 48px; letter-spacing: 12px; color: #FFFFFF; margin-bottom: 20px;">TRESCENT</div>'}
           </div>
           <div class="cover-footer">
-            <span>Est. 2006</span>
-            <span class="cover-footer-accent">www.trescent.com</span>
-            <span>Company Profile</span>
+            <span>EST. 2006</span>
+            <span class="cover-footer-accent">WWW.TRESCENT.COM</span>
+            <span>COMPANY PROFILE</span>
           </div>
         </div>
         
