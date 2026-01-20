@@ -2155,7 +2155,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v20'; // Added Solutions page
+export const COMPANY_PROFILE_BASE_VERSION = 'v21'; // Increased Solutions page fonts
 
 // Get current version (includes content hash)
 export async function getCompanyProfileVersion(): Promise<string> {
@@ -2707,14 +2707,14 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           
           .solution-title {
             font-family: 'Poppins', sans-serif;
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 500;
             color: #FFFFFF;
             margin-bottom: 4px;
           }
           
           .solution-desc {
-            font-size: 8px;
+            font-size: 10px;
             font-weight: 300;
             color: rgba(148, 163, 184, 0.8);
             line-height: 1.4;
@@ -2958,7 +2958,7 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           <div class="page-content">
           <div class="section-subtitle">ARCHITECTURAL INTELLIGENCE</div>
           <div class="section-title" style="font-size: 26px;">Our Solutions</div>
-          <p style="font-size: 11px; color: rgba(148, 163, 184, 0.8); margin-top: 8px; max-width: 600px;">
+          <p style="font-size: 12px; color: rgba(148, 163, 184, 0.9); margin-top: 10px; max-width: 650px; line-height: 1.5;">
             Comprehensive smart home automation that seamlessly integrates with your architecture, 
             making technology invisible while elevating your living experience.
           </p>
@@ -2985,8 +2985,8 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
                 </svg>
               </div>
               <div>
-                <div style="font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 500; color: #FFFFFF; margin-bottom: 2px;">Complete Integration</div>
-                <div style="font-size: 9px; color: rgba(148, 163, 184, 0.8);">All systems work together harmoniously, controlled from a single elegant interface</div>
+                <div style="font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 500; color: #FFFFFF; margin-bottom: 3px;">Complete Integration</div>
+                <div style="font-size: 11px; color: rgba(148, 163, 184, 0.9); line-height: 1.4;">All systems work together harmoniously, controlled from a single elegant interface</div>
               </div>
             </div>
           </div>
