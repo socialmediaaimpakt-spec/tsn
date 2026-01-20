@@ -2155,7 +2155,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v27'; // Editorial Robb Report style for premium
+export const COMPANY_PROFILE_BASE_VERSION = 'v28'; // Editorial Robb Report style for Pages 4-6
 
 // Style options for company profile
 export type CompanyProfileStyle = 'standard' | 'premium';
@@ -3043,6 +3043,54 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
         </div>
         
         <!-- Page 4: Solutions -->
+        ${isPremium ? `
+        <!-- PREMIUM - Editorial Solutions Page -->
+        <div class="page">
+          <div class="page-bg"></div>
+          <div class="page-gradient"></div>
+          <div class="page-content">
+            <div style="font-size: 10px; letter-spacing: 4px; color: rgba(0, 200, 255, 0.7); margin-bottom: 16px; text-transform: uppercase;">Architectural Intelligence</div>
+            <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 38px; font-weight: 400; color: #FFFFFF; margin-bottom: 16px;">Our Solutions</div>
+            <div style="width: 50px; height: 1px; background: rgba(0, 200, 255, 0.4); margin-bottom: 20px;"></div>
+            <p style="font-size: 13px; color: rgba(148, 163, 184, 0.85); max-width: 500px; line-height: 1.7; font-weight: 300;">
+              Comprehensive smart home automation that seamlessly integrates with your architecture, 
+              making technology invisible while elevating your living experience.
+            </p>
+            
+            <!-- Editorial numbered list -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px 48px; margin-top: 32px;">
+              ${SOLUTIONS_DATA.map((s, i) => `
+                <div style="display: flex; gap: 16px;">
+                  <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 400; color: rgba(0, 200, 255, 0.3); line-height: 1;">${String(i + 1).padStart(2, '0')}</div>
+                  <div style="flex: 1; padding-top: 4px;">
+                    <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 16px; font-weight: 500; color: #FFFFFF; margin-bottom: 6px;">${s.title}</div>
+                    <div style="font-size: 11px; color: rgba(148, 163, 184, 0.8); line-height: 1.5;">${s.description}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            
+            <!-- Unified integration note -->
+            <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid rgba(0, 200, 255, 0.1);">
+              <div style="display: flex; gap: 16px; align-items: flex-start;">
+                <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 400; color: rgba(0, 200, 255, 0.3); line-height: 1;">09</div>
+                <div>
+                  <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 16px; font-weight: 500; color: #FFFFFF; margin-bottom: 6px;">Complete Integration</div>
+                  <div style="font-size: 11px; color: rgba(148, 163, 184, 0.8); line-height: 1.5;">All systems work together harmoniously, controlled from a single elegant interface</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="footer">
+            <span>${formatDate()}</span>
+            <div class="footer-center">
+              <span>Page 4</span>
+            </div>
+            <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
+          </div>
+        </div>
+        ` : `
+        <!-- STANDARD - Dashboard Solutions Page -->
         <div class="page">
           <div class="page-bg"></div>
           <div class="page-gradient"></div>
@@ -3091,8 +3139,53 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
           </div>
         </div>
+        `}
         
         <!-- Page 5: Notable Clients -->
+        ${isPremium ? `
+        <!-- PREMIUM - Editorial Clients Page -->
+        <div class="page">
+          <div class="page-bg"></div>
+          <div class="page-gradient"></div>
+          <div class="page-content" style="display: flex; flex-direction: column;">
+            <div style="font-size: 10px; letter-spacing: 4px; color: rgba(0, 200, 255, 0.7); margin-bottom: 16px; text-transform: uppercase;">Trusted by the Elite</div>
+            <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 38px; font-weight: 400; color: #FFFFFF; margin-bottom: 16px;">Notable Clients</div>
+            <div style="width: 50px; height: 1px; background: rgba(0, 200, 255, 0.4); margin-bottom: 20px;"></div>
+            <p style="font-size: 13px; color: rgba(148, 163, 184, 0.85); max-width: 480px; line-height: 1.7; font-weight: 300; margin-bottom: 36px;">
+              For two decades, we've had the privilege of creating intelligent living spaces for India's most discerning families and personalities.
+            </p>
+            
+            <!-- Entertainment Icons - Editorial -->
+            <div style="margin-bottom: 36px;">
+              <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 18px; font-weight: 400; font-style: italic; color: #FFFFFF; margin-bottom: 6px;">Entertainment Icons</div>
+              <div style="font-size: 10px; color: rgba(148, 163, 184, 0.6); letter-spacing: 1px; margin-bottom: 16px;">India's celebrated personalities</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0;">
+                ${celebrities.map((c, i) => `<span style="font-size: 14px; color: #E2E8F0; font-weight: 300;">${c}${i < celebrities.length - 1 ? '<span style="color: rgba(0, 200, 255, 0.4); margin: 0 12px;">·</span>' : ''}</span>`).join('')}
+              </div>
+            </div>
+            
+            <div style="width: 100%; height: 1px; background: linear-gradient(90deg, rgba(0, 200, 255, 0.2), transparent); margin-bottom: 36px;"></div>
+            
+            <!-- Business Families - Editorial -->
+            <div>
+              <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 18px; font-weight: 400; font-style: italic; color: #FFFFFF; margin-bottom: 6px;">Business Families</div>
+              <div style="font-size: 10px; color: rgba(148, 163, 184, 0.6); letter-spacing: 1px; margin-bottom: 16px;">India's leading business houses</div>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 24px;">
+                ${corporateClients.map(c => `<span style="font-size: 13px; color: rgba(226, 232, 240, 0.9); font-weight: 300;">${c}</span>`).join('')}
+              </div>
+            </div>
+            
+          </div>
+          <div class="footer">
+            <span>${formatDate()}</span>
+            <div class="footer-center">
+              <span>Page 5</span>
+            </div>
+            <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
+          </div>
+        </div>
+        ` : `
+        <!-- STANDARD - Dashboard Clients Page -->
         <div class="page">
           <div class="page-bg"></div>
           <div class="page-gradient"></div>
@@ -3158,6 +3251,7 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
           </div>
         </div>
+        `}
         
         <!-- Page 6: Vision & Contact -->
         ${isPremium ? `
