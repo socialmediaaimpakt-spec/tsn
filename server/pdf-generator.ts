@@ -2155,7 +2155,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v26'; // Dual versions (standard/premium)
+export const COMPANY_PROFILE_BASE_VERSION = 'v27'; // Editorial Robb Report style for premium
 
 // Style options for company profile
 export type CompanyProfileStyle = 'standard' | 'premium';
@@ -2308,7 +2308,7 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
       <head>
         <meta charset="UTF-8">
         <style>
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Poppins:wght@300;400;500;600&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Poppins:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap');
           
           * {
             margin: 0;
@@ -3161,74 +3161,71 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
         
         <!-- Page 6: Vision & Contact -->
         ${isPremium ? `
-        <!-- PREMIUM VERSION with Hero Image -->
-        <div class="page premium-hero-page">
+        <!-- PREMIUM VERSION - Editorial Closing Page -->
+        <div class="page">
           <div class="page-bg"></div>
-          <!-- Premium Hero Background with Gradient -->
-          <div style="position: absolute; top: 0; left: 0; right: 0; height: 50%; background: linear-gradient(180deg, rgba(0, 60, 100, 0.4) 0%, rgba(7, 11, 20, 0.98) 85%, rgba(7, 11, 20, 1) 100%); z-index: 1;">
-            <!-- Decorative elements -->
-            <div style="position: absolute; top: 20%; left: 10%; width: 120px; height: 120px; border: 1px solid rgba(0, 200, 255, 0.1); border-radius: 50%; opacity: 0.5;"></div>
-            <div style="position: absolute; top: 30%; right: 15%; width: 80px; height: 80px; border: 1px solid rgba(147, 51, 234, 0.1); border-radius: 50%; opacity: 0.5;"></div>
-            <div style="position: absolute; top: 10%; left: 50%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(0, 200, 255, 0.05) 0%, transparent 70%);"></div>
-          </div>
+          <div class="page-gradient"></div>
+          <!-- Subtle ambient glow -->
+          <div style="position: absolute; top: 15%; left: 50%; transform: translateX(-50%); width: 400px; height: 400px; background: radial-gradient(circle, rgba(0, 200, 255, 0.04) 0%, transparent 60%); z-index: 1;"></div>
           
-          <!-- Gradient mesh overlay -->
-          <div style="position: absolute; top: 0; left: 0; right: 0; height: 50%; background: radial-gradient(ellipse at 30% 20%, rgba(0, 200, 255, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 70% 40%, rgba(147, 51, 234, 0.06) 0%, transparent 50%); z-index: 2;"></div>
-          
-          <div class="page-gradient" style="top: 50%;"></div>
-          
-          <div class="page-content" style="height: 100%; display: flex; flex-direction: column; padding: 50px; padding-bottom: 70px;">
-            <!-- Hero Section -->
-            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-bottom: 20px;">
-              <div style="font-size: 11px; letter-spacing: 4px; color: #00C8FF; margin-bottom: 16px; text-transform: uppercase;">20 Years of Excellence</div>
-              <div style="font-family: 'Poppins', sans-serif; font-size: 42px; font-weight: 300; color: #FFFFFF; margin-bottom: 8px; letter-spacing: 2px;">The Future</div>
-              <div style="font-family: 'Poppins', sans-serif; font-size: 42px; font-weight: 300; margin-bottom: 24px; letter-spacing: 2px; background: linear-gradient(135deg, #00C8FF 0%, #7C3AED 50%, #00C8FF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">of Living</div>
+          <div class="page-content" style="height: calc(100% - 40px); display: flex; flex-direction: column; justify-content: space-between;">
+            
+            <!-- Top Section - Vision -->
+            <div style="text-align: center; padding-top: 40px;">
+              <div style="font-size: 10px; letter-spacing: 5px; color: rgba(0, 200, 255, 0.8); margin-bottom: 24px; text-transform: uppercase;">Celebrating 20 Years</div>
               
-              <div style="max-width: 480px; margin-bottom: 24px;">
-                <p style="font-size: 14px; color: rgba(148, 163, 184, 0.9); line-height: 1.8; margin-bottom: 16px;">
-                  At our 20th anniversary, we're pioneering the future of architectural intelligence.
+              <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 52px; font-weight: 400; color: #FFFFFF; margin-bottom: 12px; letter-spacing: 1px; line-height: 1.1;">The Future</div>
+              <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 52px; font-weight: 400; font-style: italic; margin-bottom: 40px; letter-spacing: 1px; line-height: 1.1; background: linear-gradient(135deg, #00C8FF 0%, #7C3AED 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">of Living</div>
+              
+              <div style="width: 60px; height: 1px; background: linear-gradient(90deg, transparent, rgba(0, 200, 255, 0.5), transparent); margin: 0 auto 40px;"></div>
+              
+              <div style="max-width: 420px; margin: 0 auto;">
+                <p style="font-family: 'Inter', sans-serif; font-size: 15px; color: rgba(226, 232, 240, 0.85); line-height: 1.9; margin-bottom: 24px; font-weight: 300;">
+                  At our 20th anniversary, we're pioneering the future of architectural intelligence — where technology becomes an invisible extension of your home.
                 </p>
-                <p style="font-size: 15px; color: #E2E8F0; line-height: 1.8;">
-                  <span style="color: #00C8FF; font-weight: 500;">Trescent 2.0</span> — where homes 
-                  <span style="color: #00C8FF; font-weight: 500;">think with you</span>.
+                <p style="font-family: 'Inter', sans-serif; font-size: 16px; color: #E2E8F0; line-height: 1.8; font-weight: 400;">
+                  <span style="color: #00C8FF;">Trescent 2.0</span> — where homes <span style="color: #00C8FF;">think with you</span>.
                 </p>
               </div>
               
-              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: linear-gradient(135deg, rgba(0, 200, 255, 0.1), rgba(147, 51, 234, 0.05)); border: 1px solid rgba(0, 200, 255, 0.2); border-radius: 30px;">
-                <div style="width: 8px; height: 8px; background: #00C8FF; border-radius: 50%; box-shadow: 0 0 10px rgba(0, 200, 255, 0.5);"></div>
-                <span style="font-size: 12px; color: #E2E8F0; letter-spacing: 1px;">Powered by <span style="color: #00C8FF; font-weight: 500;">AURA</span></span>
+              <div style="margin-top: 32px;">
+                <span style="font-size: 11px; letter-spacing: 3px; color: rgba(148, 163, 184, 0.6); text-transform: uppercase;">Powered by AURA</span>
               </div>
             </div>
             
-            <!-- Contact Section -->
-            <div style="flex-shrink: 0;">
-              <div style="text-align: center; margin-bottom: 20px;">
-                <div style="font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 400; color: #FFFFFF;">Ready to Transform Your Living Space?</div>
+            <!-- Middle Divider -->
+            <div style="text-align: center; padding: 30px 0;">
+              <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 24px; font-weight: 400; color: #FFFFFF; margin-bottom: 8px;">Ready to Transform Your Space?</div>
+              <div style="font-size: 12px; color: rgba(148, 163, 184, 0.7); letter-spacing: 1px;">Let's begin your journey</div>
+            </div>
+            
+            <!-- Bottom Section - Contact -->
+            <div style="padding-bottom: 20px;">
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 48px; max-width: 500px; margin: 0 auto;">
+                <div style="text-align: center;">
+                  <div style="font-size: 9px; letter-spacing: 2px; color: rgba(0, 200, 255, 0.7); margin-bottom: 8px; text-transform: uppercase;">Email</div>
+                  <div style="font-size: 14px; color: #E2E8F0; font-weight: 400;">sales-team@trescent.in</div>
+                </div>
+                <div style="text-align: center;">
+                  <div style="font-size: 9px; letter-spacing: 2px; color: rgba(0, 200, 255, 0.7); margin-bottom: 8px; text-transform: uppercase;">Phone</div>
+                  <div style="font-size: 14px; color: #E2E8F0; font-weight: 400;">+91-93723-45545</div>
+                </div>
+                <div style="text-align: center;">
+                  <div style="font-size: 9px; letter-spacing: 2px; color: rgba(0, 200, 255, 0.7); margin-bottom: 8px; text-transform: uppercase;">Website</div>
+                  <div style="font-size: 14px; color: #E2E8F0; font-weight: 400;">www.trescent.com</div>
+                </div>
+                <div style="text-align: center;">
+                  <div style="font-size: 9px; letter-spacing: 2px; color: rgba(0, 200, 255, 0.7); margin-bottom: 8px; text-transform: uppercase;">Experience Studio</div>
+                  <div style="font-size: 13px; color: #E2E8F0; font-weight: 400; line-height: 1.4;">324 TV Industrial Estate<br/>Worli, Mumbai 400030</div>
+                </div>
               </div>
               
-              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
-                <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.9), rgba(10, 18, 32, 0.95)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 0 20px rgba(0, 200, 255, 0.03);">
-                  <div style="font-size: 9px; letter-spacing: 1px; color: #00C8FF; margin-bottom: 6px;">EMAIL</div>
-                  <div style="font-size: 11px; color: #E2E8F0; font-weight: 400;">sales-team@trescent.in</div>
-                </div>
-                <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.9), rgba(10, 18, 32, 0.95)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 0 20px rgba(0, 200, 255, 0.03);">
-                  <div style="font-size: 9px; letter-spacing: 1px; color: #00C8FF; margin-bottom: 6px;">PHONE</div>
-                  <div style="font-size: 11px; color: #E2E8F0; font-weight: 400;">+91-93723-45545</div>
-                </div>
-                <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.9), rgba(10, 18, 32, 0.95)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 0 20px rgba(0, 200, 255, 0.03);">
-                  <div style="font-size: 9px; letter-spacing: 1px; color: #00C8FF; margin-bottom: 6px;">WEBSITE</div>
-                  <div style="font-size: 11px; color: #E2E8F0; font-weight: 400;">www.trescent.com</div>
-                </div>
-                <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.9), rgba(10, 18, 32, 0.95)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 0 20px rgba(0, 200, 255, 0.03);">
-                  <div style="font-size: 9px; letter-spacing: 1px; color: #00C8FF; margin-bottom: 6px;">EXPERIENCE STUDIO</div>
-                  <div style="font-size: 10px; color: #E2E8F0; font-weight: 400; line-height: 1.3;">324 TV Industrial Estate,<br/>Worli, Mumbai 400030</div>
-                </div>
-              </div>
-              
-              <div style="text-align: center; margin-top: 24px;">
-                <div style="font-size: 10px; color: rgba(148, 163, 184, 0.5); letter-spacing: 3px;">ARCHITECTURAL INTELLIGENCE</div>
+              <div style="text-align: center; margin-top: 32px;">
+                <div style="width: 40px; height: 1px; background: rgba(0, 200, 255, 0.3); margin: 0 auto 16px;"></div>
+                <div style="font-size: 9px; color: rgba(148, 163, 184, 0.4); letter-spacing: 4px; text-transform: uppercase;">Architectural Intelligence</div>
               </div>
             </div>
+            
           </div>
           
           <div class="footer">
