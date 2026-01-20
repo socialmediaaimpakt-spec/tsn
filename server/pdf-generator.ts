@@ -2257,12 +2257,16 @@ export async function generateCompanyProfilePDF(forceRegenerate: boolean = false
 
   try {
     const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: 'networkidle0', timeout: 60000 });
     
-    // Wait for fonts to fully load before generating PDF
+    // Use domcontentloaded first, then wait for stability
+    // This avoids the "Navigating frame was detached" error with networkidle0
+    await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    
+    // Wait for fonts and images to load
     await page.evaluate(() => document.fonts.ready);
-    // Additional wait to ensure fonts are rendered
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    // Additional wait to ensure all content is rendered
+    await new Promise(resolve => setTimeout(resolve, 2000));
 
     await page.pdf({
       path: filepath,
