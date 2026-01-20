@@ -34,12 +34,56 @@ async function loadCoverAssets(): Promise<CoverPageConfig> {
     backgroundImage = `data:image/png;base64,${bgBuffer.toString('base64')}`;
   }
   
-  // Load transparent logo
+  // Load vertical logo (emblem on top, name below) and remove black background
   let logoImage = '';
-  const logoPath = path.join(assetsDir, 'canva-transparent_1768920800474.png');
+  const logoPath = path.join(assetsDir, 'NEW_LOGO_1768921662689.png');
   if (fs.existsSync(logoPath)) {
-    const logoBuffer = fs.readFileSync(logoPath);
-    logoImage = `data:image/png;base64,${logoBuffer.toString('base64')}`;
+    try {
+      // Process logo to remove black background
+      const processedLogo = await sharp(logoPath)
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      
+      const { data, info } = processedLogo;
+      const { width, height, channels } = info;
+      
+      // Create new buffer with transparency where black pixels exist
+      const newData = Buffer.alloc(data.length);
+      for (let i = 0; i < data.length; i += channels) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        
+        // Check if pixel is close to black (threshold for near-black colors)
+        const isBlack = r < 25 && g < 25 && b < 25;
+        
+        if (isBlack) {
+          newData[i] = 0;
+          newData[i + 1] = 0;
+          newData[i + 2] = 0;
+          newData[i + 3] = 0; // Fully transparent
+        } else {
+          newData[i] = r;
+          newData[i + 1] = g;
+          newData[i + 2] = b;
+          newData[i + 3] = 255; // Fully opaque
+        }
+      }
+      
+      // Convert back to PNG with transparency
+      const transparentLogo = await sharp(newData, {
+        raw: { width, height, channels: 4 }
+      })
+        .png()
+        .toBuffer();
+      
+      logoImage = `data:image/png;base64,${transparentLogo.toString('base64')}`;
+    } catch (error) {
+      console.error('[Cover Assets] Error processing logo:', error);
+      const logoBuffer = fs.readFileSync(logoPath);
+      logoImage = `data:image/png;base64,${logoBuffer.toString('base64')}`;
+    }
   }
   
   return {
@@ -2037,7 +2081,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v17';
+export const COMPANY_PROFILE_BASE_VERSION = 'v18';
 
 // Get current version (includes content hash)
 export async function getCompanyProfileVersion(): Promise<string> {
