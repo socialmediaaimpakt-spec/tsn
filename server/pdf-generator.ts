@@ -15,6 +15,40 @@ interface CompanyProfileCMSContent {
   pressFeatures: Array<{ publication: string; description: string }>;
 }
 
+// Cover page configuration
+interface CoverPageConfig {
+  backgroundImage: string; // base64 data URL
+  logoImage: string; // base64 data URL
+  tagline: string;
+}
+
+// Load and encode images for PDF embedding
+function loadCoverAssets(): CoverPageConfig {
+  const assetsDir = path.join(process.cwd(), 'attached_assets');
+  
+  // Load background image
+  let backgroundImage = '';
+  const bgPath = path.join(assetsDir, 'generated_images', 'luxury_smart_home_at_night.png');
+  if (fs.existsSync(bgPath)) {
+    const bgBuffer = fs.readFileSync(bgPath);
+    backgroundImage = `data:image/png;base64,${bgBuffer.toString('base64')}`;
+  }
+  
+  // Load logo image
+  let logoImage = '';
+  const logoPath = path.join(assetsDir, 'Logo_1_1768918933292.jpg');
+  if (fs.existsSync(logoPath)) {
+    const logoBuffer = fs.readFileSync(logoPath);
+    logoImage = `data:image/jpeg;base64,${logoBuffer.toString('base64')}`;
+  }
+  
+  return {
+    backgroundImage,
+    logoImage,
+    tagline: 'INTELLIGENT ENVIRONMENTS'
+  };
+}
+
 // Default content as fallback
 const DEFAULT_CMS_CONTENT: CompanyProfileCMSContent = {
   milestones: [
@@ -65,12 +99,13 @@ const DEFAULT_CMS_CONTENT: CompanyProfileCMSContent = {
 // Fetch CMS content for company profile
 async function getCompanyProfileCMSContent(): Promise<CompanyProfileCMSContent> {
   try {
-    const sections = await storage.getAllCompanyProfileContent();
+    const sections = await storage.getCompanyProfileContent();
     // Deep clone default content to avoid mutation
     const content: CompanyProfileCMSContent = JSON.parse(JSON.stringify(DEFAULT_CMS_CONTENT));
     
     for (const section of sections) {
       try {
+        if (!section.content) continue;
         const parsed = JSON.parse(section.content);
         // Support both camelCase (from frontend) and snake_case (legacy) section names
         switch (section.section) {
@@ -2002,7 +2037,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v11';
+export const COMPANY_PROFILE_BASE_VERSION = 'v12';
 
 // Get current version (includes content hash)
 export async function getCompanyProfileVersion(): Promise<string> {
@@ -2038,7 +2073,8 @@ export async function generateCompanyProfilePDF(forceRegenerate: boolean = false
   }
 
   console.log(`[Company Profile] Generating new PDF with CMS content: ${filename}`);
-  const html = generateCompanyProfileHTML(cmsContent, version);
+  const coverAssets = loadCoverAssets();
+  const html = generateCompanyProfileHTML(cmsContent, version, coverAssets);
 
   const browser = await puppeteer.launch({
     headless: true,
@@ -2080,8 +2116,9 @@ export async function generateCompanyProfilePDF(forceRegenerate: boolean = false
   }
 }
 
-function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: string): string {
+function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: string, coverAssets: CoverPageConfig): string {
   const { milestones, awards, celebrities, corporateClients, pressFeatures } = content;
+  const { backgroundImage, logoImage, tagline } = coverAssets;
   
   const formatDate = () => new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
@@ -2144,84 +2181,86 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             page-break-after: avoid;
           }
           
-          /* Cover Page Styles */
+          /* Cover Page Styles - Luxury Branded */
+          .cover-page {
+            padding: 0 !important;
+          }
+          
+          .cover-bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-size: cover;
+            background-position: center bottom;
+            z-index: 0;
+          }
+          
+          .cover-gradient-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+              to bottom,
+              rgba(7, 11, 20, 0.85) 0%,
+              rgba(7, 11, 20, 0.6) 35%,
+              rgba(7, 11, 20, 0.3) 60%,
+              rgba(7, 11, 20, 0.5) 100%
+            );
+            z-index: 1;
+          }
+          
           .cover-page .page-content {
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: center;
             text-align: center;
-            height: calc(297mm - 120px);
-            padding-top: 10px;
+            height: 100%;
+            padding-top: 120px;
+            position: relative;
+            z-index: 2;
           }
           
-          .cover-badge {
-            font-family: 'Inter', sans-serif;
-            font-size: 11px;
-            font-weight: 400;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            color: rgba(148, 163, 184, 0.8);
-            margin-bottom: 20px;
-          }
-          
-          .cover-years {
-            font-family: 'Poppins', sans-serif;
-            font-size: 28px;
-            font-weight: 300;
-            letter-spacing: 6px;
-            text-transform: uppercase;
-            margin-bottom: 30px;
-          }
-          
-          .cover-years-accent {
-            color: #00C8FF;
-          }
-          
-          .cover-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 72px;
-            font-weight: 300;
-            letter-spacing: 12px;
-            text-transform: uppercase;
-            color: #FFFFFF;
-            margin-bottom: 12px;
-          }
-          
-          .cover-subtitle {
-            font-family: 'Inter', sans-serif;
-            font-size: 18px;
-            font-weight: 300;
-            letter-spacing: 8px;
-            text-transform: uppercase;
-            color: #00C8FF;
-            margin-bottom: 50px;
-          }
-          
-          .cover-label {
-            font-family: 'Poppins', sans-serif;
-            font-size: 20px;
-            font-weight: 200;
-            color: rgba(0, 200, 255, 0.85);
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            margin-bottom: 60px;
-          }
-          
-          .cover-divider {
-            width: 120px;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(0, 200, 255, 0.5), transparent);
-            margin: 0 auto 40px;
+          .cover-logo {
+            max-width: 320px;
+            height: auto;
+            margin-bottom: 24px;
+            filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.5));
           }
           
           .cover-tagline {
             font-family: 'Inter', sans-serif;
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 300;
-            color: rgba(148, 163, 184, 0.7);
-            max-width: 400px;
-            line-height: 1.8;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+          }
+          
+          .cover-footer {
+            position: absolute;
+            bottom: 40px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            font-family: 'Inter', sans-serif;
+            font-size: 10px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.7);
+            z-index: 2;
+          }
+          
+          .cover-footer-accent {
+            color: #00C8FF;
           }
           
           /* Content Page Styles */
@@ -2541,29 +2580,18 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
         </style>
       </head>
       <body>
-        <!-- Cover Page -->
+        <!-- Cover Page - Luxury Branded -->
         <div class="cover-page page">
-          <div class="page-bg"></div>
-          <div class="page-gradient"></div>
+          ${backgroundImage ? `<div class="cover-bg-image" style="background-image: url('${backgroundImage}');"></div>` : '<div class="page-bg"></div>'}
+          <div class="cover-gradient-overlay"></div>
           <div class="page-content">
-          <div class="cover-badge">EST. 2006</div>
-          <div class="cover-years">
-            <span class="cover-years-accent">20 YEARS</span> OF EXCELLENCE
+            ${logoImage ? `<img src="${logoImage}" class="cover-logo" alt="Trescent" />` : '<div class="cover-title" style="font-size: 48px; letter-spacing: 12px; color: #FFFFFF; margin-bottom: 20px;">TRESCENT</div>'}
+            <div class="cover-tagline">${tagline}</div>
           </div>
-          <div class="cover-title">TRESCENT</div>
-          <div class="cover-subtitle">Architectural Intelligence</div>
-          <div class="cover-label">— Company Profile —</div>
-          <div class="cover-divider"></div>
-          <div class="cover-tagline">
-            Two decades of pioneering luxury smart home innovation.<br/>
-            From India's first ultra-luxury automation experiences<br/>
-            to the evolution of Architectural Intelligence.
-          </div>
-          
-          </div>
-          <div class="footer">
-            <span>${formatDate()} • ${version}</span>
-            <span class="footer-accent">www.trescent.com</span>
+          <div class="cover-footer">
+            <span>Est. 2006</span>
+            <span class="cover-footer-accent">www.trescent.com</span>
+            <span>Company Profile</span>
           </div>
         </div>
         
