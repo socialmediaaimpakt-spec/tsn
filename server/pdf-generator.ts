@@ -23,29 +23,29 @@ interface CoverPageConfig {
 }
 
 // Load and encode images for PDF embedding
-function loadCoverAssets(): CoverPageConfig {
+async function loadCoverAssets(): Promise<CoverPageConfig> {
   const assetsDir = path.join(process.cwd(), 'attached_assets');
   
-  // Load background image
+  // Load background image (new magazine cover image)
   let backgroundImage = '';
-  const bgPath = path.join(assetsDir, 'generated_images', 'luxury_smart_home_at_night.png');
+  const bgPath = path.join(assetsDir, 'Magazine-cover-image-only_1768920800474.png');
   if (fs.existsSync(bgPath)) {
     const bgBuffer = fs.readFileSync(bgPath);
     backgroundImage = `data:image/png;base64,${bgBuffer.toString('base64')}`;
   }
   
-  // Load logo image
+  // Load transparent logo
   let logoImage = '';
-  const logoPath = path.join(assetsDir, 'Logo_1_1768918933292.jpg');
+  const logoPath = path.join(assetsDir, 'canva-transparent_1768920800474.png');
   if (fs.existsSync(logoPath)) {
     const logoBuffer = fs.readFileSync(logoPath);
-    logoImage = `data:image/jpeg;base64,${logoBuffer.toString('base64')}`;
+    logoImage = `data:image/png;base64,${logoBuffer.toString('base64')}`;
   }
   
   return {
     backgroundImage,
     logoImage,
-    tagline: 'INTELLIGENT ENVIRONMENTS'
+    tagline: ''
   };
 }
 
@@ -2037,7 +2037,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v13';
+export const COMPANY_PROFILE_BASE_VERSION = 'v15';
 
 // Get current version (includes content hash)
 export async function getCompanyProfileVersion(): Promise<string> {
@@ -2073,7 +2073,7 @@ export async function generateCompanyProfilePDF(forceRegenerate: boolean = false
   }
 
   console.log(`[Company Profile] Generating new PDF with CMS content: ${filename}`);
-  const coverAssets = loadCoverAssets();
+  const coverAssets = await loadCoverAssets();
   const html = generateCompanyProfileHTML(cmsContent, version, coverAssets);
 
   const browser = await puppeteer.launch({
@@ -2230,7 +2230,6 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             height: auto;
             margin-bottom: 24px;
             filter: drop-shadow(0 4px 30px rgba(0, 200, 255, 0.3));
-            mix-blend-mode: screen;
           }
           
           .cover-footer {
