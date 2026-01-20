@@ -2239,7 +2239,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   // ============================================
   
   // Get cover layout settings
-  app.get("/api/cms/cover-layout", async (req, res) => {
+  app.get("/api/cms/cover-layout", requireAdmin, async (req, res) => {
     try {
       const setting = await storage.getSetting("cover_layout");
       const defaults = {
@@ -2266,7 +2266,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   });
   
   // Update cover layout settings
-  app.post("/api/cms/cover-layout", async (req, res) => {
+  app.post("/api/cms/cover-layout", requireAdmin, async (req, res) => {
     try {
       const { logoTopPx, logoMaxWidthPx, footerBottomPx, footerGapPx, footerFontSize, customLogoPath } = req.body;
       
@@ -2296,7 +2296,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   });
   
   // Upload custom cover logo
-  app.post("/api/cms/cover-layout/upload-logo", upload.single('logo'), async (req, res) => {
+  app.post("/api/cms/cover-layout/upload-logo", requireAdmin, upload.single('logo'), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" });
@@ -2348,7 +2348,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   });
   
   // Clear custom logo (revert to default)
-  app.delete("/api/cms/cover-layout/logo", async (req, res) => {
+  app.delete("/api/cms/cover-layout/logo", requireAdmin, async (req, res) => {
     try {
       const existingSetting = await storage.getSetting("cover_layout");
       let layoutSettings: Record<string, any> = {};

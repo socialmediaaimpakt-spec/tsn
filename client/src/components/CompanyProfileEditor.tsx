@@ -228,7 +228,8 @@ function CoverLayoutSection() {
     }
   };
   
-  const currentSettings = layoutSettings || settings;
+  // Use settings as single source of truth for display and editing
+  const displaySettings = settings;
   
   return (
     <AccordionItem value="cover-layout" className="border rounded-lg overflow-hidden">
@@ -244,14 +245,13 @@ function CoverLayoutSection() {
           <div className="space-y-3">
             <Label className="text-sm font-medium">Cover Logo</Label>
             <div className="flex items-center gap-3">
-              {currentSettings.customLogoPath ? (
+              {displaySettings.customLogoPath ? (
                 <div className="flex items-center gap-2 px-3 py-2 bg-muted rounded-md">
                   <Image className="h-4 w-4 text-green-500" />
                   <span className="text-sm">Custom logo set</span>
                   <Button
                     variant="ghost"
-                    size="icon"
-                    className="h-6 w-6"
+                    size="sm"
                     onClick={() => clearLogoMutation.mutate()}
                     disabled={clearLogoMutation.isPending}
                     data-testid="button-clear-logo"
@@ -268,6 +268,7 @@ function CoverLayoutSection() {
                 accept="image/*"
                 className="hidden"
                 onChange={handleFileSelect}
+                data-testid="input-logo-file"
               />
               <Button
                 variant="outline"
@@ -286,10 +287,10 @@ function CoverLayoutSection() {
           {/* Layout Settings */}
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-3">
-              <Label className="text-sm">Logo Top Position: {currentSettings.logoTopPx}px</Label>
+              <Label className="text-sm" data-testid="label-logo-top">Logo Top Position: {displaySettings.logoTopPx}px</Label>
               <Slider
-                value={[currentSettings.logoTopPx]}
-                onValueChange={([value]) => setSettings({ ...currentSettings, logoTopPx: value })}
+                value={[displaySettings.logoTopPx]}
+                onValueChange={([value]) => setSettings(prev => ({ ...prev, logoTopPx: value }))}
                 min={20}
                 max={300}
                 step={10}
@@ -298,10 +299,10 @@ function CoverLayoutSection() {
             </div>
             
             <div className="space-y-3">
-              <Label className="text-sm">Logo Width: {currentSettings.logoMaxWidthPx}px</Label>
+              <Label className="text-sm" data-testid="label-logo-width">Logo Width: {displaySettings.logoMaxWidthPx}px</Label>
               <Slider
-                value={[currentSettings.logoMaxWidthPx]}
-                onValueChange={([value]) => setSettings({ ...currentSettings, logoMaxWidthPx: value })}
+                value={[displaySettings.logoMaxWidthPx]}
+                onValueChange={([value]) => setSettings(prev => ({ ...prev, logoMaxWidthPx: value }))}
                 min={100}
                 max={600}
                 step={20}
@@ -310,10 +311,10 @@ function CoverLayoutSection() {
             </div>
             
             <div className="space-y-3">
-              <Label className="text-sm">Footer Bottom: {currentSettings.footerBottomPx}px</Label>
+              <Label className="text-sm" data-testid="label-footer-bottom">Footer Bottom: {displaySettings.footerBottomPx}px</Label>
               <Slider
-                value={[currentSettings.footerBottomPx]}
-                onValueChange={([value]) => setSettings({ ...currentSettings, footerBottomPx: value })}
+                value={[displaySettings.footerBottomPx]}
+                onValueChange={([value]) => setSettings(prev => ({ ...prev, footerBottomPx: value }))}
                 min={20}
                 max={100}
                 step={5}
@@ -322,10 +323,10 @@ function CoverLayoutSection() {
             </div>
             
             <div className="space-y-3">
-              <Label className="text-sm">Footer Gap: {currentSettings.footerGapPx}px</Label>
+              <Label className="text-sm" data-testid="label-footer-gap">Footer Gap: {displaySettings.footerGapPx}px</Label>
               <Slider
-                value={[currentSettings.footerGapPx]}
-                onValueChange={([value]) => setSettings({ ...currentSettings, footerGapPx: value })}
+                value={[displaySettings.footerGapPx]}
+                onValueChange={([value]) => setSettings(prev => ({ ...prev, footerGapPx: value }))}
                 min={10}
                 max={80}
                 step={5}
@@ -334,10 +335,10 @@ function CoverLayoutSection() {
             </div>
             
             <div className="space-y-3">
-              <Label className="text-sm">Footer Font Size: {currentSettings.footerFontSize}px</Label>
+              <Label className="text-sm" data-testid="label-footer-font">Footer Font Size: {displaySettings.footerFontSize}px</Label>
               <Slider
-                value={[currentSettings.footerFontSize]}
-                onValueChange={([value]) => setSettings({ ...currentSettings, footerFontSize: value })}
+                value={[displaySettings.footerFontSize]}
+                onValueChange={([value]) => setSettings(prev => ({ ...prev, footerFontSize: value }))}
                 min={8}
                 max={16}
                 step={1}
