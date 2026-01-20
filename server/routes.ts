@@ -1404,11 +1404,13 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   // Generate and download company profile PDF
   app.get("/api/company-profile/download", async (req, res) => {
     try {
-      console.log('📄 Generating company profile PDF...');
+      // Get style from query parameter (standard or premium)
+      const style = req.query.style === 'premium' ? 'premium' : 'standard';
+      console.log(`📄 Generating ${style} company profile PDF...`);
       
       // Force fresh generation - no caching
-      const { generateCompanyProfilePDF } = await import("./pdf-generator");
-      const { filepath: pdfPath } = await generateCompanyProfilePDF(true); // forceRegenerate flag
+      const { generateCompanyProfilePDF, CompanyProfileStyle } = await import("./pdf-generator");
+      const { filepath: pdfPath } = await generateCompanyProfilePDF(true, style as any); // forceRegenerate flag
       
       console.log('✅ Company profile PDF generated:', pdfPath);
       
@@ -1417,7 +1419,8 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
       
-      res.download(pdfPath, 'trescent-company-profile.pdf');
+      const filename = style === 'premium' ? 'trescent-company-profile-premium.pdf' : 'trescent-company-profile.pdf';
+      res.download(pdfPath, filename);
     } catch (error: any) {
       console.error("Error generating company profile PDF:", error);
       res.status(500).json({ error: error.message || "Failed to generate PDF" });
@@ -1427,12 +1430,14 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   // Stream company profile PDF (for viewing in browser)
   app.get("/api/company-profile/view", async (req, res) => {
     try {
-      console.log('📄 Generating company profile PDF for viewing...');
+      // Get style from query parameter (standard or premium)
+      const style = req.query.style === 'premium' ? 'premium' : 'standard';
+      console.log(`📄 Generating ${style} company profile PDF for viewing...`);
       
       // Force fresh generation if requested via query param
       const forceRefresh = req.query.refresh === 'true';
       const { generateCompanyProfilePDF } = await import("./pdf-generator");
-      const { filepath: pdfPath } = await generateCompanyProfilePDF(forceRefresh);
+      const { filepath: pdfPath } = await generateCompanyProfilePDF(forceRefresh, style as any);
       
       const stats = fs.statSync(pdfPath);
       

@@ -2155,18 +2155,23 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v25'; // Business Families 3-column grid
+export const COMPANY_PROFILE_BASE_VERSION = 'v26'; // Dual versions (standard/premium)
 
-// Get current version (includes content hash)
-export async function getCompanyProfileVersion(): Promise<string> {
+// Style options for company profile
+export type CompanyProfileStyle = 'standard' | 'premium';
+
+// Get current version (includes content hash and style)
+export async function getCompanyProfileVersion(style: CompanyProfileStyle = 'standard'): Promise<string> {
   const cmsContent = await getCompanyProfileCMSContent();
   const contentHash = generateContentHash(cmsContent);
-  return `${COMPANY_PROFILE_BASE_VERSION}-${contentHash}`;
+  const styleSuffix = style === 'premium' ? '-premium' : '';
+  return `${COMPANY_PROFILE_BASE_VERSION}-${contentHash}${styleSuffix}`;
 }
 
 export interface CompanyProfilePDFResult {
   filepath: string;
   version: string;
+  style: CompanyProfileStyle;
 }
 
 // Clear cached company profile PDFs
@@ -2216,7 +2221,7 @@ async function getCoverLayoutSettings(): Promise<CoverLayoutSettings> {
   return defaults;
 }
 
-export async function generateCompanyProfilePDF(forceRegenerate: boolean = false): Promise<CompanyProfilePDFResult> {
+export async function generateCompanyProfilePDF(forceRegenerate: boolean = false, style: CompanyProfileStyle = 'standard'): Promise<CompanyProfilePDFResult> {
   const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
   if (!fs.existsSync(pdfDir)) {
     fs.mkdirSync(pdfDir, { recursive: true });
@@ -2225,24 +2230,25 @@ export async function generateCompanyProfilePDF(forceRegenerate: boolean = false
   // Fetch CMS content and generate content-based version hash
   const cmsContent = await getCompanyProfileCMSContent();
   const contentHash = generateContentHash(cmsContent);
-  const version = `${COMPANY_PROFILE_BASE_VERSION}-${contentHash}`;
+  const styleSuffix = style === 'premium' ? '-premium' : '';
+  const version = `${COMPANY_PROFILE_BASE_VERSION}-${contentHash}${styleSuffix}`;
   
-  // Use versioned filename based on content hash
+  // Use versioned filename based on content hash and style
   const filename = `trescent-company-profile-${version}.pdf`;
   const filepath = path.join(pdfDir, filename);
 
   // Check if versioned PDF already exists (skip regeneration unless forced)
   if (!forceRegenerate && fs.existsSync(filepath)) {
-    console.log(`[Company Profile] Using cached PDF: ${filename}`);
-    return { filepath, version };
+    console.log(`[Company Profile] Using cached ${style} PDF: ${filename}`);
+    return { filepath, version, style };
   }
 
-  console.log(`[Company Profile] Generating new PDF with CMS content: ${filename}`);
+  console.log(`[Company Profile] Generating new ${style} PDF with CMS content: ${filename}`);
   
   // Get cover layout settings
   const layoutSettings = await getCoverLayoutSettings();
   const coverAssets = await loadCoverAssets(layoutSettings.customLogoPath);
-  const html = generateCompanyProfileHTML(cmsContent, version, coverAssets, layoutSettings);
+  const html = generateCompanyProfileHTML(cmsContent, version, coverAssets, layoutSettings, style);
 
   const browser = await puppeteer.launch({
     headless: true,
@@ -2282,16 +2288,17 @@ export async function generateCompanyProfilePDF(forceRegenerate: boolean = false
     });
 
     console.log(`[Company Profile] PDF generated successfully: ${filename}`);
-    return { filepath, version };
+    return { filepath, version, style };
   } finally {
     await browser.close();
   }
 }
 
-function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: string, coverAssets: CoverPageConfig, layoutSettings: CoverLayoutSettings): string {
+function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: string, coverAssets: CoverPageConfig, layoutSettings: CoverLayoutSettings, style: CompanyProfileStyle = 'standard'): string {
   const { milestones, awards, celebrities, corporateClients, pressFeatures } = content;
   const { backgroundImage, logoImage, tagline } = coverAssets;
   const { logoTopPx, logoMaxWidthPx, footerBottomPx, footerGapPx, footerFontSize } = layoutSettings;
+  const isPremium = style === 'premium';
   
   const formatDate = () => new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
@@ -2341,9 +2348,84 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             left: 0;
             right: 0;
             bottom: 0;
-            background: linear-gradient(135deg, #0D1526 0%, #070B14 50%, #0D1526 100%);
+            background: ${isPremium ? `
+              linear-gradient(135deg, 
+                rgba(13, 21, 38, 1) 0%, 
+                rgba(7, 11, 20, 1) 30%, 
+                rgba(15, 10, 25, 1) 70%, 
+                rgba(7, 11, 20, 1) 100%)
+            ` : 'linear-gradient(135deg, #0D1526 0%, #070B14 50%, #0D1526 100%)'};
             z-index: 1;
           }
+          
+          /* Premium ambient glow effects */
+          ${isPremium ? `
+          .premium-glow {
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 60%;
+            height: 100%;
+            background: radial-gradient(ellipse, rgba(0, 200, 255, 0.03) 0%, transparent 60%);
+            z-index: 1;
+            pointer-events: none;
+          }
+          
+          .premium-glow-purple {
+            position: absolute;
+            bottom: -30%;
+            left: -20%;
+            width: 50%;
+            height: 80%;
+            background: radial-gradient(ellipse, rgba(147, 51, 234, 0.04) 0%, transparent 60%);
+            z-index: 1;
+            pointer-events: none;
+          }
+          
+          .premium-card {
+            background: linear-gradient(145deg, 
+              rgba(15, 25, 45, 0.95), 
+              rgba(10, 18, 32, 0.98)) !important;
+            border: 1px solid rgba(0, 200, 255, 0.2) !important;
+            box-shadow: 
+              0 0 40px rgba(0, 200, 255, 0.05),
+              inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+          }
+          
+          .premium-gradient-text {
+            background: linear-gradient(135deg, #00C8FF 0%, #7C3AED 50%, #00C8FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+          }
+          
+          .premium-hero-page {
+            padding: 0 !important;
+          }
+          
+          .premium-hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 55%;
+            background: linear-gradient(180deg, 
+              rgba(0, 100, 150, 0.2) 0%,
+              rgba(7, 11, 20, 0.95) 100%
+            );
+            z-index: 1;
+          }
+          
+          .premium-hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 55%;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300C8FF' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            z-index: 2;
+          }
+          ` : ''}
           
           .page-content {
             position: relative;
@@ -3078,6 +3160,87 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
         </div>
         
         <!-- Page 6: Vision & Contact -->
+        ${isPremium ? `
+        <!-- PREMIUM VERSION with Hero Image -->
+        <div class="page premium-hero-page">
+          <div class="page-bg"></div>
+          <!-- Premium Hero Background with Gradient -->
+          <div style="position: absolute; top: 0; left: 0; right: 0; height: 50%; background: linear-gradient(180deg, rgba(0, 60, 100, 0.4) 0%, rgba(7, 11, 20, 0.98) 85%, rgba(7, 11, 20, 1) 100%); z-index: 1;">
+            <!-- Decorative elements -->
+            <div style="position: absolute; top: 20%; left: 10%; width: 120px; height: 120px; border: 1px solid rgba(0, 200, 255, 0.1); border-radius: 50%; opacity: 0.5;"></div>
+            <div style="position: absolute; top: 30%; right: 15%; width: 80px; height: 80px; border: 1px solid rgba(147, 51, 234, 0.1); border-radius: 50%; opacity: 0.5;"></div>
+            <div style="position: absolute; top: 10%; left: 50%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(0, 200, 255, 0.05) 0%, transparent 70%);"></div>
+          </div>
+          
+          <!-- Gradient mesh overlay -->
+          <div style="position: absolute; top: 0; left: 0; right: 0; height: 50%; background: radial-gradient(ellipse at 30% 20%, rgba(0, 200, 255, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 70% 40%, rgba(147, 51, 234, 0.06) 0%, transparent 50%); z-index: 2;"></div>
+          
+          <div class="page-gradient" style="top: 50%;"></div>
+          
+          <div class="page-content" style="height: 100%; display: flex; flex-direction: column; padding: 50px; padding-bottom: 70px;">
+            <!-- Hero Section -->
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-bottom: 20px;">
+              <div style="font-size: 11px; letter-spacing: 4px; color: #00C8FF; margin-bottom: 16px; text-transform: uppercase;">20 Years of Excellence</div>
+              <div style="font-family: 'Poppins', sans-serif; font-size: 42px; font-weight: 300; color: #FFFFFF; margin-bottom: 8px; letter-spacing: 2px;">The Future</div>
+              <div style="font-family: 'Poppins', sans-serif; font-size: 42px; font-weight: 300; margin-bottom: 24px; letter-spacing: 2px; background: linear-gradient(135deg, #00C8FF 0%, #7C3AED 50%, #00C8FF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">of Living</div>
+              
+              <div style="max-width: 480px; margin-bottom: 24px;">
+                <p style="font-size: 14px; color: rgba(148, 163, 184, 0.9); line-height: 1.8; margin-bottom: 16px;">
+                  At our 20th anniversary, we're pioneering the future of architectural intelligence.
+                </p>
+                <p style="font-size: 15px; color: #E2E8F0; line-height: 1.8;">
+                  <span style="color: #00C8FF; font-weight: 500;">Trescent 2.0</span> — where homes 
+                  <span style="color: #00C8FF; font-weight: 500;">think with you</span>.
+                </p>
+              </div>
+              
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: linear-gradient(135deg, rgba(0, 200, 255, 0.1), rgba(147, 51, 234, 0.05)); border: 1px solid rgba(0, 200, 255, 0.2); border-radius: 30px;">
+                <div style="width: 8px; height: 8px; background: #00C8FF; border-radius: 50%; box-shadow: 0 0 10px rgba(0, 200, 255, 0.5);"></div>
+                <span style="font-size: 12px; color: #E2E8F0; letter-spacing: 1px;">Powered by <span style="color: #00C8FF; font-weight: 500;">AURA</span></span>
+              </div>
+            </div>
+            
+            <!-- Contact Section -->
+            <div style="flex-shrink: 0;">
+              <div style="text-align: center; margin-bottom: 20px;">
+                <div style="font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 400; color: #FFFFFF;">Ready to Transform Your Living Space?</div>
+              </div>
+              
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+                <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.9), rgba(10, 18, 32, 0.95)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 0 20px rgba(0, 200, 255, 0.03);">
+                  <div style="font-size: 9px; letter-spacing: 1px; color: #00C8FF; margin-bottom: 6px;">EMAIL</div>
+                  <div style="font-size: 11px; color: #E2E8F0; font-weight: 400;">sales-team@trescent.in</div>
+                </div>
+                <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.9), rgba(10, 18, 32, 0.95)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 0 20px rgba(0, 200, 255, 0.03);">
+                  <div style="font-size: 9px; letter-spacing: 1px; color: #00C8FF; margin-bottom: 6px;">PHONE</div>
+                  <div style="font-size: 11px; color: #E2E8F0; font-weight: 400;">+91-93723-45545</div>
+                </div>
+                <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.9), rgba(10, 18, 32, 0.95)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 0 20px rgba(0, 200, 255, 0.03);">
+                  <div style="font-size: 9px; letter-spacing: 1px; color: #00C8FF; margin-bottom: 6px;">WEBSITE</div>
+                  <div style="font-size: 11px; color: #E2E8F0; font-weight: 400;">www.trescent.com</div>
+                </div>
+                <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.9), rgba(10, 18, 32, 0.95)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 0 20px rgba(0, 200, 255, 0.03);">
+                  <div style="font-size: 9px; letter-spacing: 1px; color: #00C8FF; margin-bottom: 6px;">EXPERIENCE STUDIO</div>
+                  <div style="font-size: 10px; color: #E2E8F0; font-weight: 400; line-height: 1.3;">324 TV Industrial Estate,<br/>Worli, Mumbai 400030</div>
+                </div>
+              </div>
+              
+              <div style="text-align: center; margin-top: 24px;">
+                <div style="font-size: 10px; color: rgba(148, 163, 184, 0.5); letter-spacing: 3px;">ARCHITECTURAL INTELLIGENCE</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="footer">
+            <span>${formatDate()}</span>
+            <div class="footer-center">
+              <span>Page 6</span>
+            </div>
+            <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
+          </div>
+        </div>
+        ` : `
+        <!-- STANDARD VERSION -->
         <div class="page">
           <div class="page-bg"></div>
           <div class="page-gradient"></div>
@@ -3138,6 +3301,7 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
           </div>
         </div>
+        `}
       </body>
     </html>
   `;
