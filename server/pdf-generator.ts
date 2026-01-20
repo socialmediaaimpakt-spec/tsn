@@ -62,14 +62,14 @@ const SOLUTIONS_DATA = [
 // Helper function to get SVG icon for solutions
 function getSolutionIcon(iconName: string): string {
   const icons: Record<string, string> = {
-    sun: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`,
-    thermometer: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>`,
-    music: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
-    tv: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>`,
-    shield: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-    blinds: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="2" y1="15" x2="22" y2="15"/><line x1="12" y1="3" x2="12" y2="21"/></svg>`,
-    touchpad: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="8" x2="12" y2="10"/><line x1="12" y1="14" x2="12" y2="16"/><line x1="8" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="16" y2="12"/></svg>`,
-    wifi: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`,
+    sun: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`,
+    thermometer: `<svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>`,
+    music: `<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+    tv: `<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>`,
+    shield: `<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+    blinds: `<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="2" y1="15" x2="22" y2="15"/><line x1="12" y1="3" x2="12" y2="21"/></svg>`,
+    touchpad: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="8" x2="12" y2="10"/><line x1="12" y1="14" x2="12" y2="16"/><line x1="8" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="16" y2="12"/></svg>`,
+    wifi: `<svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`,
   };
   return icons[iconName] || icons.sun;
 }
@@ -2155,23 +2155,18 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v28'; // Editorial Robb Report style for Pages 4-6
+export const COMPANY_PROFILE_BASE_VERSION = 'v25'; // Business Families 3-column grid
 
-// Style options for company profile
-export type CompanyProfileStyle = 'standard' | 'premium';
-
-// Get current version (includes content hash and style)
-export async function getCompanyProfileVersion(style: CompanyProfileStyle = 'standard'): Promise<string> {
+// Get current version (includes content hash)
+export async function getCompanyProfileVersion(): Promise<string> {
   const cmsContent = await getCompanyProfileCMSContent();
   const contentHash = generateContentHash(cmsContent);
-  const styleSuffix = style === 'premium' ? '-premium' : '';
-  return `${COMPANY_PROFILE_BASE_VERSION}-${contentHash}${styleSuffix}`;
+  return `${COMPANY_PROFILE_BASE_VERSION}-${contentHash}`;
 }
 
 export interface CompanyProfilePDFResult {
   filepath: string;
   version: string;
-  style: CompanyProfileStyle;
 }
 
 // Clear cached company profile PDFs
@@ -2221,7 +2216,7 @@ async function getCoverLayoutSettings(): Promise<CoverLayoutSettings> {
   return defaults;
 }
 
-export async function generateCompanyProfilePDF(forceRegenerate: boolean = false, style: CompanyProfileStyle = 'standard'): Promise<CompanyProfilePDFResult> {
+export async function generateCompanyProfilePDF(forceRegenerate: boolean = false): Promise<CompanyProfilePDFResult> {
   const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
   if (!fs.existsSync(pdfDir)) {
     fs.mkdirSync(pdfDir, { recursive: true });
@@ -2230,25 +2225,24 @@ export async function generateCompanyProfilePDF(forceRegenerate: boolean = false
   // Fetch CMS content and generate content-based version hash
   const cmsContent = await getCompanyProfileCMSContent();
   const contentHash = generateContentHash(cmsContent);
-  const styleSuffix = style === 'premium' ? '-premium' : '';
-  const version = `${COMPANY_PROFILE_BASE_VERSION}-${contentHash}${styleSuffix}`;
+  const version = `${COMPANY_PROFILE_BASE_VERSION}-${contentHash}`;
   
-  // Use versioned filename based on content hash and style
+  // Use versioned filename based on content hash
   const filename = `trescent-company-profile-${version}.pdf`;
   const filepath = path.join(pdfDir, filename);
 
   // Check if versioned PDF already exists (skip regeneration unless forced)
   if (!forceRegenerate && fs.existsSync(filepath)) {
-    console.log(`[Company Profile] Using cached ${style} PDF: ${filename}`);
-    return { filepath, version, style };
+    console.log(`[Company Profile] Using cached PDF: ${filename}`);
+    return { filepath, version };
   }
 
-  console.log(`[Company Profile] Generating new ${style} PDF with CMS content: ${filename}`);
+  console.log(`[Company Profile] Generating new PDF with CMS content: ${filename}`);
   
   // Get cover layout settings
   const layoutSettings = await getCoverLayoutSettings();
   const coverAssets = await loadCoverAssets(layoutSettings.customLogoPath);
-  const html = generateCompanyProfileHTML(cmsContent, version, coverAssets, layoutSettings, style);
+  const html = generateCompanyProfileHTML(cmsContent, version, coverAssets, layoutSettings);
 
   const browser = await puppeteer.launch({
     headless: true,
@@ -2288,17 +2282,16 @@ export async function generateCompanyProfilePDF(forceRegenerate: boolean = false
     });
 
     console.log(`[Company Profile] PDF generated successfully: ${filename}`);
-    return { filepath, version, style };
+    return { filepath, version };
   } finally {
     await browser.close();
   }
 }
 
-function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: string, coverAssets: CoverPageConfig, layoutSettings: CoverLayoutSettings, style: CompanyProfileStyle = 'standard'): string {
+function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: string, coverAssets: CoverPageConfig, layoutSettings: CoverLayoutSettings): string {
   const { milestones, awards, celebrities, corporateClients, pressFeatures } = content;
   const { backgroundImage, logoImage, tagline } = coverAssets;
   const { logoTopPx, logoMaxWidthPx, footerBottomPx, footerGapPx, footerFontSize } = layoutSettings;
-  const isPremium = style === 'premium';
   
   const formatDate = () => new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
@@ -2308,7 +2301,7 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
       <head>
         <meta charset="UTF-8">
         <style>
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Poppins:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Poppins:wght@300;400;500;600&display=swap');
           
           * {
             margin: 0;
@@ -2348,82 +2341,9 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             left: 0;
             right: 0;
             bottom: 0;
-            background: ${isPremium ? `
-              linear-gradient(135deg, 
-                rgba(13, 21, 38, 1) 0%, 
-                rgba(7, 11, 20, 1) 30%, 
-                rgba(15, 10, 25, 1) 70%, 
-                rgba(7, 11, 20, 1) 100%)
-            ` : 'linear-gradient(135deg, #0D1526 0%, #070B14 50%, #0D1526 100%)'};
+            background: linear-gradient(135deg, #0D1526 0%, #070B14 50%, #0D1526 100%);
             z-index: 1;
           }
-          
-          /* Premium Enhanced Styles - PDF-Compatible Luxury Treatment */
-          ${isPremium ? `
-          /* Premium card with cyan accent border - PDF compatible */
-          .premium-card {
-            position: relative;
-            background: linear-gradient(145deg, rgba(15, 28, 50, 0.98), rgba(10, 20, 38, 1));
-            border-radius: 16px;
-            padding: 24px;
-            border: 2px solid rgba(0, 200, 255, 0.35);
-            box-shadow: 0 8px 32px rgba(0, 200, 255, 0.12);
-          }
-          
-          /* Premium heading style - solid cyan color for PDF */
-          .premium-heading {
-            color: #00C8FF;
-            font-weight: 600;
-          }
-          
-          /* Shimmer accent line - solid gradient that works in PDF */
-          .premium-shimmer {
-            height: 3px;
-            background: linear-gradient(90deg, #00C8FF 0%, #7C3AED 50%, #00C8FF 100%);
-            border-radius: 2px;
-          }
-          
-          /* Premium icon container with glow border */
-          .premium-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: rgba(0, 200, 255, 0.12);
-            border: 1.5px solid rgba(0, 200, 255, 0.4);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-          
-          /* Client pill with accent border - PDF compatible */
-          .premium-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 16px;
-            background: rgba(0, 200, 255, 0.08);
-            border: 1.5px solid rgba(0, 200, 255, 0.3);
-            border-radius: 10px;
-          }
-          
-          /* Premium accent bar - left border accent for visual interest */
-          .premium-accent-bar {
-            border-left: 4px solid #00C8FF;
-            padding-left: 16px;
-          }
-          
-          /* Premium glow background overlay */
-          .premium-glow-overlay {
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 50%;
-            height: 100%;
-            background: linear-gradient(135deg, transparent 0%, rgba(0, 200, 255, 0.03) 100%);
-            z-index: 1;
-            pointer-events: none;
-          }
-          ` : ''}
           
           .page-content {
             position: relative;
@@ -3041,61 +2961,6 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
         </div>
         
         <!-- Page 4: Solutions -->
-        ${isPremium ? `
-        <!-- PREMIUM ENHANCED - Dashboard Solutions with Luxury Styling -->
-        <div class="page">
-          <div class="page-bg"></div>
-          <div class="page-gradient"></div>
-          <div class="page-content">
-            <div style="font-size: 10px; letter-spacing: 4px; color: rgba(0, 200, 255, 0.7); margin-bottom: 12px; text-transform: uppercase;">Architectural Intelligence</div>
-            <div style="font-size: 30px; font-weight: 600; color: #00C8FF; margin-bottom: 10px;">Our Solutions</div>
-            <div class="premium-shimmer" style="width: 80px; margin-bottom: 16px;"></div>
-            <p style="font-size: 12px; color: rgba(148, 163, 184, 0.9); max-width: 600px; line-height: 1.5;">
-              Comprehensive smart home automation that seamlessly integrates with your architecture, 
-              making technology invisible while elevating your living experience.
-            </p>
-            
-            <!-- Premium Card Grid -->
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px;">
-              ${SOLUTIONS_DATA.map(s => `
-                <div class="premium-card" style="padding: 16px;">
-                  <div class="premium-icon" style="margin-bottom: 10px;">
-                    ${getSolutionIcon(s.icon)}
-                  </div>
-                  <div style="font-size: 13px; font-weight: 600; color: #FFFFFF; margin-bottom: 6px;">${s.title}</div>
-                  <div style="font-size: 10px; color: rgba(148, 163, 184, 0.85); line-height: 1.5;">${s.description}</div>
-                </div>
-              `).join('')}
-            </div>
-            
-            <!-- Integration callout with gradient border -->
-            <div class="premium-card" style="margin-top: 20px; display: flex; align-items: center; gap: 16px; padding: 18px;">
-              <div class="premium-icon" style="width: 50px; height: 50px;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5">
-                  <circle cx="12" cy="12" r="3"></circle>
-                  <circle cx="12" cy="5" r="1.5"></circle>
-                  <circle cx="19" cy="12" r="1.5"></circle>
-                  <circle cx="12" cy="19" r="1.5"></circle>
-                  <circle cx="5" cy="12" r="1.5"></circle>
-                  <path d="M12 8v-1.5M12 17.5V16M15 12h1.5M6.5 12H8"></path>
-                </svg>
-              </div>
-              <div style="flex: 1;">
-                <div style="font-size: 14px; font-weight: 600; color: #00C8FF; margin-bottom: 4px;">Complete Integration</div>
-                <div style="font-size: 11px; color: rgba(148, 163, 184, 0.9); line-height: 1.5;">All systems work together harmoniously, controlled from a single elegant interface</div>
-              </div>
-            </div>
-          </div>
-          <div class="footer">
-            <span>${formatDate()}</span>
-            <div class="footer-center">
-              <span>Page 4</span>
-            </div>
-            <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
-          </div>
-        </div>
-        ` : `
-        <!-- STANDARD - Dashboard Solutions Page -->
         <div class="page">
           <div class="page-bg"></div>
           <div class="page-gradient"></div>
@@ -3144,79 +3009,8 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
           </div>
         </div>
-        `}
         
         <!-- Page 5: Notable Clients -->
-        ${isPremium ? `
-        <!-- PREMIUM ENHANCED - Dashboard Clients with Premium Styling -->
-        <div class="page">
-          <div class="page-bg"></div>
-          <div class="page-gradient"></div>
-          <div class="page-content">
-            <div style="font-size: 10px; letter-spacing: 4px; color: rgba(0, 200, 255, 0.7); margin-bottom: 12px; text-transform: uppercase;">Trusted by the Elite</div>
-            <div style="font-size: 30px; font-weight: 600; color: #00C8FF; margin-bottom: 10px;">Notable Clients</div>
-            <div class="premium-shimmer" style="width: 80px; margin-bottom: 16px;"></div>
-            <p style="font-size: 12px; color: rgba(148, 163, 184, 0.9); margin-bottom: 24px; max-width: 600px; line-height: 1.5;">
-              For two decades, we've had the privilege of creating intelligent living spaces for India's most discerning families and personalities.
-            </p>
-            
-            <!-- Entertainment Icons - Premium Card -->
-            <div class="premium-card" style="margin-bottom: 18px;">
-              <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-                <div class="premium-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5">
-                    <circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>
-                  </svg>
-                </div>
-                <div>
-                  <div style="font-size: 16px; font-weight: 600; color: #00C8FF;">Entertainment Icons</div>
-                  <div style="font-size: 10px; color: rgba(148, 163, 184, 0.8);">India's celebrated personalities</div>
-                </div>
-              </div>
-              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
-                ${celebrities.map(c => `
-                  <div class="premium-pill">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span style="font-size: 11px; color: #E2E8F0; font-weight: 500;">${c}</span>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-            
-            <!-- Business Families - Premium Card -->
-            <div class="premium-card">
-              <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-                <div class="premium-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5">
-                    <path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>
-                  </svg>
-                </div>
-                <div>
-                  <div style="font-size: 16px; font-weight: 600; color: #00C8FF;">Business Families</div>
-                  <div style="font-size: 10px; color: rgba(148, 163, 184, 0.8);">India's leading business houses</div>
-                </div>
-              </div>
-              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
-                ${corporateClients.map(c => `
-                  <div class="premium-pill">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span style="font-size: 11px; color: #E2E8F0; font-weight: 500;">${c}</span>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-            
-          </div>
-          <div class="footer">
-            <span>${formatDate()}</span>
-            <div class="footer-center">
-              <span>Page 5</span>
-            </div>
-            <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
-          </div>
-        </div>
-        ` : `
-        <!-- STANDARD - Dashboard Clients Page -->
         <div class="page">
           <div class="page-bg"></div>
           <div class="page-gradient"></div>
@@ -3282,105 +3076,8 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
           </div>
         </div>
-        `}
         
         <!-- Page 6: Vision & Contact -->
-        ${isPremium ? `
-        <!-- PREMIUM ENHANCED - Dashboard Vision with Premium Styling -->
-        <div class="page">
-          <div class="page-bg"></div>
-          <div class="page-gradient"></div>
-          
-          <div class="page-content" style="height: calc(100% - 40px); display: flex; flex-direction: column; justify-content: space-between;">
-            
-            <!-- Top Section - Vision -->
-            <div style="text-align: center; padding-top: 32px;">
-              <div style="font-size: 10px; letter-spacing: 5px; color: rgba(0, 200, 255, 0.8); margin-bottom: 20px; text-transform: uppercase;">Celebrating 20 Years</div>
-              
-              <div style="font-size: 42px; font-weight: 700; color: #00C8FF; margin-bottom: 8px; letter-spacing: 1px; line-height: 1.1;">The Future</div>
-              <div style="font-size: 42px; font-weight: 700; color: #00C8FF; margin-bottom: 28px; letter-spacing: 1px; line-height: 1.1;">of Living</div>
-              
-              <div class="premium-shimmer" style="width: 100px; margin: 0 auto 28px;"></div>
-              
-              <div style="max-width: 450px; margin: 0 auto;">
-                <p style="font-size: 14px; color: rgba(226, 232, 240, 0.9); line-height: 1.7; margin-bottom: 20px;">
-                  At our 20th anniversary, we're pioneering the future of architectural intelligence — where technology becomes an invisible extension of your home.
-                </p>
-                <p style="font-size: 15px; color: #E2E8F0; line-height: 1.7; font-weight: 500;">
-                  <span style="color: #00C8FF; font-weight: 600;">Trescent 2.0</span> — where homes <span style="color: #00C8FF;">think with you</span>.
-                </p>
-              </div>
-              
-              <div style="margin-top: 24px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(0, 200, 255, 0.08); border: 1px solid rgba(0, 200, 255, 0.2); border-radius: 20px;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                <span style="font-size: 11px; letter-spacing: 2px; color: rgba(0, 200, 255, 0.9); text-transform: uppercase;">Powered by AURA</span>
-              </div>
-            </div>
-            
-            <!-- Contact Section with Premium Cards -->
-            <div style="padding-bottom: 20px;">
-              <div style="text-align: center; margin-bottom: 24px;">
-                <div style="font-size: 20px; font-weight: 600; color: #00C8FF; margin-bottom: 6px;">Ready to Transform Your Space?</div>
-                <div style="font-size: 12px; color: rgba(148, 163, 184, 0.7); letter-spacing: 1px;">Let's begin your journey</div>
-              </div>
-              
-              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: 550px; margin: 0 auto;">
-                <div class="premium-pill" style="padding: 14px 16px; justify-content: flex-start;">
-                  <div class="premium-icon" style="width: 32px; height: 32px; border-radius: 8px;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                  </div>
-                  <div style="flex: 1;">
-                    <div style="font-size: 9px; letter-spacing: 1px; color: rgba(0, 200, 255, 0.7); margin-bottom: 3px; text-transform: uppercase;">Email</div>
-                    <div style="font-size: 12px; color: #E2E8F0; font-weight: 500;">sales-team@trescent.in</div>
-                  </div>
-                </div>
-                <div class="premium-pill" style="padding: 14px 16px; justify-content: flex-start;">
-                  <div class="premium-icon" style="width: 32px; height: 32px; border-radius: 8px;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                  </div>
-                  <div style="flex: 1;">
-                    <div style="font-size: 9px; letter-spacing: 1px; color: rgba(0, 200, 255, 0.7); margin-bottom: 3px; text-transform: uppercase;">Phone</div>
-                    <div style="font-size: 12px; color: #E2E8F0; font-weight: 500;">+91-93723-45545</div>
-                  </div>
-                </div>
-                <div class="premium-pill" style="padding: 14px 16px; justify-content: flex-start;">
-                  <div class="premium-icon" style="width: 32px; height: 32px; border-radius: 8px;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                  </div>
-                  <div style="flex: 1;">
-                    <div style="font-size: 9px; letter-spacing: 1px; color: rgba(0, 200, 255, 0.7); margin-bottom: 3px; text-transform: uppercase;">Website</div>
-                    <div style="font-size: 12px; color: #E2E8F0; font-weight: 500;">www.trescent.com</div>
-                  </div>
-                </div>
-                <div class="premium-pill" style="padding: 14px 16px; justify-content: flex-start;">
-                  <div class="premium-icon" style="width: 32px; height: 32px; border-radius: 8px;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                  </div>
-                  <div style="flex: 1;">
-                    <div style="font-size: 9px; letter-spacing: 1px; color: rgba(0, 200, 255, 0.7); margin-bottom: 3px; text-transform: uppercase;">Experience Studio</div>
-                    <div style="font-size: 11px; color: #E2E8F0; font-weight: 500; line-height: 1.3;">324 TV Industrial Estate, Worli, Mumbai</div>
-                  </div>
-                </div>
-              </div>
-              
-              <div style="text-align: center; margin-top: 24px;">
-                <div class="premium-shimmer" style="width: 60px; margin: 0 auto 12px;"></div>
-                <div style="font-size: 9px; color: rgba(148, 163, 184, 0.5); letter-spacing: 4px; text-transform: uppercase;">Architectural Intelligence</div>
-              </div>
-            </div>
-            
-          </div>
-          
-          <div class="footer">
-            <span>${formatDate()}</span>
-            <div class="footer-center">
-              <span>Page 6</span>
-            </div>
-            <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
-          </div>
-        </div>
-        ` : `
-        <!-- STANDARD VERSION -->
         <div class="page">
           <div class="page-bg"></div>
           <div class="page-gradient"></div>
@@ -3441,7 +3138,6 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
           </div>
         </div>
-        `}
       </body>
     </html>
   `;

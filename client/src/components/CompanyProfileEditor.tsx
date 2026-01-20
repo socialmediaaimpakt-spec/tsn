@@ -8,8 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Save, Plus, Trash2, FileText, Award, Users, Building2, Newspaper, Eye, Download, Layout, Upload, X, Image, Sparkles } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Save, Plus, Trash2, FileText, Award, Users, Building2, Newspaper, Eye, Download, Layout, Upload, X, Image } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Slider } from "@/components/ui/slider";
 
@@ -42,7 +41,6 @@ const SECTION_LABELS: Record<string, string> = {
 
 export default function CompanyProfileEditor() {
   const { toast } = useToast();
-  const [pdfStyle, setPdfStyle] = useState<'standard' | 'premium'>('standard');
   
   const { data: sections = [], isLoading } = useQuery<CompanyProfileContent[]>({
     queryKey: ["/api/cms/company-profile"],
@@ -81,39 +79,20 @@ export default function CompanyProfileEditor() {
           <h2 className="text-2xl font-light">Company Profile PDF</h2>
           <p className="text-sm text-muted-foreground">Edit content for the company brochure PDF</p>
         </div>
-        <div className="flex items-center gap-3">
-          {/* Style Selector */}
-          <div className="flex items-center gap-2">
-            <Label className="text-xs text-muted-foreground whitespace-nowrap">Style:</Label>
-            <Select value={pdfStyle} onValueChange={(v: 'standard' | 'premium') => setPdfStyle(v)}>
-              <SelectTrigger className="w-[140px] h-9" data-testid="select-pdf-style">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="standard">Standard</SelectItem>
-                <SelectItem value="premium">
-                  <span className="flex items-center gap-1.5">
-                    <Sparkles className="h-3 w-3 text-purple-400" />
-                    Premium
-                  </span>
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
-            onClick={() => window.open(`/api/company-profile/view?style=${pdfStyle}&refresh=true`, '_blank')}
+            onClick={() => window.open('/api/company-profile/view', '_blank')}
             data-testid="button-preview-profile-pdf"
           >
             <Eye className="h-4 w-4 mr-2" />
-            Preview
+            Preview PDF
           </Button>
           <Button
             variant="default"
             size="sm"
-            onClick={() => window.open(`/api/company-profile/download?style=${pdfStyle}`, '_blank')}
+            onClick={() => window.open('/api/company-profile/download', '_blank')}
             data-testid="button-download-profile-pdf"
           >
             <Download className="h-4 w-4 mr-2" />
