@@ -1406,10 +1406,16 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     try {
       console.log('📄 Generating company profile PDF...');
       
+      // Force fresh generation - no caching
       const { generateCompanyProfilePDF } = await import("./pdf-generator");
-      const { filepath: pdfPath } = await generateCompanyProfilePDF();
+      const { filepath: pdfPath } = await generateCompanyProfilePDF(true); // forceRegenerate flag
       
       console.log('✅ Company profile PDF generated:', pdfPath);
+      
+      // Add cache-busting headers
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
       
       res.download(pdfPath, 'trescent-company-profile.pdf');
     } catch (error: any) {
@@ -1423,14 +1429,18 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     try {
       console.log('📄 Generating company profile PDF for viewing...');
       
+      // Force fresh generation if requested via query param
+      const forceRefresh = req.query.refresh === 'true';
       const { generateCompanyProfilePDF } = await import("./pdf-generator");
-      const { filepath: pdfPath } = await generateCompanyProfilePDF();
+      const { filepath: pdfPath } = await generateCompanyProfilePDF(forceRefresh);
       
       const stats = fs.statSync(pdfPath);
       
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Length', stats.size);
-      res.setHeader('Cache-Control', 'private, max-age=3600, must-revalidate');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
       res.setHeader('Content-Disposition', 'inline; filename="trescent-company-profile.pdf"');
       
       const stream = fs.createReadStream(pdfPath);
