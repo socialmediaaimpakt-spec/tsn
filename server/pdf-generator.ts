@@ -15,6 +15,65 @@ interface CompanyProfileCMSContent {
   pressFeatures: Array<{ publication: string; description: string }>;
 }
 
+// Solutions data for company profile
+const SOLUTIONS_DATA = [
+  { 
+    title: "Lighting Intelligence", 
+    description: "Lutron-powered systems with circadian tuning, daylight harvesting, and architectural integration",
+    icon: "sun"
+  },
+  { 
+    title: "Climate Harmony", 
+    description: "Zone-based climate control systems for perfect comfort in every room",
+    icon: "thermometer"
+  },
+  { 
+    title: "Architectural Audio", 
+    description: "Invisible speakers and whole-home audio from Sonos and Steinway Lyngdorf",
+    icon: "music"
+  },
+  { 
+    title: "Visual Experiences", 
+    description: "C SEED retractable displays and Sony projection systems",
+    icon: "tv"
+  },
+  { 
+    title: "Intelligent Security", 
+    description: "AI surveillance with biometric access and proactive monitoring",
+    icon: "shield"
+  },
+  { 
+    title: "Automated Shading", 
+    description: "Motorized blinds that adapt to natural light throughout the day",
+    icon: "blinds"
+  },
+  { 
+    title: "Unified Control", 
+    description: "Elegant Basalte and Crestron interfaces to manage all systems",
+    icon: "touchpad"
+  },
+  { 
+    title: "Network Foundation", 
+    description: "Enterprise-grade connectivity for seamless smart home operation",
+    icon: "wifi"
+  }
+];
+
+// Helper function to get SVG icon for solutions
+function getSolutionIcon(iconName: string): string {
+  const icons: Record<string, string> = {
+    sun: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`,
+    thermometer: `<svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>`,
+    music: `<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+    tv: `<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>`,
+    shield: `<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+    blinds: `<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="2" y1="15" x2="22" y2="15"/><line x1="12" y1="3" x2="12" y2="21"/></svg>`,
+    touchpad: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="8" x2="12" y2="10"/><line x1="12" y1="14" x2="12" y2="16"/><line x1="8" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="16" y2="12"/></svg>`,
+    wifi: `<svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`,
+  };
+  return icons[iconName] || icons.sun;
+}
+
 // Cover page configuration
 interface CoverPageConfig {
   backgroundImage: string; // base64 data URL
@@ -2564,27 +2623,97 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           .client-item {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 10px 14px;
+            gap: 6px;
+            padding: 5px 8px;
             background: #0a1220;
             border: 1px solid #1a2840;
-            border-radius: 8px;
-            margin-bottom: 6px;
+            border-radius: 6px;
+            margin-bottom: 3px;
+          }
+          
+          .client-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3px 8px;
+          }
+          
+          .client-list .client-item {
+            margin-bottom: 0;
           }
           
           .client-check {
-            width: 14px;
-            height: 14px;
+            width: 10px;
+            height: 10px;
+            flex-shrink: 0;
             stroke: #00C8FF;
             fill: none;
             stroke-width: 2;
-            flex-shrink: 0;
           }
           
           .client-name {
-            font-size: 12px;
+            font-size: 9px;
             font-weight: 300;
             color: #E2E8F0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+          
+          /* Solutions Section Styles */
+          .solutions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+          }
+          
+          .solution-card {
+            background: linear-gradient(145deg, rgba(15, 25, 45, 0.9), rgba(10, 18, 32, 0.95));
+            border: 1px solid rgba(0, 200, 255, 0.15);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+          }
+          
+          .solution-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, rgba(0, 200, 255, 0.15), rgba(0, 200, 255, 0.05));
+            border: 1px solid rgba(0, 200, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+          }
+          
+          .solution-icon svg {
+            width: 16px;
+            height: 16px;
+            stroke: #00C8FF;
+            fill: none;
+            stroke-width: 2;
+          }
+          
+          .solution-content {
+            flex: 1;
+          }
+          
+          .solution-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+          }
+          
+          .solution-desc {
+            font-size: 8px;
+            font-weight: 300;
+            color: rgba(148, 163, 184, 0.8);
+            line-height: 1.4;
           }
           
           .vision-box {
@@ -2818,7 +2947,57 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           </div>
         </div>
         
-        <!-- Page 4: Clients & Vision -->
+        <!-- Page 4: Solutions -->
+        <div class="page">
+          <div class="page-bg"></div>
+          <div class="page-gradient"></div>
+          <div class="page-content">
+          <div class="section-subtitle">ARCHITECTURAL INTELLIGENCE</div>
+          <div class="section-title" style="font-size: 26px;">Our Solutions</div>
+          <p style="font-size: 11px; color: rgba(148, 163, 184, 0.8); margin-top: 8px; max-width: 600px;">
+            Comprehensive smart home automation that seamlessly integrates with your architecture, 
+            making technology invisible while elevating your living experience.
+          </p>
+          
+          <div class="solutions-grid">
+            ${SOLUTIONS_DATA.map(s => `
+              <div class="solution-card">
+                <div class="solution-icon">
+                  ${getSolutionIcon(s.icon)}
+                </div>
+                <div class="solution-content">
+                  <div class="solution-title">${s.title}</div>
+                  <div class="solution-desc">${s.description}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          
+          <div style="margin-top: 24px; padding: 16px 20px; background: linear-gradient(145deg, rgba(15, 25, 45, 0.8), rgba(10, 18, 32, 0.9)); border: 1px solid rgba(0, 200, 255, 0.1); border-radius: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, rgba(0, 200, 255, 0.2), rgba(0, 200, 255, 0.05)); border: 1px solid rgba(0, 200, 255, 0.3); display: flex; align-items: center; justify-content: center;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="2">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 500; color: #FFFFFF; margin-bottom: 2px;">Complete Integration</div>
+                <div style="font-size: 9px; color: rgba(148, 163, 184, 0.8);">All systems work together harmoniously, controlled from a single elegant interface</div>
+              </div>
+            </div>
+          </div>
+          
+          </div>
+          <div class="footer">
+            <span>${formatDate()}</span>
+            <div class="footer-center">
+              <span>Page 4</span>
+            </div>
+            <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
+          </div>
+        </div>
+        
+        <!-- Page 5: Clients & Vision -->
         <div class="page">
           <div class="page-bg"></div>
           <div class="page-gradient"></div>
@@ -2832,30 +3011,34 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
                 Bollywood Icons
               </div>
-              <p style="font-size: 10px; color: rgba(148, 163, 184, 0.7); margin-bottom: 8px;">
+              <p style="font-size: 9px; color: rgba(148, 163, 184, 0.7); margin-bottom: 6px;">
                 India's most celebrated entertainment personalities
               </p>
+              <div class="client-list">
               ${celebrities.map(c => `
                 <div class="client-item">
                   <svg class="client-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                   <span class="client-name">${c}</span>
                 </div>
               `).join('')}
+              </div>
             </div>
             <div>
               <div class="clients-column-title">
                 <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="6" x2="12" y2="18"/><line x1="8" y1="10" x2="8" y2="18"/><line x1="16" y1="10" x2="16" y2="18"/></svg>
                 Business Families
               </div>
-              <p style="font-size: 10px; color: rgba(148, 163, 184, 0.7); margin-bottom: 8px;">
+              <p style="font-size: 9px; color: rgba(148, 163, 184, 0.7); margin-bottom: 6px;">
                 India's leading business houses
               </p>
+              <div class="client-list">
               ${corporateClients.map(c => `
                 <div class="client-item">
                   <svg class="client-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                   <span class="client-name">${c}</span>
                 </div>
               `).join('')}
+              </div>
             </div>
           </div>
           
@@ -2902,7 +3085,7 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           <div class="footer">
             <span>${formatDate()}</span>
             <div class="footer-center">
-              <span>Page 4</span>
+              <span>Page 5</span>
             </div>
             <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
           </div>
