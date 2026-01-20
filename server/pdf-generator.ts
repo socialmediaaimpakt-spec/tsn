@@ -2037,7 +2037,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v15';
+export const COMPANY_PROFILE_BASE_VERSION = 'v16';
 
 // Get current version (includes content hash)
 export async function getCompanyProfileVersion(): Promise<string> {
@@ -2226,7 +2226,7 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           }
           
           .cover-logo {
-            max-width: 380px;
+            max-width: 500px;
             height: auto;
             margin-bottom: 24px;
             filter: drop-shadow(0 4px 30px rgba(0, 200, 255, 0.3));
