@@ -1409,7 +1409,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       console.log(`📄 Generating ${style} company profile PDF...`);
       
       // Force fresh generation - no caching
-      const { generateCompanyProfilePDF, CompanyProfileStyle } = await import("./pdf-generator");
+      const { generateCompanyProfilePDF } = await import("./pdf-generator");
       const { filepath: pdfPath } = await generateCompanyProfilePDF(true, style as any); // forceRegenerate flag
       
       console.log('✅ Company profile PDF generated:', pdfPath);
