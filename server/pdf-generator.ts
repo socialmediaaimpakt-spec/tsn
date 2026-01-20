@@ -2037,7 +2037,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v16';
+export const COMPANY_PROFILE_BASE_VERSION = 'v17';
 
 // Get current version (includes content hash)
 export async function getCompanyProfileVersion(): Promise<string> {
@@ -2226,10 +2226,20 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           }
           
           .cover-logo {
-            max-width: 500px;
+            max-width: 600px;
             height: auto;
-            margin-bottom: 24px;
+            margin-bottom: 30px;
             filter: drop-shadow(0 4px 30px rgba(0, 200, 255, 0.3));
+          }
+          
+          .cover-tagline {
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            font-weight: 300;
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.85);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
           }
           
           .cover-footer {
