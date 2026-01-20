@@ -240,7 +240,15 @@ function CoverLayoutSection() {
         </div>
       </AccordionTrigger>
       <AccordionContent className="px-4 pb-4">
-        <div className="space-y-6">
+        <div className="flex gap-6">
+          {/* Live Preview */}
+          <div className="flex-shrink-0">
+            <Label className="text-sm font-medium mb-2 block">Live Preview</Label>
+            <CoverPreview settings={displaySettings} />
+          </div>
+          
+          {/* Controls */}
+          <div className="flex-1 space-y-6">
           {/* Logo Upload Section */}
           <div className="space-y-3">
             <Label className="text-sm font-medium">Cover Logo</Label>
@@ -355,9 +363,68 @@ function CoverLayoutSection() {
             <Save className="h-4 w-4 mr-2" />
             {saveMutation.isPending ? "Saving..." : "Save Layout Settings"}
           </Button>
+          </div>
         </div>
       </AccordionContent>
     </AccordionItem>
+  );
+}
+
+// Live preview component showing cover page layout
+function CoverPreview({ settings }: { settings: CoverLayoutSettings }) {
+  // Scale factor: PDF is 816x1056, preview is ~200x260
+  const scale = 0.24;
+  const previewWidth = 200;
+  const previewHeight = 260;
+  
+  // Scale values for preview
+  const scaledLogoTop = settings.logoTopPx * scale;
+  const scaledLogoWidth = settings.logoMaxWidthPx * scale;
+  const scaledFooterBottom = settings.footerBottomPx * scale;
+  const scaledFooterGap = settings.footerGapPx * scale;
+  const scaledFooterFontSize = Math.max(6, settings.footerFontSize * scale);
+  
+  return (
+    <div 
+      className="relative rounded-md overflow-hidden border border-border"
+      style={{ 
+        width: previewWidth, 
+        height: previewHeight,
+        background: 'linear-gradient(180deg, rgba(7,11,20,0.3) 0%, rgba(7,11,20,0.1) 40%, rgba(7,11,20,0.1) 60%, rgba(7,11,20,0.4) 100%), linear-gradient(135deg, #0a1628 0%, #1a2f4a 50%, #0f1d32 100%)'
+      }}
+      data-testid="cover-preview"
+    >
+      {/* Logo placeholder */}
+      <div 
+        className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center"
+        style={{ top: scaledLogoTop }}
+      >
+        <div 
+          className="bg-gradient-to-b from-cyan-400/30 to-cyan-600/20 rounded flex items-center justify-center border border-cyan-500/30"
+          style={{ 
+            width: scaledLogoWidth, 
+            height: scaledLogoWidth * 0.8,
+          }}
+        >
+          <span className="text-cyan-400/60 text-[8px] font-medium">LOGO</span>
+        </div>
+        <span className="text-white/60 text-[6px] mt-1 tracking-[2px] uppercase">Tagline</span>
+      </div>
+      
+      {/* Footer placeholder */}
+      <div 
+        className="absolute left-0 right-0 flex justify-center"
+        style={{ 
+          bottom: scaledFooterBottom,
+          gap: scaledFooterGap,
+          fontSize: scaledFooterFontSize
+        }}
+      >
+        <span className="text-white/50">Est. 2005</span>
+        <span className="text-cyan-400">Mumbai</span>
+        <span className="text-white/50">20 Years</span>
+      </div>
+    </div>
   );
 }
 
