@@ -2358,123 +2358,70 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             z-index: 1;
           }
           
-          /* Premium Enhanced Styles - Luxury Visual Treatment */
+          /* Premium Enhanced Styles - PDF-Compatible Luxury Treatment */
           ${isPremium ? `
-          /* Ambient glow effects */
-          .premium-glow {
-            position: absolute;
-            top: -50%;
-            right: -20%;
-            width: 60%;
-            height: 100%;
-            background: radial-gradient(ellipse, rgba(0, 200, 255, 0.05) 0%, transparent 60%);
-            z-index: 1;
-            pointer-events: none;
-          }
-          
-          .premium-glow-purple {
-            position: absolute;
-            bottom: -30%;
-            left: -20%;
-            width: 50%;
-            height: 80%;
-            background: radial-gradient(ellipse, rgba(147, 51, 234, 0.06) 0%, transparent 60%);
-            z-index: 1;
-            pointer-events: none;
-          }
-          
-          /* Gradient border card with glow */
+          /* Premium card with cyan accent border - PDF compatible */
           .premium-card {
             position: relative;
-            background: linear-gradient(145deg, 
-              rgba(12, 22, 42, 0.95), 
-              rgba(8, 15, 28, 0.98));
+            background: linear-gradient(145deg, rgba(15, 28, 50, 0.98), rgba(10, 20, 38, 1));
             border-radius: 16px;
             padding: 24px;
-            box-shadow: 
-              0 4px 30px rgba(0, 200, 255, 0.08),
-              0 1px 3px rgba(0, 0, 0, 0.3),
-              inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 200, 255, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 200, 255, 0.12);
           }
           
-          .premium-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: 16px;
-            padding: 1px;
-            background: linear-gradient(135deg, 
-              rgba(0, 200, 255, 0.4) 0%, 
-              rgba(147, 51, 234, 0.3) 50%, 
-              rgba(0, 200, 255, 0.2) 100%);
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
+          /* Premium heading style - solid cyan color for PDF */
+          .premium-heading {
+            color: #00C8FF;
+            font-weight: 600;
           }
           
-          /* Gradient text treatment */
-          .premium-gradient-text {
-            background: linear-gradient(135deg, #00C8FF 0%, #7C3AED 50%, #00C8FF 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-          }
-          
-          /* Shimmer accent line */
+          /* Shimmer accent line - solid gradient that works in PDF */
           .premium-shimmer {
-            height: 2px;
-            background: linear-gradient(90deg, 
-              transparent 0%, 
-              rgba(0, 200, 255, 0.6) 25%, 
-              rgba(147, 51, 234, 0.6) 50%, 
-              rgba(0, 200, 255, 0.6) 75%, 
-              transparent 100%);
+            height: 3px;
+            background: linear-gradient(90deg, #00C8FF 0%, #7C3AED 50%, #00C8FF 100%);
+            border-radius: 2px;
           }
           
-          /* Circuit pattern background */
-          .premium-circuit-bg {
-            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10h80v80H10z' fill='none' stroke='%2300C8FF' stroke-opacity='0.03' stroke-width='0.5'/%3E%3Ccircle cx='10' cy='10' r='2' fill='%2300C8FF' fill-opacity='0.05'/%3E%3Ccircle cx='90' cy='10' r='2' fill='%2300C8FF' fill-opacity='0.05'/%3E%3Ccircle cx='10' cy='90' r='2' fill='%2300C8FF' fill-opacity='0.05'/%3E%3Ccircle cx='90' cy='90' r='2' fill='%2300C8FF' fill-opacity='0.05'/%3E%3Cpath d='M50 10v30M10 50h30M50 60v30M60 50h30' stroke='%2300C8FF' stroke-opacity='0.03' stroke-width='0.5'/%3E%3C/svg%3E");
-          }
-          
-          /* Gradient icon container */
+          /* Premium icon container with glow border */
           .premium-icon {
             width: 44px;
             height: 44px;
             border-radius: 12px;
-            background: linear-gradient(135deg, 
-              rgba(0, 200, 255, 0.15) 0%, 
-              rgba(147, 51, 234, 0.1) 100%);
-            border: 1px solid rgba(0, 200, 255, 0.25);
+            background: rgba(0, 200, 255, 0.12);
+            border: 1.5px solid rgba(0, 200, 255, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 20px rgba(0, 200, 255, 0.1);
           }
           
-          /* Client pill with gradient border */
+          /* Client pill with accent border - PDF compatible */
           .premium-pill {
             display: inline-flex;
             align-items: center;
             gap: 8px;
             padding: 10px 16px;
-            background: linear-gradient(145deg, rgba(12, 22, 42, 0.9), rgba(8, 15, 28, 0.95));
+            background: rgba(0, 200, 255, 0.08);
+            border: 1.5px solid rgba(0, 200, 255, 0.3);
             border-radius: 10px;
-            position: relative;
-            box-shadow: 0 2px 12px rgba(0, 200, 255, 0.06);
           }
           
-          .premium-pill::before {
-            content: '';
+          /* Premium accent bar - left border accent for visual interest */
+          .premium-accent-bar {
+            border-left: 4px solid #00C8FF;
+            padding-left: 16px;
+          }
+          
+          /* Premium glow background overlay */
+          .premium-glow-overlay {
             position: absolute;
-            inset: 0;
-            border-radius: 10px;
-            padding: 1px;
-            background: linear-gradient(135deg, rgba(0, 200, 255, 0.3), rgba(147, 51, 234, 0.2));
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(0, 200, 255, 0.03) 100%);
+            z-index: 1;
+            pointer-events: none;
           }
           ` : ''}
           
