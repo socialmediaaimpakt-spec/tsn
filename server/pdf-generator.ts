@@ -2155,7 +2155,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v22'; // Increased Clients page fonts
+export const COMPANY_PROFILE_BASE_VERSION = 'v23'; // Fixed footer centering
 
 // Get current version (includes content hash)
 export async function getCompanyProfileVersion(): Promise<string> {
@@ -2806,15 +2806,24 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 9px;
-            color: rgba(100, 116, 139, 0.8);
+            font-size: 10px;
+            color: rgba(100, 116, 139, 0.9);
             z-index: 10;
           }
           
+          .footer > span:first-child {
+            flex: 1;
+            text-align: left;
+          }
+          
           .footer-center {
-            display: flex;
-            gap: 16px;
-            align-items: center;
+            flex: 0 0 auto;
+            text-align: center;
+          }
+          
+          .footer > span:last-child {
+            flex: 1;
+            text-align: right;
           }
           
           .footer-accent {
