@@ -2155,7 +2155,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v24'; // Split clients into 2 pages, improved layout
+export const COMPANY_PROFILE_BASE_VERSION = 'v25'; // Business Families 3-column grid
 
 // Get current version (includes content hash)
 export async function getCompanyProfileVersion(): Promise<string> {
@@ -3057,11 +3057,11 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
                 <div style="font-size: 10px; color: rgba(148, 163, 184, 0.8);">India's leading business houses</div>
               </div>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
               ${corporateClients.map(c => `
-                <div style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: rgba(0, 200, 255, 0.05); border: 1px solid rgba(0, 200, 255, 0.1); border-radius: 6px;">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                  <span style="font-size: 10px; color: #E2E8F0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c}</span>
+                <div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(0, 200, 255, 0.05); border: 1px solid rgba(0, 200, 255, 0.1); border-radius: 8px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span style="font-size: 11px; color: #E2E8F0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c}</span>
                 </div>
               `).join('')}
             </div>
