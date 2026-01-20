@@ -22,8 +22,57 @@ interface CoverPageConfig {
   tagline: string;
 }
 
+// Process logo to remove black background
+async function processLogoWithTransparency(logoPath: string): Promise<string> {
+  try {
+    const processedLogo = await sharp(logoPath)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    
+    const { data, info } = processedLogo;
+    const { width, height, channels } = info;
+    
+    // Create new buffer with transparency where black pixels exist
+    const newData = Buffer.alloc(data.length);
+    for (let i = 0; i < data.length; i += channels) {
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      
+      // Check if pixel is close to black (threshold for near-black colors)
+      const isBlack = r < 25 && g < 25 && b < 25;
+      
+      if (isBlack) {
+        newData[i] = 0;
+        newData[i + 1] = 0;
+        newData[i + 2] = 0;
+        newData[i + 3] = 0; // Fully transparent
+      } else {
+        newData[i] = r;
+        newData[i + 1] = g;
+        newData[i + 2] = b;
+        newData[i + 3] = 255; // Fully opaque
+      }
+    }
+    
+    // Convert back to PNG with transparency
+    const transparentLogo = await sharp(newData, {
+      raw: { width, height, channels: 4 }
+    })
+      .png()
+      .toBuffer();
+    
+    return `data:image/png;base64,${transparentLogo.toString('base64')}`;
+  } catch (error) {
+    console.error('[Cover Assets] Error processing logo:', error);
+    const logoBuffer = fs.readFileSync(logoPath);
+    return `data:image/png;base64,${logoBuffer.toString('base64')}`;
+  }
+}
+
 // Load and encode images for PDF embedding
-async function loadCoverAssets(): Promise<CoverPageConfig> {
+async function loadCoverAssets(customLogoPath?: string): Promise<CoverPageConfig> {
   const assetsDir = path.join(process.cwd(), 'attached_assets');
   
   // Load background image (new magazine cover image)
@@ -34,56 +83,22 @@ async function loadCoverAssets(): Promise<CoverPageConfig> {
     backgroundImage = `data:image/png;base64,${bgBuffer.toString('base64')}`;
   }
   
-  // Load vertical logo (emblem on top, name below) and remove black background
+  // Load logo - use custom if provided, otherwise default
   let logoImage = '';
-  const logoPath = path.join(assetsDir, 'NEW_LOGO_1768921662689.png');
-  if (fs.existsSync(logoPath)) {
-    try {
-      // Process logo to remove black background
-      const processedLogo = await sharp(logoPath)
-        .ensureAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true });
-      
-      const { data, info } = processedLogo;
-      const { width, height, channels } = info;
-      
-      // Create new buffer with transparency where black pixels exist
-      const newData = Buffer.alloc(data.length);
-      for (let i = 0; i < data.length; i += channels) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-        
-        // Check if pixel is close to black (threshold for near-black colors)
-        const isBlack = r < 25 && g < 25 && b < 25;
-        
-        if (isBlack) {
-          newData[i] = 0;
-          newData[i + 1] = 0;
-          newData[i + 2] = 0;
-          newData[i + 3] = 0; // Fully transparent
-        } else {
-          newData[i] = r;
-          newData[i + 1] = g;
-          newData[i + 2] = b;
-          newData[i + 3] = 255; // Fully opaque
-        }
-      }
-      
-      // Convert back to PNG with transparency
-      const transparentLogo = await sharp(newData, {
-        raw: { width, height, channels: 4 }
-      })
-        .png()
-        .toBuffer();
-      
-      logoImage = `data:image/png;base64,${transparentLogo.toString('base64')}`;
-    } catch (error) {
-      console.error('[Cover Assets] Error processing logo:', error);
-      const logoBuffer = fs.readFileSync(logoPath);
-      logoImage = `data:image/png;base64,${logoBuffer.toString('base64')}`;
+  const defaultLogoPath = path.join(assetsDir, 'NEW_LOGO_1768921662689.png');
+  
+  // Check for custom logo first
+  if (customLogoPath) {
+    const customPath = path.join(process.cwd(), customLogoPath);
+    if (fs.existsSync(customPath)) {
+      console.log(`[Cover Assets] Using custom logo: ${customLogoPath}`);
+      logoImage = await processLogoWithTransparency(customPath);
     }
+  }
+  
+  // Fall back to default logo
+  if (!logoImage && fs.existsSync(defaultLogoPath)) {
+    logoImage = await processLogoWithTransparency(defaultLogoPath);
   }
   
   return {
@@ -2095,6 +2110,53 @@ export interface CompanyProfilePDFResult {
   version: string;
 }
 
+// Clear cached company profile PDFs
+export async function clearCachedCompanyProfile(): Promise<void> {
+  const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
+  if (fs.existsSync(pdfDir)) {
+    const files = fs.readdirSync(pdfDir);
+    for (const file of files) {
+      if (file.startsWith('trescent-company-profile-')) {
+        fs.unlinkSync(path.join(pdfDir, file));
+        console.log(`[Company Profile] Cleared cached PDF: ${file}`);
+      }
+    }
+  }
+}
+
+// Cover layout settings interface
+interface CoverLayoutSettings {
+  logoTopPx: number;
+  logoMaxWidthPx: number;
+  footerBottomPx: number;
+  footerGapPx: number;
+  footerFontSize: number;
+  customLogoPath?: string;
+}
+
+// Get cover layout settings from database
+async function getCoverLayoutSettings(): Promise<CoverLayoutSettings> {
+  const defaults: CoverLayoutSettings = {
+    logoTopPx: 100,
+    logoMaxWidthPx: 420,
+    footerBottomPx: 40,
+    footerGapPx: 40,
+    footerFontSize: 10,
+  };
+  
+  try {
+    const { storage } = await import('./storage');
+    const setting = await storage.getSetting('cover_layout');
+    if (setting?.value) {
+      const parsed = JSON.parse(setting.value);
+      return { ...defaults, ...parsed };
+    }
+  } catch (error) {
+    console.error('[Cover Layout] Failed to fetch settings:', error);
+  }
+  return defaults;
+}
+
 export async function generateCompanyProfilePDF(forceRegenerate: boolean = false): Promise<CompanyProfilePDFResult> {
   const pdfDir = path.join(process.cwd(), 'private', 'company-profiles');
   if (!fs.existsSync(pdfDir)) {
@@ -2117,8 +2179,11 @@ export async function generateCompanyProfilePDF(forceRegenerate: boolean = false
   }
 
   console.log(`[Company Profile] Generating new PDF with CMS content: ${filename}`);
-  const coverAssets = await loadCoverAssets();
-  const html = generateCompanyProfileHTML(cmsContent, version, coverAssets);
+  
+  // Get cover layout settings
+  const layoutSettings = await getCoverLayoutSettings();
+  const coverAssets = await loadCoverAssets(layoutSettings.customLogoPath);
+  const html = generateCompanyProfileHTML(cmsContent, version, coverAssets, layoutSettings);
 
   const browser = await puppeteer.launch({
     headless: true,
@@ -2160,9 +2225,10 @@ export async function generateCompanyProfilePDF(forceRegenerate: boolean = false
   }
 }
 
-function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: string, coverAssets: CoverPageConfig): string {
+function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: string, coverAssets: CoverPageConfig, layoutSettings: CoverLayoutSettings): string {
   const { milestones, awards, celebrities, corporateClients, pressFeatures } = content;
   const { backgroundImage, logoImage, tagline } = coverAssets;
+  const { logoTopPx, logoMaxWidthPx, footerBottomPx, footerGapPx, footerFontSize } = layoutSettings;
   
   const formatDate = () => new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
@@ -2264,13 +2330,13 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             align-items: center;
             text-align: center;
             height: 100%;
-            padding-top: 100px;
+            padding-top: ${logoTopPx}px;
             position: relative;
             z-index: 2;
           }
           
           .cover-logo {
-            max-width: 420px;
+            max-width: ${logoMaxWidthPx}px;
             height: auto;
             margin-bottom: 30px;
             filter: drop-shadow(0 4px 30px rgba(0, 200, 255, 0.3));
@@ -2288,14 +2354,14 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           
           .cover-footer {
             position: absolute;
-            bottom: 40px;
+            bottom: ${footerBottomPx}px;
             left: 0;
             right: 0;
             display: flex;
             justify-content: center;
-            gap: 40px;
+            gap: ${footerGapPx}px;
             font-family: 'Inter', sans-serif;
-            font-size: 10px;
+            font-size: ${footerFontSize}px;
             font-weight: 400;
             letter-spacing: 2px;
             text-transform: uppercase;

@@ -2234,6 +2234,146 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
+  // ============================================
+  // Cover Layout Settings API Routes
+  // ============================================
+  
+  // Get cover layout settings
+  app.get("/api/cms/cover-layout", async (req, res) => {
+    try {
+      const setting = await storage.getSetting("cover_layout");
+      const defaults = {
+        logoTopPx: 100,
+        logoMaxWidthPx: 420,
+        footerBottomPx: 40,
+        footerGapPx: 40,
+        footerFontSize: 10,
+      };
+      
+      if (setting?.value) {
+        try {
+          const parsed = JSON.parse(setting.value);
+          res.json({ ...defaults, ...parsed });
+        } catch {
+          res.json(defaults);
+        }
+      } else {
+        res.json(defaults);
+      }
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch cover layout" });
+    }
+  });
+  
+  // Update cover layout settings
+  app.post("/api/cms/cover-layout", async (req, res) => {
+    try {
+      const { logoTopPx, logoMaxWidthPx, footerBottomPx, footerGapPx, footerFontSize, customLogoPath } = req.body;
+      
+      const layoutSettings: Record<string, any> = {
+        logoTopPx: logoTopPx || 100,
+        logoMaxWidthPx: logoMaxWidthPx || 420,
+        footerBottomPx: footerBottomPx || 40,
+        footerGapPx: footerGapPx || 40,
+        footerFontSize: footerFontSize || 10,
+      };
+      
+      // Include custom logo path if provided
+      if (customLogoPath !== undefined) {
+        layoutSettings.customLogoPath = customLogoPath;
+      }
+      
+      await storage.upsertSetting("cover_layout", JSON.stringify(layoutSettings), "Company profile cover page layout settings");
+      
+      // Clear cached PDF to regenerate with new settings
+      const { clearCachedCompanyProfile } = await import("./pdf-generator");
+      await clearCachedCompanyProfile();
+      
+      res.json({ success: true, settings: layoutSettings });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to update cover layout" });
+    }
+  });
+  
+  // Upload custom cover logo
+  app.post("/api/cms/cover-layout/upload-logo", upload.single('logo'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+      
+      // Save to cover-logos directory
+      const uploadDir = path.join(process.cwd(), 'uploads', 'cover-logos');
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      
+      const ext = path.extname(req.file.originalname) || '.png';
+      const filename = `cover-logo-${Date.now()}${ext}`;
+      const filepath = path.join(uploadDir, filename);
+      
+      fs.writeFileSync(filepath, req.file.buffer);
+      
+      const relativePath = `uploads/cover-logos/${filename}`;
+      
+      // Update setting with new logo path
+      const existingSetting = await storage.getSetting("cover_layout");
+      let layoutSettings: Record<string, any> = {
+        logoTopPx: 100,
+        logoMaxWidthPx: 420,
+        footerBottomPx: 40,
+        footerGapPx: 40,
+        footerFontSize: 10,
+      };
+      
+      if (existingSetting?.value) {
+        try {
+          layoutSettings = { ...layoutSettings, ...JSON.parse(existingSetting.value) };
+        } catch {}
+      }
+      
+      layoutSettings.customLogoPath = relativePath;
+      
+      await storage.upsertSetting("cover_layout", JSON.stringify(layoutSettings), "Company profile cover page layout settings");
+      
+      // Clear cached PDF
+      const { clearCachedCompanyProfile } = await import("./pdf-generator");
+      await clearCachedCompanyProfile();
+      
+      res.json({ success: true, logoPath: relativePath });
+    } catch (error: any) {
+      console.error("Error uploading cover logo:", error);
+      res.status(500).json({ error: error.message || "Failed to upload logo" });
+    }
+  });
+  
+  // Clear custom logo (revert to default)
+  app.delete("/api/cms/cover-layout/logo", async (req, res) => {
+    try {
+      const existingSetting = await storage.getSetting("cover_layout");
+      let layoutSettings: Record<string, any> = {};
+      
+      if (existingSetting?.value) {
+        try {
+          layoutSettings = JSON.parse(existingSetting.value);
+        } catch {}
+      }
+      
+      // Remove custom logo path
+      delete layoutSettings.customLogoPath;
+      
+      await storage.upsertSetting("cover_layout", JSON.stringify(layoutSettings), "Company profile cover page layout settings");
+      
+      // Clear cached PDF
+      const { clearCachedCompanyProfile } = await import("./pdf-generator");
+      await clearCachedCompanyProfile();
+      
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to clear logo" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

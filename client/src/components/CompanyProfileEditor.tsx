@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { CompanyProfileContent } from "@shared/schema";
@@ -8,8 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Save, Plus, Trash2, FileText, Award, Users, Building2, Newspaper, Eye, Download } from "lucide-react";
+import { Save, Plus, Trash2, FileText, Award, Users, Building2, Newspaper, Eye, Download, Layout, Upload, X, Image } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Slider } from "@/components/ui/slider";
 
 interface Milestone {
   year: string;
@@ -104,6 +105,7 @@ export default function CompanyProfileEditor() {
         <p className="text-muted-foreground">Loading...</p>
       ) : (
         <Accordion type="single" collapsible className="space-y-4">
+          <CoverLayoutSection />
           <MilestonesSection 
             data={getSectionData("milestones")} 
             onSave={(content) => saveMutation.mutate({ section: "milestones", title: "Our Journey", subtitle: "Two Decades of Innovation", content })}
@@ -138,6 +140,223 @@ export default function CompanyProfileEditor() {
         </Accordion>
       )}
     </div>
+  );
+}
+
+interface CoverLayoutSettings {
+  logoTopPx: number;
+  logoMaxWidthPx: number;
+  footerBottomPx: number;
+  footerGapPx: number;
+  footerFontSize: number;
+  customLogoPath?: string;
+}
+
+function CoverLayoutSection() {
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const { data: layoutSettings, isLoading } = useQuery<CoverLayoutSettings>({
+    queryKey: ["/api/cms/cover-layout"],
+  });
+  
+  const [settings, setSettings] = useState<CoverLayoutSettings>({
+    logoTopPx: 100,
+    logoMaxWidthPx: 420,
+    footerBottomPx: 40,
+    footerGapPx: 40,
+    footerFontSize: 10,
+  });
+  
+  // Update local state when data loads
+  useEffect(() => {
+    if (layoutSettings) {
+      setSettings(layoutSettings);
+    }
+  }, [layoutSettings]);
+  
+  const saveMutation = useMutation({
+    mutationFn: async (data: CoverLayoutSettings) => {
+      return await apiRequest("POST", "/api/cms/cover-layout", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cms/cover-layout"] });
+      toast({ title: "Saved", description: "Cover layout updated. PDF will regenerate on next view." });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+  
+  const uploadLogoMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('logo', file);
+      const response = await fetch('/api/cms/cover-layout/upload-logo', {
+        method: 'POST',
+        body: formData,
+      });
+      if (!response.ok) throw new Error('Upload failed');
+      return response.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cms/cover-layout"] });
+      toast({ title: "Logo uploaded", description: "Custom logo set. PDF will regenerate on next view." });
+    },
+    onError: (error: any) => {
+      toast({ title: "Upload failed", description: error.message, variant: "destructive" });
+    },
+  });
+  
+  const clearLogoMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("DELETE", "/api/cms/cover-layout/logo");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cms/cover-layout"] });
+      toast({ title: "Logo cleared", description: "Reverted to default logo." });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+  
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      uploadLogoMutation.mutate(file);
+    }
+  };
+  
+  const currentSettings = layoutSettings || settings;
+  
+  return (
+    <AccordionItem value="cover-layout" className="border rounded-lg overflow-hidden">
+      <AccordionTrigger className="px-4 py-3 hover:bg-muted/50" data-testid="accordion-cover-layout">
+        <div className="flex items-center gap-3">
+          <Layout className="h-5 w-5 text-cyan-400" />
+          <span className="font-medium">Cover Page Layout</span>
+        </div>
+      </AccordionTrigger>
+      <AccordionContent className="px-4 pb-4">
+        <div className="space-y-6">
+          {/* Logo Upload Section */}
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">Cover Logo</Label>
+            <div className="flex items-center gap-3">
+              {currentSettings.customLogoPath ? (
+                <div className="flex items-center gap-2 px-3 py-2 bg-muted rounded-md">
+                  <Image className="h-4 w-4 text-green-500" />
+                  <span className="text-sm">Custom logo set</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={() => clearLogoMutation.mutate()}
+                    disabled={clearLogoMutation.isPending}
+                    data-testid="button-clear-logo"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <span className="text-sm text-muted-foreground">Using default logo</span>
+              )}
+              <input
+                type="file"
+                ref={fileInputRef}
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileSelect}
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadLogoMutation.isPending}
+                data-testid="button-upload-logo"
+              >
+                <Upload className="h-4 w-4 mr-2" />
+                {uploadLogoMutation.isPending ? "Uploading..." : "Upload Logo"}
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">Upload a PNG with transparent or black background (black will be removed automatically)</p>
+          </div>
+          
+          {/* Layout Settings */}
+          <div className="grid grid-cols-2 gap-6">
+            <div className="space-y-3">
+              <Label className="text-sm">Logo Top Position: {currentSettings.logoTopPx}px</Label>
+              <Slider
+                value={[currentSettings.logoTopPx]}
+                onValueChange={([value]) => setSettings({ ...currentSettings, logoTopPx: value })}
+                min={20}
+                max={300}
+                step={10}
+                data-testid="slider-logo-top"
+              />
+            </div>
+            
+            <div className="space-y-3">
+              <Label className="text-sm">Logo Width: {currentSettings.logoMaxWidthPx}px</Label>
+              <Slider
+                value={[currentSettings.logoMaxWidthPx]}
+                onValueChange={([value]) => setSettings({ ...currentSettings, logoMaxWidthPx: value })}
+                min={100}
+                max={600}
+                step={20}
+                data-testid="slider-logo-width"
+              />
+            </div>
+            
+            <div className="space-y-3">
+              <Label className="text-sm">Footer Bottom: {currentSettings.footerBottomPx}px</Label>
+              <Slider
+                value={[currentSettings.footerBottomPx]}
+                onValueChange={([value]) => setSettings({ ...currentSettings, footerBottomPx: value })}
+                min={20}
+                max={100}
+                step={5}
+                data-testid="slider-footer-bottom"
+              />
+            </div>
+            
+            <div className="space-y-3">
+              <Label className="text-sm">Footer Gap: {currentSettings.footerGapPx}px</Label>
+              <Slider
+                value={[currentSettings.footerGapPx]}
+                onValueChange={([value]) => setSettings({ ...currentSettings, footerGapPx: value })}
+                min={10}
+                max={80}
+                step={5}
+                data-testid="slider-footer-gap"
+              />
+            </div>
+            
+            <div className="space-y-3">
+              <Label className="text-sm">Footer Font Size: {currentSettings.footerFontSize}px</Label>
+              <Slider
+                value={[currentSettings.footerFontSize]}
+                onValueChange={([value]) => setSettings({ ...currentSettings, footerFontSize: value })}
+                min={8}
+                max={16}
+                step={1}
+                data-testid="slider-footer-font"
+              />
+            </div>
+          </div>
+          
+          <Button
+            onClick={() => saveMutation.mutate(settings)}
+            disabled={saveMutation.isPending}
+            data-testid="button-save-layout"
+          >
+            <Save className="h-4 w-4 mr-2" />
+            {saveMutation.isPending ? "Saving..." : "Save Layout Settings"}
+          </Button>
+        </div>
+      </AccordionContent>
+    </AccordionItem>
   );
 }
 
