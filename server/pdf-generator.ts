@@ -2155,7 +2155,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v23'; // Fixed footer centering
+export const COMPANY_PROFILE_BASE_VERSION = 'v24'; // Split clients into 2 pages, improved layout
 
 // Get current version (includes content hash)
 export async function getCompanyProfileVersion(): Promise<string> {
@@ -3010,87 +3010,60 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           </div>
         </div>
         
-        <!-- Page 5: Clients & Vision -->
+        <!-- Page 5: Notable Clients -->
         <div class="page">
           <div class="page-bg"></div>
           <div class="page-gradient"></div>
           <div class="page-content">
           <div class="section-subtitle">TRUSTED BY THE ELITE</div>
-          <div class="section-title" style="font-size: 22px; margin-bottom: 12px;">Notable Clients</div>
+          <div class="section-title" style="font-size: 28px; margin-bottom: 20px;">Notable Clients</div>
+          <p style="font-size: 12px; color: rgba(148, 163, 184, 0.9); margin-bottom: 24px; max-width: 600px; line-height: 1.5;">
+            For two decades, we've had the privilege of creating intelligent living spaces for India's most discerning families and personalities.
+          </p>
           
-          <div class="clients-section" style="margin-top: 12px;">
-            <div>
-              <div class="clients-column-title">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
-                Bollywood Icons
+          <!-- Celebrities Card -->
+          <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.9), rgba(10, 18, 32, 0.95)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 16px; padding: 20px 24px; margin-bottom: 20px;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+              <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, rgba(0, 200, 255, 0.2), rgba(0, 200, 255, 0.05)); border: 1px solid rgba(0, 200, 255, 0.3); display: flex; align-items: center; justify-content: center;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="2">
+                  <circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>
+                </svg>
               </div>
-              <p style="font-size: 9px; color: rgba(148, 163, 184, 0.7); margin-bottom: 6px;">
-                India's most celebrated entertainment personalities
-              </p>
-              <div class="client-list">
+              <div>
+                <div style="font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 500; color: #FFFFFF;">Entertainment Icons</div>
+                <div style="font-size: 10px; color: rgba(148, 163, 184, 0.8);">India's celebrated personalities</div>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
               ${celebrities.map(c => `
-                <div class="client-item">
-                  <svg class="client-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                  <span class="client-name">${c}</span>
+                <div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(0, 200, 255, 0.05); border: 1px solid rgba(0, 200, 255, 0.1); border-radius: 8px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span style="font-size: 11px; color: #E2E8F0; font-weight: 400;">${c}</span>
                 </div>
               `).join('')}
+            </div>
+          </div>
+          
+          <!-- Business Families Card -->
+          <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.9), rgba(10, 18, 32, 0.95)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 16px; padding: 20px 24px;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+              <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, rgba(0, 200, 255, 0.2), rgba(0, 200, 255, 0.05)); border: 1px solid rgba(0, 200, 255, 0.3); display: flex; align-items: center; justify-content: center;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="2">
+                  <rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="6" x2="12" y2="18"/><line x1="8" y1="10" x2="8" y2="18"/><line x1="16" y1="10" x2="16" y2="18"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 500; color: #FFFFFF;">Business Families</div>
+                <div style="font-size: 10px; color: rgba(148, 163, 184, 0.8);">India's leading business houses</div>
               </div>
             </div>
-            <div>
-              <div class="clients-column-title">
-                <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="6" x2="12" y2="18"/><line x1="8" y1="10" x2="8" y2="18"/><line x1="16" y1="10" x2="16" y2="18"/></svg>
-                Business Families
-              </div>
-              <p style="font-size: 9px; color: rgba(148, 163, 184, 0.7); margin-bottom: 6px;">
-                India's leading business houses
-              </p>
-              <div class="client-list">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
               ${corporateClients.map(c => `
-                <div class="client-item">
-                  <svg class="client-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                  <span class="client-name">${c}</span>
+                <div style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: rgba(0, 200, 255, 0.05); border: 1px solid rgba(0, 200, 255, 0.1); border-radius: 6px;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#00C8FF" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span style="font-size: 10px; color: #E2E8F0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c}</span>
                 </div>
               `).join('')}
-              </div>
-            </div>
-          </div>
-          
-          <div style="margin-top: 20px; flex-shrink: 0;">
-            <div class="vision-box" style="padding: 16px 20px;">
-              <div class="vision-title" style="font-size: 16px; margin-bottom: 12px;">The Future: Architectural Intelligence</div>
-              <p class="vision-text" style="font-size: 11px; margin-bottom: 10px;">
-                At our 20th anniversary, we're pioneering the future.
-              </p>
-              <p class="vision-text" style="font-size: 11px; margin-bottom: 10px;">
-                <span class="vision-highlight">Trescent 2.0</span> represents our evolution where 
-                homes <span class="vision-highlight">think with you</span>.
-              </p>
-              <p class="vision-text" style="font-size: 11px; margin-bottom: 0;">
-                Powered by <span class="vision-highlight">AURA</span> — our Autonomous Unified Response Agent — 
-                building intelligent spaces that are silent, seamless, and invisible.
-              </p>
-            </div>
-          </div>
-          
-          <div class="contact-section" style="margin-top: 16px; flex-shrink: 0;">
-            <div class="contact-title" style="font-size: 16px; margin-bottom: 16px;">Ready to Transform Your Living Space?</div>
-            <div class="contact-grid">
-              <div class="contact-item">
-                <div class="contact-label" style="font-size: 8px;">Email</div>
-                <div class="contact-value" style="font-size: 11px;">sales-team@trescent.in</div>
-              </div>
-              <div class="contact-item">
-                <div class="contact-label" style="font-size: 8px;">Phone</div>
-                <div class="contact-value" style="font-size: 11px;">+91-93723-45545</div>
-              </div>
-              <div class="contact-item">
-                <div class="contact-label" style="font-size: 8px;">Website</div>
-                <div class="contact-value" style="font-size: 11px;">www.trescent.com</div>
-              </div>
-              <div class="contact-item">
-                <div class="contact-label" style="font-size: 8px;">Experience Studio</div>
-                <div class="contact-value" style="font-size: 10px; line-height: 1.3;">324 TV Industrial Estate, Behind Glaxo Labs, Worli, Mumbai 400030</div>
-              </div>
             </div>
           </div>
           
@@ -3099,6 +3072,68 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             <span>${formatDate()}</span>
             <div class="footer-center">
               <span>Page 5</span>
+            </div>
+            <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
+          </div>
+        </div>
+        
+        <!-- Page 6: Vision & Contact -->
+        <div class="page">
+          <div class="page-bg"></div>
+          <div class="page-gradient"></div>
+          <div class="page-content" style="display: flex; flex-direction: column; justify-content: center;">
+          
+          <div class="section-subtitle">20 YEARS OF EXCELLENCE</div>
+          <div class="section-title" style="font-size: 32px; margin-bottom: 24px;">The Future of Living</div>
+          
+          <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.9), rgba(10, 18, 32, 0.95)); border: 1px solid rgba(0, 200, 255, 0.2); border-radius: 20px; padding: 32px 40px; margin-bottom: 32px;">
+            <div style="text-align: center; max-width: 550px; margin: 0 auto;">
+              <p style="font-size: 14px; color: rgba(148, 163, 184, 0.9); line-height: 1.7; margin-bottom: 20px;">
+                At our 20th anniversary, we're pioneering the future of architectural intelligence.
+              </p>
+              <p style="font-size: 14px; color: #E2E8F0; line-height: 1.7; margin-bottom: 20px;">
+                <span style="color: #00C8FF; font-weight: 500;">Trescent 2.0</span> represents our evolution where 
+                homes <span style="color: #00C8FF; font-weight: 500;">think with you</span>.
+              </p>
+              <p style="font-size: 13px; color: rgba(148, 163, 184, 0.9); line-height: 1.7;">
+                Powered by <span style="color: #00C8FF; font-weight: 500;">AURA</span> — our Autonomous Unified Response Agent — 
+                building intelligent spaces that are silent, seamless, and invisible.
+              </p>
+            </div>
+          </div>
+          
+          <div style="text-align: center; margin-bottom: 24px;">
+            <div style="font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 500; color: #FFFFFF;">Ready to Transform Your Living Space?</div>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+            <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.8), rgba(10, 18, 32, 0.9)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; padding: 20px; text-align: center;">
+              <div style="font-size: 10px; letter-spacing: 1px; color: #00C8FF; margin-bottom: 8px;">EMAIL</div>
+              <div style="font-size: 12px; color: #E2E8F0; font-weight: 400;">sales-team@trescent.in</div>
+            </div>
+            <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.8), rgba(10, 18, 32, 0.9)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; padding: 20px; text-align: center;">
+              <div style="font-size: 10px; letter-spacing: 1px; color: #00C8FF; margin-bottom: 8px;">PHONE</div>
+              <div style="font-size: 12px; color: #E2E8F0; font-weight: 400;">+91-93723-45545</div>
+            </div>
+            <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.8), rgba(10, 18, 32, 0.9)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; padding: 20px; text-align: center;">
+              <div style="font-size: 10px; letter-spacing: 1px; color: #00C8FF; margin-bottom: 8px;">WEBSITE</div>
+              <div style="font-size: 12px; color: #E2E8F0; font-weight: 400;">www.trescent.com</div>
+            </div>
+            <div style="background: linear-gradient(145deg, rgba(15, 25, 45, 0.8), rgba(10, 18, 32, 0.9)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; padding: 20px; text-align: center;">
+              <div style="font-size: 10px; letter-spacing: 1px; color: #00C8FF; margin-bottom: 8px;">EXPERIENCE STUDIO</div>
+              <div style="font-size: 11px; color: #E2E8F0; font-weight: 400; line-height: 1.4;">324 TV Industrial Estate,<br/>Behind Glaxo Labs, Worli,<br/>Mumbai 400030</div>
+            </div>
+          </div>
+          
+          <div style="text-align: center; margin-top: 40px;">
+            <div style="font-size: 11px; color: rgba(148, 163, 184, 0.6); letter-spacing: 2px;">ARCHITECTURAL INTELLIGENCE</div>
+          </div>
+          
+          </div>
+          <div class="footer">
+            <span>${formatDate()}</span>
+            <div class="footer-center">
+              <span>Page 6</span>
             </div>
             <span>Trescent Lifestyles • ${version} • <span class="footer-accent">Powered by AURA</span></span>
           </div>
