@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Save, Plus, Trash2, FileText, Award, Users, Building2, Newspaper } from "lucide-react";
+import { Save, Plus, Trash2, FileText, Award, Users, Building2, Newspaper, Eye, Download } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 interface Milestone {
@@ -73,10 +73,30 @@ export default function CompanyProfileEditor() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-light">Company Profile PDF</h2>
           <p className="text-sm text-muted-foreground">Edit content for the company brochure PDF</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.open('/api/company-profile/view', '_blank')}
+            data-testid="button-preview-profile-pdf"
+          >
+            <Eye className="h-4 w-4 mr-2" />
+            Preview PDF
+          </Button>
+          <Button
+            variant="default"
+            size="sm"
+            onClick={() => window.open('/api/company-profile/download', '_blank')}
+            data-testid="button-download-profile-pdf"
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Download
+          </Button>
         </div>
       </div>
 

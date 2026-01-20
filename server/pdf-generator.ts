@@ -2037,7 +2037,7 @@ function generateMagazineHTML(
 
 // Company Profile PDF Generator with versioning
 // Base version - combined with content hash for dynamic versioning
-export const COMPANY_PROFILE_BASE_VERSION = 'v12';
+export const COMPANY_PROFILE_BASE_VERSION = 'v13';
 
 // Get current version (includes content hash)
 export async function getCompanyProfileVersion(): Promise<string> {
@@ -2205,10 +2205,10 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             bottom: 0;
             background: linear-gradient(
               to bottom,
-              rgba(7, 11, 20, 0.85) 0%,
-              rgba(7, 11, 20, 0.6) 35%,
-              rgba(7, 11, 20, 0.3) 60%,
-              rgba(7, 11, 20, 0.5) 100%
+              rgba(7, 11, 20, 0.6) 0%,
+              rgba(7, 11, 20, 0.25) 30%,
+              rgba(7, 11, 20, 0.1) 60%,
+              rgba(7, 11, 20, 0.4) 100%
             );
             z-index: 1;
           }
@@ -2226,20 +2226,11 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           }
           
           .cover-logo {
-            max-width: 320px;
+            max-width: 380px;
             height: auto;
             margin-bottom: 24px;
-            filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.5));
-          }
-          
-          .cover-tagline {
-            font-family: 'Inter', sans-serif;
-            font-size: 16px;
-            font-weight: 300;
-            letter-spacing: 8px;
-            text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.9);
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            filter: drop-shadow(0 4px 30px rgba(0, 200, 255, 0.3));
+            mix-blend-mode: screen;
           }
           
           .cover-footer {
@@ -2586,7 +2577,6 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           <div class="cover-gradient-overlay"></div>
           <div class="page-content">
             ${logoImage ? `<img src="${logoImage}" class="cover-logo" alt="Trescent" />` : '<div class="cover-title" style="font-size: 48px; letter-spacing: 12px; color: #FFFFFF; margin-bottom: 20px;">TRESCENT</div>'}
-            <div class="cover-tagline">${tagline}</div>
           </div>
           <div class="cover-footer">
             <span>Est. 2006</span>
