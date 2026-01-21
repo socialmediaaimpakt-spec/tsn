@@ -81,15 +81,39 @@ interface CoverPageConfig {
   tagline: string;
 }
 
-// Process logo to remove black background
+// Process logo - preserve existing transparency or remove black background
 async function processLogoWithTransparency(logoPath: string): Promise<string> {
   try {
-    // First, try to use Photoroom API for AI-based background removal
+    const logoBuffer = fs.readFileSync(logoPath);
+    
+    // Check if image already has transparency
+    const metadata = await sharp(logoBuffer).metadata();
+    if (metadata.hasAlpha) {
+      // Check if there are actual transparent pixels
+      const { data, info } = await sharp(logoBuffer)
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      
+      let hasTransparentPixels = false;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] < 255) {
+          hasTransparentPixels = true;
+          break;
+        }
+      }
+      
+      if (hasTransparentPixels) {
+        console.log('[Cover Assets] Logo already has transparency, using as-is');
+        return `data:image/png;base64,${logoBuffer.toString('base64')}`;
+      }
+    }
+    
+    // Try Photoroom API for AI-based background removal
     const apiKey = process.env.PHOTOROOM_API_KEY;
     if (apiKey) {
       try {
         const { removeBackground } = await import('./photoroom');
-        const logoBuffer = fs.readFileSync(logoPath);
         console.log('[Cover Assets] Using Photoroom API for background removal');
         const transparentBuffer = await removeBackground(logoBuffer, { format: 'png', channels: 'rgba' });
         return `data:image/png;base64,${transparentBuffer.toString('base64')}`;
@@ -99,7 +123,7 @@ async function processLogoWithTransparency(logoPath: string): Promise<string> {
     }
     
     // Fallback: pixel-based black background removal only
-    const processedLogo = await sharp(logoPath)
+    const processedLogo = await sharp(logoBuffer)
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
@@ -107,7 +131,7 @@ async function processLogoWithTransparency(logoPath: string): Promise<string> {
     const { data, info } = processedLogo;
     const { width, height, channels } = info;
     
-    // Create new buffer with transparency where black pixels exist (not white - preserves white text)
+    // Create new buffer with transparency where black pixels exist
     const newData = Buffer.alloc(data.length);
     for (let i = 0; i < data.length; i += channels) {
       const r = data[i];
@@ -115,23 +139,22 @@ async function processLogoWithTransparency(logoPath: string): Promise<string> {
       const b = data[i + 2];
       const a = channels === 4 ? data[i + 3] : 255;
       
-      // Only remove black backgrounds (threshold for near-black colors)
+      // Only remove black backgrounds
       const isBlack = r < 25 && g < 25 && b < 25;
       
       if (isBlack) {
         newData[i] = 0;
         newData[i + 1] = 0;
         newData[i + 2] = 0;
-        newData[i + 3] = 0; // Fully transparent
+        newData[i + 3] = 0;
       } else {
         newData[i] = r;
         newData[i + 1] = g;
         newData[i + 2] = b;
-        newData[i + 3] = a; // Preserve original alpha
+        newData[i + 3] = a;
       }
     }
     
-    // Convert back to PNG with transparency
     const transparentLogo = await sharp(newData, {
       raw: { width, height, channels: 4 }
     })
