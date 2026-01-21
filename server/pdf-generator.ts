@@ -2441,7 +2441,6 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             max-width: ${logoMaxWidthPx}px;
             height: auto;
             margin-bottom: 30px;
-            filter: drop-shadow(0 4px 30px rgba(0, 200, 255, 0.3));
           }
           
           .cover-tagline {
