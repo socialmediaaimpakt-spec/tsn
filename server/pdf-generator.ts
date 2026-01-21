@@ -84,6 +84,21 @@ interface CoverPageConfig {
 // Process logo to remove black background
 async function processLogoWithTransparency(logoPath: string): Promise<string> {
   try {
+    // First, try to use Photoroom API for AI-based background removal
+    const apiKey = process.env.PHOTOROOM_API_KEY;
+    if (apiKey) {
+      try {
+        const { removeBackground } = await import('./photoroom');
+        const logoBuffer = fs.readFileSync(logoPath);
+        console.log('[Cover Assets] Using Photoroom API for background removal');
+        const transparentBuffer = await removeBackground(logoBuffer, { format: 'png', channels: 'rgba' });
+        return `data:image/png;base64,${transparentBuffer.toString('base64')}`;
+      } catch (photoroomError) {
+        console.log('[Cover Assets] Photoroom API failed, falling back to pixel-based removal:', photoroomError);
+      }
+    }
+    
+    // Fallback: pixel-based black background removal only
     const processedLogo = await sharp(logoPath)
       .ensureAlpha()
       .raw()
@@ -92,7 +107,7 @@ async function processLogoWithTransparency(logoPath: string): Promise<string> {
     const { data, info } = processedLogo;
     const { width, height, channels } = info;
     
-    // Create new buffer with transparency where black or white pixels exist
+    // Create new buffer with transparency where black pixels exist (not white - preserves white text)
     const newData = Buffer.alloc(data.length);
     for (let i = 0; i < data.length; i += channels) {
       const r = data[i];
@@ -100,12 +115,10 @@ async function processLogoWithTransparency(logoPath: string): Promise<string> {
       const b = data[i + 2];
       const a = channels === 4 ? data[i + 3] : 255;
       
-      // Check if pixel is close to black (threshold for near-black colors)
+      // Only remove black backgrounds (threshold for near-black colors)
       const isBlack = r < 25 && g < 25 && b < 25;
-      // Check if pixel is close to white (threshold for near-white colors)
-      const isWhite = r > 230 && g > 230 && b > 230;
       
-      if (isBlack || isWhite) {
+      if (isBlack) {
         newData[i] = 0;
         newData[i + 1] = 0;
         newData[i + 2] = 0;
