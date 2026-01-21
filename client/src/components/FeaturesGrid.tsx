@@ -1,6 +1,7 @@
 import { Building2, Users, EyeOff, ChevronLeft, ChevronRight } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
+import { motion, useInView } from "framer-motion";
 
 const features = [
   {
@@ -29,6 +30,9 @@ export default function FeaturesGrid() {
     loop: false,
     slidesToScroll: 1,
   });
+  
+  const containerRef = useRef(null);
+  const isInView = useInView(containerRef, { once: true, margin: "-100px" });
 
   const scrollPrev = useCallback(() => {
     if (emblaApi) emblaApi.scrollPrev();
@@ -72,12 +76,19 @@ export default function FeaturesGrid() {
         </div>
 
         <div className="overflow-hidden" ref={emblaRef}>
-          <div className="flex gap-6">
+          <div className="flex gap-6" ref={containerRef}>
             {features.map((feature, index) => (
-              <div
+              <motion.div
                 key={index}
                 className="flex-[0_0_100%] min-w-0 md:flex-[0_0_calc(50%-12px)] lg:flex-[0_0_calc(33.333%-16px)]"
                 data-testid={`card-feature-${index}`}
+                initial={{ opacity: 0, y: 30 }}
+                animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+                transition={{ 
+                  duration: 0.6, 
+                  delay: index * 0.15,
+                  ease: [0.25, 0.1, 0.25, 1]
+                }}
               >
                 <div className="relative h-[500px] rounded-3xl overflow-hidden bg-gradient-to-br from-card via-card to-card/95 border border-border/40 hover-elevate p-8 flex flex-col transition-all duration-500 group backdrop-blur-sm">
                   <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-transparent to-accent/8 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -106,7 +117,7 @@ export default function FeaturesGrid() {
                     {feature.description}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>

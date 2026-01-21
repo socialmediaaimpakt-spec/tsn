@@ -1,7 +1,8 @@
 import { Lightbulb, Thermometer, Volume2, Tv, Shield, Blinds, Smartphone, Network, ArrowRight } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { Link } from "wouter";
+import { motion, useInView } from "framer-motion";
 
 const subsystems = [
   {
@@ -68,6 +69,9 @@ export default function SubsystemsGrid() {
     loop: false,
     slidesToScroll: 1,
   });
+  
+  const gridRef = useRef(null);
+  const isInView = useInView(gridRef, { once: true, margin: "-100px" });
 
   return (
     <section id="solutions" className="py-32 px-6 bg-gradient-to-b from-background via-background to-card/30">
@@ -85,7 +89,7 @@ export default function SubsystemsGrid() {
         </div>
 
         <div className="overflow-hidden" ref={emblaRef}>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" ref={gridRef}>
             {subsystems.map((subsystem, index) => {
               const CardContent = (
                 <div className="relative h-[340px] rounded-2xl bg-gradient-to-br from-card via-card to-card/95 border border-border/40 hover-elevate p-6 flex flex-col backdrop-blur-sm">
@@ -118,23 +122,34 @@ export default function SubsystemsGrid() {
                 </div>
               );
 
-              return subsystem.href ? (
-                <Link
+              return (
+                <motion.div
                   key={index}
-                  href={subsystem.href}
-                  className="group cursor-pointer"
-                  data-testid={`card-subsystem-${index}`}
+                  initial={{ opacity: 0, y: 25 }}
+                  animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 25 }}
+                  transition={{ 
+                    duration: 0.5, 
+                    delay: index * 0.08,
+                    ease: [0.25, 0.1, 0.25, 1]
+                  }}
                 >
-                  {CardContent}
-                </Link>
-              ) : (
-                <div
-                  key={index}
-                  className="group"
-                  data-testid={`card-subsystem-${index}`}
-                >
-                  {CardContent}
-                </div>
+                  {subsystem.href ? (
+                    <Link
+                      href={subsystem.href}
+                      className="group cursor-pointer block"
+                      data-testid={`card-subsystem-${index}`}
+                    >
+                      {CardContent}
+                    </Link>
+                  ) : (
+                    <div
+                      className="group"
+                      data-testid={`card-subsystem-${index}`}
+                    >
+                      {CardContent}
+                    </div>
+                  )}
+                </motion.div>
               );
             })}
           </div>

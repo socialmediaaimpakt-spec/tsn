@@ -9,6 +9,7 @@ import TestimonialsSection from "@/components/TestimonialsSection";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
 import AmbientBackground from "@/components/AmbientBackground";
+import ScrollReveal from "@/components/ScrollReveal";
 
 interface SiteSettings {
   showTestimonials?: boolean;
@@ -32,12 +33,30 @@ export default function Home() {
       <div className="relative z-10">
         <GlassNavbar />
         <HeroSection />
-        <SubsystemsGrid />
-        {showStats && <StatsSection />}
-        {showFeaturedBrands && <FeaturedBrands />}
-        <FeaturesGrid />
-        {showTestimonials && <TestimonialsSection />}
-        <CTASection />
+        <ScrollReveal>
+          <SubsystemsGrid />
+        </ScrollReveal>
+        {showStats && (
+          <ScrollReveal delay={0.1}>
+            <StatsSection />
+          </ScrollReveal>
+        )}
+        {showFeaturedBrands && (
+          <ScrollReveal delay={0.1}>
+            <FeaturedBrands />
+          </ScrollReveal>
+        )}
+        <ScrollReveal>
+          <FeaturesGrid />
+        </ScrollReveal>
+        {showTestimonials && (
+          <ScrollReveal>
+            <TestimonialsSection />
+          </ScrollReveal>
+        )}
+        <ScrollReveal>
+          <CTASection />
+        </ScrollReveal>
         <Footer />
       </div>
     </div>
