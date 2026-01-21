@@ -2565,9 +2565,10 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
       if (!res.ok) throw new Error('Upload failed');
       
       const data = await res.json();
-      const uploadedUrl = data.urls?.[0];
-      if (!uploadedUrl) throw new Error('No URL returned');
+      const uploadedFile = data.files?.[0];
+      if (!uploadedFile) throw new Error('No file returned');
       
+      const uploadedUrl = `/attached_assets/products/${uploadedFile}`;
       setHeaderLogoUrl(uploadedUrl);
       saveHeaderLogoMutation.mutate({ logoUrl: uploadedUrl, logoHeight: headerLogoHeight });
     } catch (error: any) {
