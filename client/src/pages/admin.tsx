@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles, FileDown, Settings, Mail, LayoutDashboard, LogOut } from "lucide-react";
 import GlassNavbar from "@/components/GlassNavbar";
@@ -2383,17 +2384,21 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
   const [showTestimonials, setShowTestimonials] = useState(false);
   const [showFeaturedBrands, setShowFeaturedBrands] = useState(false);
   const [headerLogoUrl, setHeaderLogoUrl] = useState("");
+  const [headerLogoHeight, setHeaderLogoHeight] = useState(40);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   
   // Fetch header settings
-  const { data: headerSettings } = useQuery<{ headerLogoUrl: string | null }>({
+  const { data: headerSettings } = useQuery<{ headerLogoUrl: string | null; headerLogoHeight: number }>({
     queryKey: ['/api/site-settings/header'],
   });
   
-  // Initialize header logo URL when loaded
+  // Initialize header logo settings when loaded
   useEffect(() => {
     if (headerSettings?.headerLogoUrl) {
       setHeaderLogoUrl(headerSettings.headerLogoUrl);
+    }
+    if (headerSettings?.headerLogoHeight) {
+      setHeaderLogoHeight(headerSettings.headerLogoHeight);
     }
   }, [headerSettings]);
   
@@ -2524,8 +2529,8 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
   
   // Header logo mutation
   const saveHeaderLogoMutation = useMutation({
-    mutationFn: async (logoUrl: string | null) => {
-      return apiRequest('POST', '/api/site-settings/header-logo', { logoUrl });
+    mutationFn: async ({ logoUrl, logoHeight }: { logoUrl?: string | null; logoHeight?: number }) => {
+      return apiRequest('POST', '/api/site-settings/header-logo', { logoUrl, logoHeight });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/site-settings/header'] });
@@ -2561,7 +2566,7 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
       
       const data = await res.json();
       setHeaderLogoUrl(data.url);
-      saveHeaderLogoMutation.mutate(data.url);
+      saveHeaderLogoMutation.mutate({ logoUrl: data.url, logoHeight: headerLogoHeight });
     } catch (error: any) {
       toast({
         title: "Upload failed",
@@ -2575,7 +2580,13 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
   
   const handleRemoveLogo = () => {
     setHeaderLogoUrl("");
-    saveHeaderLogoMutation.mutate(null);
+    saveHeaderLogoMutation.mutate({ logoUrl: null });
+  };
+  
+  const handleLogoHeightChange = (value: number[]) => {
+    const height = value[0];
+    setHeaderLogoHeight(height);
+    saveHeaderLogoMutation.mutate({ logoHeight: height });
   };
   
   const handleAddEmail = () => {
@@ -2685,10 +2696,33 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
                 data-testid="input-header-logo-upload"
               />
               <p className="text-xs text-muted-foreground">
-                Recommended: PNG with transparency, max height 40px
+                Recommended: PNG with transparency
               </p>
             </div>
           </div>
+          
+          {headerLogoUrl && (
+            <div className="pt-4 border-t border-border/30">
+              <div className="flex items-center justify-between mb-3">
+                <Label className="text-sm">Logo Size</Label>
+                <span className="text-sm text-muted-foreground">{headerLogoHeight}px</span>
+              </div>
+              <Slider
+                value={[headerLogoHeight]}
+                onValueChange={handleLogoHeightChange}
+                min={24}
+                max={80}
+                step={4}
+                className="w-full"
+                disabled={saveHeaderLogoMutation.isPending}
+                data-testid="slider-logo-height"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                <span>Small (24px)</span>
+                <span>Large (80px)</span>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
       

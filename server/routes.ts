@@ -1716,9 +1716,11 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   app.get("/api/site-settings/header", async (req, res) => {
     try {
       const headerLogoSetting = await storage.getSetting("header_logo_url");
+      const headerLogoHeightSetting = await storage.getSetting("header_logo_height");
       
       res.json({
         headerLogoUrl: headerLogoSetting?.value || null,
+        headerLogoHeight: headerLogoHeightSetting?.value ? parseInt(headerLogoHeightSetting.value) : 40,
       });
     } catch (error: any) {
       console.error("Error fetching header settings:", error);
@@ -1729,12 +1731,16 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   // Update header logo
   app.post("/api/site-settings/header-logo", async (req, res) => {
     try {
-      const { logoUrl } = req.body;
+      const { logoUrl, logoHeight } = req.body;
       
       if (logoUrl) {
         await storage.upsertSetting("header_logo_url", logoUrl);
       } else {
         await storage.deleteSetting("header_logo_url");
+      }
+      
+      if (logoHeight !== undefined) {
+        await storage.upsertSetting("header_logo_height", String(logoHeight));
       }
       
       res.json({ success: true });

@@ -8,6 +8,7 @@ import type { NavLink } from "@shared/schema";
 
 interface HeaderSettings {
   headerLogoUrl?: string;
+  headerLogoHeight?: number;
 }
 
 const defaultNavLinks = [
@@ -43,7 +44,8 @@ export default function GlassNavbar() {
               <img 
                 src={headerSettings.headerLogoUrl} 
                 alt="Trescent" 
-                className="h-10 w-auto transition-transform duration-300 group-hover:scale-105"
+                className="w-auto transition-transform duration-300 group-hover:scale-105"
+                style={{ height: `${headerSettings.headerLogoHeight || 40}px` }}
               />
             ) : (
               <>
