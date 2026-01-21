@@ -25,12 +25,15 @@ export default function GlassNavbar() {
 
   const { data: cmsNavLinks } = useQuery<NavLink[]>({
     queryKey: ["/api/cms/nav-links?active=true"],
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
   });
 
   const { data: headerSettings, isLoading: isLoadingHeader } = useQuery<HeaderSettings>({
     queryKey: ["/api/site-settings/header"],
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
   });
 
+  // Show defaults immediately, swap to CMS links when loaded
   const navLinks = cmsNavLinks && cmsNavLinks.length > 0
     ? [...cmsNavLinks].sort((a, b) => a.sortOrder - b.sortOrder)
     : defaultNavLinks;
