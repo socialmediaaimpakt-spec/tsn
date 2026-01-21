@@ -1712,6 +1712,38 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
   
+  // Get header settings (logo)
+  app.get("/api/site-settings/header", async (req, res) => {
+    try {
+      const headerLogoSetting = await storage.getSetting("header_logo_url");
+      
+      res.json({
+        headerLogoUrl: headerLogoSetting?.value || null,
+      });
+    } catch (error: any) {
+      console.error("Error fetching header settings:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch header settings" });
+    }
+  });
+  
+  // Update header logo
+  app.post("/api/site-settings/header-logo", async (req, res) => {
+    try {
+      const { logoUrl } = req.body;
+      
+      if (logoUrl) {
+        await storage.upsertSetting("header_logo_url", logoUrl);
+      } else {
+        await storage.deleteSetting("header_logo_url");
+      }
+      
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error updating header logo:", error);
+      res.status(500).json({ error: error.message || "Failed to update header logo" });
+    }
+  });
+  
   // ============================================
   // Consultation Requests API Routes
   // ============================================

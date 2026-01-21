@@ -2382,6 +2382,20 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
   const [showStats, setShowStats] = useState(true);
   const [showTestimonials, setShowTestimonials] = useState(false);
   const [showFeaturedBrands, setShowFeaturedBrands] = useState(false);
+  const [headerLogoUrl, setHeaderLogoUrl] = useState("");
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  
+  // Fetch header settings
+  const { data: headerSettings } = useQuery<{ headerLogoUrl: string | null }>({
+    queryKey: ['/api/site-settings/header'],
+  });
+  
+  // Initialize header logo URL when loaded
+  useEffect(() => {
+    if (headerSettings?.headerLogoUrl) {
+      setHeaderLogoUrl(headerSettings.headerLogoUrl);
+    }
+  }, [headerSettings]);
   
   // Fetch team notification emails setting
   const { data: teamEmailsSetting, isLoading } = useQuery<{ key: string; value: string } | null>({
@@ -2508,6 +2522,62 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
     });
   };
   
+  // Header logo mutation
+  const saveHeaderLogoMutation = useMutation({
+    mutationFn: async (logoUrl: string | null) => {
+      return apiRequest('POST', '/api/site-settings/header-logo', { logoUrl });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/site-settings/header'] });
+      toast({
+        title: "Header logo updated",
+        description: "The website header logo has been updated.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error updating logo",
+        description: error.message || "Failed to update header logo",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setIsUploadingLogo(true);
+    const formData = new FormData();
+    formData.append('image', file);
+    
+    try {
+      const res = await fetch('/api/upload-image', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!res.ok) throw new Error('Upload failed');
+      
+      const data = await res.json();
+      setHeaderLogoUrl(data.url);
+      saveHeaderLogoMutation.mutate(data.url);
+    } catch (error: any) {
+      toast({
+        title: "Upload failed",
+        description: error.message || "Failed to upload logo",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploadingLogo(false);
+    }
+  };
+  
+  const handleRemoveLogo = () => {
+    setHeaderLogoUrl("");
+    saveHeaderLogoMutation.mutate(null);
+  };
+  
   const handleAddEmail = () => {
     const email = newEmail.trim().toLowerCase();
     if (!email) return;
@@ -2546,6 +2616,82 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
   
   return (
     <div className="space-y-6">
+      {/* Header Logo */}
+      <Card className="glass-premium border-border/40">
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <ImageIcon className="w-5 h-5 text-primary" />
+            <CardTitle className="text-xl font-light">Website Header Logo</CardTitle>
+          </div>
+          <CardDescription>
+            Upload a custom logo for the website navigation header. Use a transparent PNG for best results.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-4">
+            {headerLogoUrl ? (
+              <div className="relative group">
+                <div className="w-48 h-16 bg-muted/30 rounded-lg border border-border/30 flex items-center justify-center p-2">
+                  <img 
+                    src={headerLogoUrl} 
+                    alt="Header Logo" 
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </div>
+                <Button
+                  size="icon"
+                  variant="destructive"
+                  className="absolute -top-2 -right-2 w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                  onClick={handleRemoveLogo}
+                  disabled={saveHeaderLogoMutation.isPending}
+                  data-testid="button-remove-header-logo"
+                >
+                  <X className="w-3 h-3" />
+                </Button>
+              </div>
+            ) : (
+              <div className="w-48 h-16 bg-muted/30 rounded-lg border border-dashed border-border/50 flex items-center justify-center">
+                <span className="text-xs text-muted-foreground">No logo set</span>
+              </div>
+            )}
+            
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="header-logo-upload" className="cursor-pointer">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={isUploadingLogo}
+                  asChild
+                >
+                  <span>
+                    {isUploadingLogo ? (
+                      <>Uploading...</>
+                    ) : (
+                      <>
+                        <ImageIcon className="w-4 h-4 mr-2" />
+                        {headerLogoUrl ? 'Change Logo' : 'Upload Logo'}
+                      </>
+                    )}
+                  </span>
+                </Button>
+              </Label>
+              <input
+                id="header-logo-upload"
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleLogoUpload}
+                disabled={isUploadingLogo}
+                data-testid="input-header-logo-upload"
+              />
+              <p className="text-xs text-muted-foreground">
+                Recommended: PNG with transparency, max height 40px
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      
       {/* Homepage Section Visibility */}
       <Card className="glass-premium border-border/40">
         <CardHeader>

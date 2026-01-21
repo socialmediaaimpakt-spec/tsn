@@ -6,6 +6,10 @@ import TrescentLogo from "./TrescentLogo";
 import ConsultationModal from "./ConsultationModal";
 import type { NavLink } from "@shared/schema";
 
+interface HeaderSettings {
+  headerLogoUrl?: string;
+}
+
 const defaultNavLinks = [
   { name: "Intelligence", href: "/" },
   { name: "Solutions", href: "#solutions" },
@@ -22,6 +26,10 @@ export default function GlassNavbar() {
     queryKey: ["/api/cms/nav-links?active=true"],
   });
 
+  const { data: headerSettings } = useQuery<HeaderSettings>({
+    queryKey: ["/api/site-settings/header"],
+  });
+
   const navLinks = cmsNavLinks && cmsNavLinks.length > 0
     ? [...cmsNavLinks].sort((a, b) => a.sortOrder - b.sortOrder)
     : defaultNavLinks;
@@ -31,10 +39,20 @@ export default function GlassNavbar() {
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between gap-4">
           <a href="/" className="flex items-center gap-3 group cursor-pointer" data-testid="link-home">
-            <TrescentLogo className="w-8 h-8 transition-transform duration-300 group-hover:scale-105" />
-            <div className="text-2xl font-light tracking-[0.08em] text-foreground transition-all duration-300">
-              TRESCENT
-            </div>
+            {headerSettings?.headerLogoUrl ? (
+              <img 
+                src={headerSettings.headerLogoUrl} 
+                alt="Trescent" 
+                className="h-10 w-auto transition-transform duration-300 group-hover:scale-105"
+              />
+            ) : (
+              <>
+                <TrescentLogo className="w-8 h-8 transition-transform duration-300 group-hover:scale-105" />
+                <div className="text-2xl font-light tracking-[0.08em] text-foreground transition-all duration-300">
+                  TRESCENT
+                </div>
+              </>
+            )}
           </a>
 
           <div className="hidden md:flex items-center gap-2">
