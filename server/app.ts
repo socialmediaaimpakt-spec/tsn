@@ -9,7 +9,7 @@ import express, {
 import session from "express-session";
 import MemoryStore from "memorystore";
 
-import { registerRoutes } from "./routes";
+import { registerRoutes, warmUpDatabase } from "./routes";
 
 // Extend session with admin auth
 declare module 'express-session' {
@@ -130,5 +130,7 @@ export default async function runApp(
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    // Warm up database connection and pre-cache data
+    warmUpDatabase();
   });
 }

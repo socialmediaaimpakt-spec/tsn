@@ -17,6 +17,65 @@ import { sendMoodboardEmail, sendInternalTeamNotification, sendTestShareEmails, 
 import { prepareAURACRMData, sendToAURACRM } from "./aura-integration";
 import crypto from "crypto";
 
+// Simple in-memory cache to reduce database calls
+const cache = new Map<string, { data: any; expires: number }>();
+const CACHE_TTL = 60 * 1000; // 1 minute cache
+
+function getCached<T>(key: string): T | null {
+  const entry = cache.get(key);
+  if (entry && entry.expires > Date.now()) {
+    return entry.data as T;
+  }
+  cache.delete(key);
+  return null;
+}
+
+function setCache(key: string, data: any, ttl = CACHE_TTL): void {
+  cache.set(key, { data, expires: Date.now() + ttl });
+}
+
+function invalidateCache(prefix: string): void {
+  const keys = Array.from(cache.keys());
+  for (const key of keys) {
+    if (key.startsWith(prefix)) {
+      cache.delete(key);
+    }
+  }
+}
+
+// Warm up database connection and pre-cache commonly accessed data
+async function warmUpDatabase(): Promise<void> {
+  try {
+    console.log("Warming up database connection...");
+    const start = Date.now();
+    
+    // Make parallel requests to warm up connection and pre-cache data
+    const [navLinks, headerLogo, heroSlides] = await Promise.all([
+      storage.getNavLinks(true),
+      storage.getSetting("header_logo_url"),
+      storage.getHeroSlides(true),
+    ]);
+    
+    // Pre-cache the results
+    setCache("nav-links-true", navLinks);
+    setCache("hero-slides-true", heroSlides);
+    if (headerLogo) {
+      const headerHeight = await storage.getSetting("header_logo_height");
+      setCache("header-settings", {
+        headerLogoUrl: headerLogo?.value || null,
+        headerLogoHeight: headerHeight?.value ? parseInt(headerHeight.value) : 40,
+      });
+    }
+    
+    console.log(`Database warmed up in ${Date.now() - start}ms`);
+  } catch (error) {
+    console.error("Database warm-up failed:", error);
+  }
+}
+
+// Export warm-up function for server initialization
+export { warmUpDatabase };
+
 // Setting keys constants
 const SETTINGS_KEYS = {
   TEAM_NOTIFICATION_EMAILS: 'team_notification_emails',
@@ -248,6 +307,12 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   // Product CRUD routes
   app.get("/api/products", async (req, res) => {
     try {
+      const cacheKey = "products-all";
+      const cached = getCached(cacheKey);
+      if (cached) {
+        return res.json(cached);
+      }
+      
       const productList = await storage.getAllProducts();
       
       // Enrich products with variant data if they have variants
@@ -261,6 +326,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         })
       );
       
+      setCache(cacheKey, enrichedProducts, 30 * 1000); // Cache products for 30s
       res.json(enrichedProducts);
     } catch (error: any) {
       console.error("Error fetching products:", error);
@@ -1715,13 +1781,21 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   // Get header settings (logo)
   app.get("/api/site-settings/header", async (req, res) => {
     try {
+      const cacheKey = "header-settings";
+      const cached = getCached(cacheKey);
+      if (cached) {
+        return res.json(cached);
+      }
+      
       const headerLogoSetting = await storage.getSetting("header_logo_url");
       const headerLogoHeightSetting = await storage.getSetting("header_logo_height");
       
-      res.json({
+      const result = {
         headerLogoUrl: headerLogoSetting?.value || null,
         headerLogoHeight: headerLogoHeightSetting?.value ? parseInt(headerLogoHeightSetting.value) : 40,
-      });
+      };
+      setCache(cacheKey, result);
+      res.json(result);
     } catch (error: any) {
       console.error("Error fetching header settings:", error);
       res.status(500).json({ error: error.message || "Failed to fetch header settings" });
@@ -1746,6 +1820,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         await storage.upsertSetting("header_logo_height", String(logoHeight));
       }
       
+      invalidateCache("header-settings");
       res.json({ success: true });
     } catch (error: any) {
       console.error("Error updating header logo:", error);
@@ -1921,7 +1996,14 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   app.get("/api/cms/hero-slides", async (req, res) => {
     try {
       const activeOnly = req.query.active === 'true';
+      const cacheKey = `hero-slides-${activeOnly}`;
+      const cached = getCached(cacheKey);
+      if (cached) {
+        return res.json(cached);
+      }
+      
       const slides = await storage.getHeroSlides(activeOnly);
+      setCache(cacheKey, slides);
       res.json(slides);
     } catch (error: any) {
       res.status(500).json({ error: error.message || "Failed to fetch hero slides" });
@@ -1932,6 +2014,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     try {
       const validated = insertHeroSlideSchema.parse(req.body);
       const slide = await storage.createHeroSlide(validated);
+      invalidateCache("hero-slides");
       res.status(201).json(slide);
     } catch (error: any) {
       if (error.name === 'ZodError') {
@@ -1945,6 +2028,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     try {
       const validated = insertHeroSlideSchema.partial().parse(req.body);
       const slide = await storage.updateHeroSlide(req.params.id, validated);
+      invalidateCache("hero-slides");
       res.json(slide);
     } catch (error: any) {
       if (error.name === 'ZodError') {
@@ -1957,6 +2041,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   app.delete("/api/cms/hero-slides/:id", async (req, res) => {
     try {
       await storage.deleteHeroSlide(req.params.id);
+      invalidateCache("hero-slides");
       res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: error.message || "Failed to delete hero slide" });
@@ -2199,7 +2284,14 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   app.get("/api/cms/nav-links", async (req, res) => {
     try {
       const activeOnly = req.query.active === 'true';
+      const cacheKey = `nav-links-${activeOnly}`;
+      const cached = getCached(cacheKey);
+      if (cached) {
+        return res.json(cached);
+      }
+      
       const links = await storage.getNavLinks(activeOnly);
+      setCache(cacheKey, links);
       res.json(links);
     } catch (error: any) {
       res.status(500).json({ error: error.message || "Failed to fetch nav links" });
@@ -2210,6 +2302,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     try {
       const validated = insertNavLinkSchema.parse(req.body);
       const link = await storage.createNavLink(validated);
+      invalidateCache("nav-links");
       res.status(201).json(link);
     } catch (error: any) {
       if (error.name === 'ZodError') {
@@ -2223,6 +2316,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     try {
       const validated = insertNavLinkSchema.partial().parse(req.body);
       const link = await storage.updateNavLink(req.params.id, validated);
+      invalidateCache("nav-links");
       res.json(link);
     } catch (error: any) {
       if (error.name === 'ZodError') {
@@ -2235,6 +2329,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
   app.delete("/api/cms/nav-links/:id", async (req, res) => {
     try {
       await storage.deleteNavLink(req.params.id);
+      invalidateCache("nav-links");
       res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: error.message || "Failed to delete nav link" });
