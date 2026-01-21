@@ -2554,10 +2554,10 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
     
     setIsUploadingLogo(true);
     const formData = new FormData();
-    formData.append('image', file);
+    formData.append('images', file);
     
     try {
-      const res = await fetch('/api/upload-image', {
+      const res = await fetch('/api/upload-images', {
         method: 'POST',
         body: formData,
       });
@@ -2565,8 +2565,11 @@ function SettingsPanel({ teamEmails, setTeamEmails, newEmail, setNewEmail }: Set
       if (!res.ok) throw new Error('Upload failed');
       
       const data = await res.json();
-      setHeaderLogoUrl(data.url);
-      saveHeaderLogoMutation.mutate({ logoUrl: data.url, logoHeight: headerLogoHeight });
+      const uploadedUrl = data.urls?.[0];
+      if (!uploadedUrl) throw new Error('No URL returned');
+      
+      setHeaderLogoUrl(uploadedUrl);
+      saveHeaderLogoMutation.mutate({ logoUrl: uploadedUrl, logoHeight: headerLogoHeight });
     } catch (error: any) {
       toast({
         title: "Upload failed",
