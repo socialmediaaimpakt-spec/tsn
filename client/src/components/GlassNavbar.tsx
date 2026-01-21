@@ -27,7 +27,7 @@ export default function GlassNavbar() {
     queryKey: ["/api/cms/nav-links?active=true"],
   });
 
-  const { data: headerSettings } = useQuery<HeaderSettings>({
+  const { data: headerSettings, isLoading: isLoadingHeader } = useQuery<HeaderSettings>({
     queryKey: ["/api/site-settings/header"],
   });
 
@@ -40,7 +40,9 @@ export default function GlassNavbar() {
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between gap-4">
           <a href="/" className="flex items-center gap-3 group cursor-pointer" data-testid="link-home">
-            {headerSettings?.headerLogoUrl ? (
+            {isLoadingHeader ? (
+              <div className="h-10 w-32" />
+            ) : headerSettings?.headerLogoUrl ? (
               <img 
                 src={headerSettings.headerLogoUrl} 
                 alt="Trescent" 
