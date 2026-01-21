@@ -1,20 +1,31 @@
 import { Switch, Route } from "wouter";
+import { lazy, Suspense } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Home from "@/pages/home";
-import About from "@/pages/about";
-import Contact from "@/pages/contact";
-import Showcase from "@/pages/showcase";
-import Moodboard from "@/pages/moodboard";
-import ProductDetail from "@/pages/product-detail";
-import Admin from "@/pages/admin";
-import FlipbookViewer from "@/pages/flipbook-viewer";
-import LightingSolution from "@/pages/solutions/lighting";
-import TheaterSolution from "@/pages/solutions/theater";
-import AudioSolution from "@/pages/solutions/audio";
-import NotFound from "@/pages/not-found";
+
+// Lazy load pages for better performance
+const Home = lazy(() => import("@/pages/home"));
+const About = lazy(() => import("@/pages/about"));
+const Contact = lazy(() => import("@/pages/contact"));
+const Showcase = lazy(() => import("@/pages/showcase"));
+const Moodboard = lazy(() => import("@/pages/moodboard"));
+const ProductDetail = lazy(() => import("@/pages/product-detail"));
+const Admin = lazy(() => import("@/pages/admin"));
+const FlipbookViewer = lazy(() => import("@/pages/flipbook-viewer"));
+const LightingSolution = lazy(() => import("@/pages/solutions/lighting"));
+const TheaterSolution = lazy(() => import("@/pages/solutions/theater"));
+const AudioSolution = lazy(() => import("@/pages/solutions/audio"));
+const NotFound = lazy(() => import("@/pages/not-found"));
+
+function PageLoader() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
 
 function Router() {
   return (
@@ -40,7 +51,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <Router />
+        <Suspense fallback={<PageLoader />}>
+          <Router />
+        </Suspense>
       </TooltipProvider>
     </QueryClientProvider>
   );
