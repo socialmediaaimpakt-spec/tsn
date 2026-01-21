@@ -2457,11 +2457,10 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           .cover-footer {
             position: absolute;
             bottom: ${footerBottomPx}px;
-            left: 0;
-            right: 0;
-            display: flex;
-            justify-content: center;
-            gap: ${footerGapPx}px;
+            left: 40px;
+            right: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
             font-family: 'Inter', sans-serif;
             font-size: ${footerFontSize}px;
             font-weight: 400;
@@ -2469,6 +2468,18 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
             text-transform: uppercase;
             color: rgba(255, 255, 255, 0.7);
             z-index: 2;
+          }
+          
+          .cover-footer span:first-child {
+            text-align: left;
+          }
+          
+          .cover-footer span:nth-child(2) {
+            text-align: center;
+          }
+          
+          .cover-footer span:last-child {
+            text-align: right;
           }
           
           .cover-footer-accent {
