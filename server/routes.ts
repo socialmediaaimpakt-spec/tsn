@@ -1733,10 +1733,13 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     try {
       const { logoUrl, logoHeight } = req.body;
       
-      if (logoUrl) {
-        await storage.upsertSetting("header_logo_url", logoUrl);
-      } else {
-        await storage.deleteSetting("header_logo_url");
+      // Only update logo URL if explicitly provided (null = remove, undefined = skip)
+      if (logoUrl !== undefined) {
+        if (logoUrl) {
+          await storage.upsertSetting("header_logo_url", logoUrl);
+        } else {
+          await storage.deleteSetting("header_logo_url");
+        }
       }
       
       if (logoHeight !== undefined) {
