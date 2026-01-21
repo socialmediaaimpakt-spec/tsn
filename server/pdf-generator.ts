@@ -92,17 +92,20 @@ async function processLogoWithTransparency(logoPath: string): Promise<string> {
     const { data, info } = processedLogo;
     const { width, height, channels } = info;
     
-    // Create new buffer with transparency where black pixels exist
+    // Create new buffer with transparency where black or white pixels exist
     const newData = Buffer.alloc(data.length);
     for (let i = 0; i < data.length; i += channels) {
       const r = data[i];
       const g = data[i + 1];
       const b = data[i + 2];
+      const a = channels === 4 ? data[i + 3] : 255;
       
       // Check if pixel is close to black (threshold for near-black colors)
       const isBlack = r < 25 && g < 25 && b < 25;
+      // Check if pixel is close to white (threshold for near-white colors)
+      const isWhite = r > 230 && g > 230 && b > 230;
       
-      if (isBlack) {
+      if (isBlack || isWhite) {
         newData[i] = 0;
         newData[i + 1] = 0;
         newData[i + 2] = 0;
@@ -111,7 +114,7 @@ async function processLogoWithTransparency(logoPath: string): Promise<string> {
         newData[i] = r;
         newData[i + 1] = g;
         newData[i + 2] = b;
-        newData[i + 3] = 255; // Fully opaque
+        newData[i + 3] = a; // Preserve original alpha
       }
     }
     
