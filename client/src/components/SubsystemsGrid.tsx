@@ -108,8 +108,8 @@ export default function SubsystemsGrid() {
               >
                 <Card className="liquid-glass p-8 h-full">
                   <div className="flex items-start gap-6">
-                    <div className="flex-shrink-0 w-14 h-14 rounded-xl bg-gradient-to-br from-gold/20 via-gold/10 to-transparent border border-gold/20 flex items-center justify-center">
-                      <subsystem.icon className="w-6 h-6 text-gold" data-testid={`icon-subsystem-${index}`} />
+                    <div className="flex-shrink-0 w-14 h-14 rounded-xl bg-gradient-to-br from-primary/20 via-cyan-500/10 to-transparent border border-primary/20 flex items-center justify-center">
+                      <subsystem.icon className="w-6 h-6 text-primary" data-testid={`icon-subsystem-${index}`} />
                     </div>
                     
                     <div className="flex-1 min-w-0">
@@ -118,7 +118,7 @@ export default function SubsystemsGrid() {
                           {subsystem.title}
                         </h3>
                         {subsystem.href && (
-                          <ArrowRight className="w-4 h-4 text-gold" />
+                          <ArrowRight className="w-4 h-4 text-primary" />
                         )}
                       </div>
                       

@@ -75,8 +75,8 @@ export default function FeaturesGrid() {
                     <span className="text-5xl lg:text-6xl font-extralight text-gold/20 tabular-nums">
                       {feature.number}
                     </span>
-                    <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-gold/15 via-gold/10 to-transparent border border-gold/20 flex items-center justify-center">
-                      <feature.icon className="w-6 h-6 text-gold" data-testid={`icon-feature-${index}`} />
+                    <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary/15 via-cyan-500/10 to-transparent border border-primary/20 flex items-center justify-center">
+                      <feature.icon className="w-6 h-6 text-primary" data-testid={`icon-feature-${index}`} />
                     </div>
                   </div>
                   

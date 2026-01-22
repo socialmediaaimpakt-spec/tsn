@@ -76,8 +76,8 @@ export default function StatsSection() {
                   className="liquid-glass text-center p-6 lg:p-8"
                   data-testid={`stat-card-${index}`}
                 >
-                  <div className="w-12 h-12 mx-auto mb-5 rounded-xl bg-gradient-to-br from-gold/15 to-gold/5 border border-gold/20 flex items-center justify-center">
-                    <IconComponent className="w-5 h-5 text-gold" />
+                  <div className="w-12 h-12 mx-auto mb-5 rounded-xl bg-gradient-to-br from-primary/15 to-cyan-500/5 border border-primary/20 flex items-center justify-center">
+                    <IconComponent className="w-5 h-5 text-primary" />
                   </div>
                   
                   <div 

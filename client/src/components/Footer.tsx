@@ -143,11 +143,11 @@ export default function Footer() {
                         href={social.url}
                         target={isExternal ? "_blank" : undefined}
                         rel={isExternal ? "noopener noreferrer" : undefined}
-                        className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center transition-colors"
+                        className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center transition-colors"
                         data-testid={`button-social-${social.platform}`}
                         title={social.label || social.platform}
                       >
-                        <Icon className="w-5 h-5 text-gold/70" />
+                        <Icon className="w-5 h-5 text-primary/70" />
                       </a>
                     );
                   })
@@ -157,35 +157,35 @@ export default function Footer() {
                       href="https://wa.me/919372345545"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center transition-colors"
+                      className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center transition-colors"
                       data-testid="button-social-whatsapp"
                     >
-                      <SiWhatsapp className="w-5 h-5 text-gold/70" />
+                      <SiWhatsapp className="w-5 h-5 text-primary/70" />
                     </a>
                     <a
                       href="https://instagram.com/trescentlifestyles"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center transition-colors"
+                      className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center transition-colors"
                       data-testid="button-social-instagram"
                     >
-                      <SiInstagram className="w-5 h-5 text-gold/70" />
+                      <SiInstagram className="w-5 h-5 text-primary/70" />
                     </a>
                     <a
                       href="https://linkedin.com/company/trescent"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center transition-colors"
+                      className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center transition-colors"
                       data-testid="button-social-linkedin"
                     >
-                      <Linkedin className="w-5 h-5 text-gold/70" />
+                      <Linkedin className="w-5 h-5 text-primary/70" />
                     </a>
                     <a
                       href="mailto:sales-team@trescent.in"
-                      className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center transition-colors"
+                      className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center transition-colors"
                       data-testid="button-social-email"
                     >
-                      <Mail className="w-5 h-5 text-gold/70" />
+                      <Mail className="w-5 h-5 text-primary/70" />
                     </a>
                   </>
                 )}
