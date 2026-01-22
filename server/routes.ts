@@ -4,7 +4,7 @@ import express from "express";
 import path from "path";
 import fs from "fs";
 import { storage } from "./storage";
-import { insertProductSchema, insertMoodboardSchema, insertHeroSlideSchema, insertTestimonialSchema, insertStatSchema, insertBrandLogoSchema, insertFooterLinkSchema, insertSocialLinkSchema, insertNavLinkSchema, insertContactSubmissionSchema, insertCompanyProfileContentSchema } from "@shared/schema";
+import { insertProductSchema, insertMoodboardSchema, insertHeroSlideSchema, insertTestimonialSchema, insertStatSchema, insertBrandLogoSchema, insertFooterLinkSchema, insertSocialLinkSchema, insertNavLinkSchema, insertContactSubmissionSchema, insertCompanyProfileContentSchema, insertSolutionPageSchema, insertSolutionProblemPointSchema, insertSolutionFeatureSchema, insertSolutionBrandSchema, insertSolutionCaseStudySchema, insertSolutionLifestyleImageSchema, insertSolutionSpecificationSchema, insertSolutionRelatedLinkSchema } from "@shared/schema";
 import { z } from "zod";
 import OpenAI from "openai";
 import { removeBackground } from "./removebg";
@@ -2517,6 +2517,379 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
       res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: error.message || "Failed to clear logo" });
+    }
+  });
+
+  // ============================================
+  // CMS: Solution Pages
+  // ============================================
+  
+  // Get all solution pages
+  app.get("/api/cms/solution-pages", async (req, res) => {
+    try {
+      const activeOnly = req.query.active === 'true';
+      const pages = await storage.getSolutionPages(activeOnly);
+      res.json(pages);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch solution pages" });
+    }
+  });
+  
+  // Get single solution page by ID
+  app.get("/api/cms/solution-pages/:id", async (req, res) => {
+    try {
+      const page = await storage.getSolutionPage(req.params.id);
+      if (!page) {
+        return res.status(404).json({ error: "Solution page not found" });
+      }
+      res.json(page);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch solution page" });
+    }
+  });
+  
+  // Get full solution page by slug (for frontend)
+  app.get("/api/solutions/:slug", async (req, res) => {
+    try {
+      const fullPage = await storage.getFullSolutionPage(req.params.slug);
+      if (!fullPage) {
+        return res.status(404).json({ error: "Solution page not found" });
+      }
+      res.json(fullPage);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch solution page" });
+    }
+  });
+  
+  // Create solution page
+  app.post("/api/cms/solution-pages", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionPageSchema.parse(req.body);
+      const page = await storage.createSolutionPage(validated);
+      res.status(201).json(page);
+    } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create solution page" });
+    }
+  });
+  
+  // Update solution page
+  app.patch("/api/cms/solution-pages/:id", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionPageSchema.partial().parse(req.body);
+      const page = await storage.updateSolutionPage(req.params.id, validated);
+      res.json(page);
+    } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to update solution page" });
+    }
+  });
+  
+  // Delete solution page
+  app.delete("/api/cms/solution-pages/:id", requireAdmin, async (req, res) => {
+    try {
+      await storage.deleteSolutionPage(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete solution page" });
+    }
+  });
+  
+  // Solution Page Problem Points
+  app.get("/api/cms/solution-pages/:pageId/problem-points", async (req, res) => {
+    try {
+      const points = await storage.getSolutionProblemPoints(req.params.pageId);
+      res.json(points);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch problem points" });
+    }
+  });
+  
+  app.post("/api/cms/solution-pages/:pageId/problem-points", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionProblemPointSchema.parse({ ...req.body, solutionPageId: req.params.pageId });
+      const point = await storage.createSolutionProblemPoint(validated);
+      res.status(201).json(point);
+    } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create problem point" });
+    }
+  });
+  
+  app.patch("/api/cms/solution-problem-points/:id", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionProblemPointSchema.partial().parse(req.body);
+      const point = await storage.updateSolutionProblemPoint(req.params.id, validated);
+      res.json(point);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to update problem point" });
+    }
+  });
+  
+  app.delete("/api/cms/solution-problem-points/:id", requireAdmin, async (req, res) => {
+    try {
+      await storage.deleteSolutionProblemPoint(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete problem point" });
+    }
+  });
+  
+  // Solution Page Features
+  app.get("/api/cms/solution-pages/:pageId/features", async (req, res) => {
+    try {
+      const features = await storage.getSolutionFeatures(req.params.pageId);
+      res.json(features);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch features" });
+    }
+  });
+  
+  app.post("/api/cms/solution-pages/:pageId/features", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionFeatureSchema.parse({ ...req.body, solutionPageId: req.params.pageId });
+      const feature = await storage.createSolutionFeature(validated);
+      res.status(201).json(feature);
+    } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create feature" });
+    }
+  });
+  
+  app.patch("/api/cms/solution-features/:id", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionFeatureSchema.partial().parse(req.body);
+      const feature = await storage.updateSolutionFeature(req.params.id, validated);
+      res.json(feature);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to update feature" });
+    }
+  });
+  
+  app.delete("/api/cms/solution-features/:id", requireAdmin, async (req, res) => {
+    try {
+      await storage.deleteSolutionFeature(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete feature" });
+    }
+  });
+  
+  // Solution Page Brands
+  app.get("/api/cms/solution-pages/:pageId/brands", async (req, res) => {
+    try {
+      const brands = await storage.getSolutionBrands(req.params.pageId);
+      res.json(brands);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch brands" });
+    }
+  });
+  
+  app.post("/api/cms/solution-pages/:pageId/brands", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionBrandSchema.parse({ ...req.body, solutionPageId: req.params.pageId });
+      const brand = await storage.createSolutionBrand(validated);
+      res.status(201).json(brand);
+    } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create brand" });
+    }
+  });
+  
+  app.patch("/api/cms/solution-brands/:id", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionBrandSchema.partial().parse(req.body);
+      const brand = await storage.updateSolutionBrand(req.params.id, validated);
+      res.json(brand);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to update brand" });
+    }
+  });
+  
+  app.delete("/api/cms/solution-brands/:id", requireAdmin, async (req, res) => {
+    try {
+      await storage.deleteSolutionBrand(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete brand" });
+    }
+  });
+  
+  // Solution Page Case Studies
+  app.get("/api/cms/solution-pages/:pageId/case-studies", async (req, res) => {
+    try {
+      const studies = await storage.getSolutionCaseStudies(req.params.pageId);
+      res.json(studies);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch case studies" });
+    }
+  });
+  
+  app.post("/api/cms/solution-pages/:pageId/case-studies", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionCaseStudySchema.parse({ ...req.body, solutionPageId: req.params.pageId });
+      const study = await storage.createSolutionCaseStudy(validated);
+      res.status(201).json(study);
+    } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create case study" });
+    }
+  });
+  
+  app.patch("/api/cms/solution-case-studies/:id", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionCaseStudySchema.partial().parse(req.body);
+      const study = await storage.updateSolutionCaseStudy(req.params.id, validated);
+      res.json(study);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to update case study" });
+    }
+  });
+  
+  app.delete("/api/cms/solution-case-studies/:id", requireAdmin, async (req, res) => {
+    try {
+      await storage.deleteSolutionCaseStudy(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete case study" });
+    }
+  });
+  
+  // Solution Page Lifestyle Images
+  app.get("/api/cms/solution-pages/:pageId/lifestyle-images", async (req, res) => {
+    try {
+      const images = await storage.getSolutionLifestyleImages(req.params.pageId);
+      res.json(images);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch lifestyle images" });
+    }
+  });
+  
+  app.post("/api/cms/solution-pages/:pageId/lifestyle-images", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionLifestyleImageSchema.parse({ ...req.body, solutionPageId: req.params.pageId });
+      const image = await storage.createSolutionLifestyleImage(validated);
+      res.status(201).json(image);
+    } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create lifestyle image" });
+    }
+  });
+  
+  app.patch("/api/cms/solution-lifestyle-images/:id", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionLifestyleImageSchema.partial().parse(req.body);
+      const image = await storage.updateSolutionLifestyleImage(req.params.id, validated);
+      res.json(image);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to update lifestyle image" });
+    }
+  });
+  
+  app.delete("/api/cms/solution-lifestyle-images/:id", requireAdmin, async (req, res) => {
+    try {
+      await storage.deleteSolutionLifestyleImage(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete lifestyle image" });
+    }
+  });
+  
+  // Solution Page Specifications
+  app.get("/api/cms/solution-pages/:pageId/specifications", async (req, res) => {
+    try {
+      const specs = await storage.getSolutionSpecifications(req.params.pageId);
+      res.json(specs);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch specifications" });
+    }
+  });
+  
+  app.post("/api/cms/solution-pages/:pageId/specifications", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionSpecificationSchema.parse({ ...req.body, solutionPageId: req.params.pageId });
+      const spec = await storage.createSolutionSpecification(validated);
+      res.status(201).json(spec);
+    } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create specification" });
+    }
+  });
+  
+  app.patch("/api/cms/solution-specifications/:id", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionSpecificationSchema.partial().parse(req.body);
+      const spec = await storage.updateSolutionSpecification(req.params.id, validated);
+      res.json(spec);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to update specification" });
+    }
+  });
+  
+  app.delete("/api/cms/solution-specifications/:id", requireAdmin, async (req, res) => {
+    try {
+      await storage.deleteSolutionSpecification(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete specification" });
+    }
+  });
+  
+  // Solution Page Related Links
+  app.get("/api/cms/solution-pages/:pageId/related-links", async (req, res) => {
+    try {
+      const links = await storage.getSolutionRelatedLinks(req.params.pageId);
+      res.json(links);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch related links" });
+    }
+  });
+  
+  app.post("/api/cms/solution-pages/:pageId/related-links", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionRelatedLinkSchema.parse({ ...req.body, solutionPageId: req.params.pageId });
+      const link = await storage.createSolutionRelatedLink(validated);
+      res.status(201).json(link);
+    } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Validation failed", details: error.errors });
+      }
+      res.status(500).json({ error: error.message || "Failed to create related link" });
+    }
+  });
+  
+  app.patch("/api/cms/solution-related-links/:id", requireAdmin, async (req, res) => {
+    try {
+      const validated = insertSolutionRelatedLinkSchema.partial().parse(req.body);
+      const link = await storage.updateSolutionRelatedLink(req.params.id, validated);
+      res.json(link);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to update related link" });
+    }
+  });
+  
+  app.delete("/api/cms/solution-related-links/:id", requireAdmin, async (req, res) => {
+    try {
+      await storage.deleteSolutionRelatedLink(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to delete related link" });
     }
   });
 

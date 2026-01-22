@@ -37,6 +37,22 @@ import {
   type InsertNavLink,
   type CompanyProfileContent,
   type InsertCompanyProfileContent,
+  type SolutionPage,
+  type InsertSolutionPage,
+  type SolutionProblemPoint,
+  type InsertSolutionProblemPoint,
+  type SolutionFeature,
+  type InsertSolutionFeature,
+  type SolutionBrand,
+  type InsertSolutionBrand,
+  type SolutionCaseStudy,
+  type InsertSolutionCaseStudy,
+  type SolutionLifestyleImage,
+  type InsertSolutionLifestyleImage,
+  type SolutionSpecification,
+  type InsertSolutionSpecification,
+  type SolutionRelatedLink,
+  type InsertSolutionRelatedLink,
   users, 
   projects,
   passwordResets,
@@ -55,7 +71,15 @@ import {
   footerLinks,
   socialLinks,
   navLinks,
-  companyProfileContent
+  companyProfileContent,
+  solutionPages,
+  solutionProblemPoints,
+  solutionFeatures,
+  solutionBrands,
+  solutionCaseStudies,
+  solutionLifestyleImages,
+  solutionSpecifications,
+  solutionRelatedLinks
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, and } from "drizzle-orm";
@@ -186,6 +210,75 @@ export interface IStorage {
   getCompanyProfileSection(section: string): Promise<CompanyProfileContent | undefined>;
   upsertCompanyProfileContent(content: InsertCompanyProfileContent): Promise<CompanyProfileContent>;
   deleteCompanyProfileContent(id: string): Promise<void>;
+  
+  // CMS: Solution Pages
+  getSolutionPages(activeOnly?: boolean): Promise<SolutionPage[]>;
+  getSolutionPage(id: string): Promise<SolutionPage | undefined>;
+  getSolutionPageBySlug(slug: string): Promise<SolutionPage | undefined>;
+  createSolutionPage(page: InsertSolutionPage): Promise<SolutionPage>;
+  updateSolutionPage(id: string, page: Partial<InsertSolutionPage>): Promise<SolutionPage>;
+  deleteSolutionPage(id: string): Promise<void>;
+  
+  // Solution Page Problem Points
+  getSolutionProblemPoints(pageId: string): Promise<SolutionProblemPoint[]>;
+  createSolutionProblemPoint(point: InsertSolutionProblemPoint): Promise<SolutionProblemPoint>;
+  updateSolutionProblemPoint(id: string, point: Partial<InsertSolutionProblemPoint>): Promise<SolutionProblemPoint>;
+  deleteSolutionProblemPoint(id: string): Promise<void>;
+  deleteSolutionProblemPoints(pageId: string): Promise<void>;
+  
+  // Solution Page Features
+  getSolutionFeatures(pageId: string): Promise<SolutionFeature[]>;
+  createSolutionFeature(feature: InsertSolutionFeature): Promise<SolutionFeature>;
+  updateSolutionFeature(id: string, feature: Partial<InsertSolutionFeature>): Promise<SolutionFeature>;
+  deleteSolutionFeature(id: string): Promise<void>;
+  deleteSolutionFeatures(pageId: string): Promise<void>;
+  
+  // Solution Page Brands
+  getSolutionBrands(pageId: string): Promise<SolutionBrand[]>;
+  createSolutionBrand(brand: InsertSolutionBrand): Promise<SolutionBrand>;
+  updateSolutionBrand(id: string, brand: Partial<InsertSolutionBrand>): Promise<SolutionBrand>;
+  deleteSolutionBrand(id: string): Promise<void>;
+  deleteSolutionBrands(pageId: string): Promise<void>;
+  
+  // Solution Page Case Studies
+  getSolutionCaseStudies(pageId: string): Promise<SolutionCaseStudy[]>;
+  createSolutionCaseStudy(study: InsertSolutionCaseStudy): Promise<SolutionCaseStudy>;
+  updateSolutionCaseStudy(id: string, study: Partial<InsertSolutionCaseStudy>): Promise<SolutionCaseStudy>;
+  deleteSolutionCaseStudy(id: string): Promise<void>;
+  deleteSolutionCaseStudies(pageId: string): Promise<void>;
+  
+  // Solution Page Lifestyle Images
+  getSolutionLifestyleImages(pageId: string): Promise<SolutionLifestyleImage[]>;
+  createSolutionLifestyleImage(image: InsertSolutionLifestyleImage): Promise<SolutionLifestyleImage>;
+  updateSolutionLifestyleImage(id: string, image: Partial<InsertSolutionLifestyleImage>): Promise<SolutionLifestyleImage>;
+  deleteSolutionLifestyleImage(id: string): Promise<void>;
+  deleteSolutionLifestyleImages(pageId: string): Promise<void>;
+  
+  // Solution Page Specifications
+  getSolutionSpecifications(pageId: string): Promise<SolutionSpecification[]>;
+  createSolutionSpecification(spec: InsertSolutionSpecification): Promise<SolutionSpecification>;
+  updateSolutionSpecification(id: string, spec: Partial<InsertSolutionSpecification>): Promise<SolutionSpecification>;
+  deleteSolutionSpecification(id: string): Promise<void>;
+  deleteSolutionSpecifications(pageId: string): Promise<void>;
+  
+  // Solution Page Related Links
+  getSolutionRelatedLinks(pageId: string): Promise<SolutionRelatedLink[]>;
+  createSolutionRelatedLink(link: InsertSolutionRelatedLink): Promise<SolutionRelatedLink>;
+  updateSolutionRelatedLink(id: string, link: Partial<InsertSolutionRelatedLink>): Promise<SolutionRelatedLink>;
+  deleteSolutionRelatedLink(id: string): Promise<void>;
+  deleteSolutionRelatedLinks(pageId: string): Promise<void>;
+  
+  // Full solution page with all relations
+  getFullSolutionPage(slug: string): Promise<{
+    page: SolutionPage;
+    problemPoints: SolutionProblemPoint[];
+    features: SolutionFeature[];
+    brands: SolutionBrand[];
+    caseStudies: SolutionCaseStudy[];
+    lifestyleImages: SolutionLifestyleImage[];
+    specifications: SolutionSpecification[];
+    relatedLinks: SolutionRelatedLink[];
+  } | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -776,6 +869,226 @@ export class DatabaseStorage implements IStorage {
   
   async deleteCompanyProfileContent(id: string): Promise<void> {
     await db.delete(companyProfileContent).where(eq(companyProfileContent.id, id));
+  }
+  
+  // CMS: Solution Pages
+  async getSolutionPages(activeOnly?: boolean): Promise<SolutionPage[]> {
+    if (activeOnly) {
+      return db.select().from(solutionPages).where(eq(solutionPages.active, true)).orderBy(asc(solutionPages.sortOrder));
+    }
+    return db.select().from(solutionPages).orderBy(asc(solutionPages.sortOrder));
+  }
+  
+  async getSolutionPage(id: string): Promise<SolutionPage | undefined> {
+    const [page] = await db.select().from(solutionPages).where(eq(solutionPages.id, id));
+    return page || undefined;
+  }
+  
+  async getSolutionPageBySlug(slug: string): Promise<SolutionPage | undefined> {
+    const [page] = await db.select().from(solutionPages).where(eq(solutionPages.slug, slug));
+    return page || undefined;
+  }
+  
+  async createSolutionPage(insertPage: InsertSolutionPage): Promise<SolutionPage> {
+    const [page] = await db.insert(solutionPages).values(insertPage).returning();
+    return page;
+  }
+  
+  async updateSolutionPage(id: string, updatePage: Partial<InsertSolutionPage>): Promise<SolutionPage> {
+    const [page] = await db.update(solutionPages).set({ ...updatePage, updatedAt: new Date() }).where(eq(solutionPages.id, id)).returning();
+    return page;
+  }
+  
+  async deleteSolutionPage(id: string): Promise<void> {
+    await db.delete(solutionPages).where(eq(solutionPages.id, id));
+  }
+  
+  // Solution Page Problem Points
+  async getSolutionProblemPoints(pageId: string): Promise<SolutionProblemPoint[]> {
+    return db.select().from(solutionProblemPoints).where(eq(solutionProblemPoints.solutionPageId, pageId)).orderBy(asc(solutionProblemPoints.sortOrder));
+  }
+  
+  async createSolutionProblemPoint(point: InsertSolutionProblemPoint): Promise<SolutionProblemPoint> {
+    const [created] = await db.insert(solutionProblemPoints).values(point).returning();
+    return created;
+  }
+  
+  async updateSolutionProblemPoint(id: string, point: Partial<InsertSolutionProblemPoint>): Promise<SolutionProblemPoint> {
+    const [updated] = await db.update(solutionProblemPoints).set(point).where(eq(solutionProblemPoints.id, id)).returning();
+    return updated;
+  }
+  
+  async deleteSolutionProblemPoint(id: string): Promise<void> {
+    await db.delete(solutionProblemPoints).where(eq(solutionProblemPoints.id, id));
+  }
+  
+  async deleteSolutionProblemPoints(pageId: string): Promise<void> {
+    await db.delete(solutionProblemPoints).where(eq(solutionProblemPoints.solutionPageId, pageId));
+  }
+  
+  // Solution Page Features
+  async getSolutionFeatures(pageId: string): Promise<SolutionFeature[]> {
+    return db.select().from(solutionFeatures).where(eq(solutionFeatures.solutionPageId, pageId)).orderBy(asc(solutionFeatures.sortOrder));
+  }
+  
+  async createSolutionFeature(feature: InsertSolutionFeature): Promise<SolutionFeature> {
+    const [created] = await db.insert(solutionFeatures).values(feature).returning();
+    return created;
+  }
+  
+  async updateSolutionFeature(id: string, feature: Partial<InsertSolutionFeature>): Promise<SolutionFeature> {
+    const [updated] = await db.update(solutionFeatures).set(feature).where(eq(solutionFeatures.id, id)).returning();
+    return updated;
+  }
+  
+  async deleteSolutionFeature(id: string): Promise<void> {
+    await db.delete(solutionFeatures).where(eq(solutionFeatures.id, id));
+  }
+  
+  async deleteSolutionFeatures(pageId: string): Promise<void> {
+    await db.delete(solutionFeatures).where(eq(solutionFeatures.solutionPageId, pageId));
+  }
+  
+  // Solution Page Brands
+  async getSolutionBrands(pageId: string): Promise<SolutionBrand[]> {
+    return db.select().from(solutionBrands).where(eq(solutionBrands.solutionPageId, pageId)).orderBy(asc(solutionBrands.sortOrder));
+  }
+  
+  async createSolutionBrand(brand: InsertSolutionBrand): Promise<SolutionBrand> {
+    const [created] = await db.insert(solutionBrands).values(brand).returning();
+    return created;
+  }
+  
+  async updateSolutionBrand(id: string, brand: Partial<InsertSolutionBrand>): Promise<SolutionBrand> {
+    const [updated] = await db.update(solutionBrands).set(brand).where(eq(solutionBrands.id, id)).returning();
+    return updated;
+  }
+  
+  async deleteSolutionBrand(id: string): Promise<void> {
+    await db.delete(solutionBrands).where(eq(solutionBrands.id, id));
+  }
+  
+  async deleteSolutionBrands(pageId: string): Promise<void> {
+    await db.delete(solutionBrands).where(eq(solutionBrands.solutionPageId, pageId));
+  }
+  
+  // Solution Page Case Studies
+  async getSolutionCaseStudies(pageId: string): Promise<SolutionCaseStudy[]> {
+    return db.select().from(solutionCaseStudies).where(eq(solutionCaseStudies.solutionPageId, pageId)).orderBy(asc(solutionCaseStudies.sortOrder));
+  }
+  
+  async createSolutionCaseStudy(study: InsertSolutionCaseStudy): Promise<SolutionCaseStudy> {
+    const [created] = await db.insert(solutionCaseStudies).values(study).returning();
+    return created;
+  }
+  
+  async updateSolutionCaseStudy(id: string, study: Partial<InsertSolutionCaseStudy>): Promise<SolutionCaseStudy> {
+    const [updated] = await db.update(solutionCaseStudies).set(study).where(eq(solutionCaseStudies.id, id)).returning();
+    return updated;
+  }
+  
+  async deleteSolutionCaseStudy(id: string): Promise<void> {
+    await db.delete(solutionCaseStudies).where(eq(solutionCaseStudies.id, id));
+  }
+  
+  async deleteSolutionCaseStudies(pageId: string): Promise<void> {
+    await db.delete(solutionCaseStudies).where(eq(solutionCaseStudies.solutionPageId, pageId));
+  }
+  
+  // Solution Page Lifestyle Images
+  async getSolutionLifestyleImages(pageId: string): Promise<SolutionLifestyleImage[]> {
+    return db.select().from(solutionLifestyleImages).where(eq(solutionLifestyleImages.solutionPageId, pageId)).orderBy(asc(solutionLifestyleImages.sortOrder));
+  }
+  
+  async createSolutionLifestyleImage(image: InsertSolutionLifestyleImage): Promise<SolutionLifestyleImage> {
+    const [created] = await db.insert(solutionLifestyleImages).values(image).returning();
+    return created;
+  }
+  
+  async updateSolutionLifestyleImage(id: string, image: Partial<InsertSolutionLifestyleImage>): Promise<SolutionLifestyleImage> {
+    const [updated] = await db.update(solutionLifestyleImages).set(image).where(eq(solutionLifestyleImages.id, id)).returning();
+    return updated;
+  }
+  
+  async deleteSolutionLifestyleImage(id: string): Promise<void> {
+    await db.delete(solutionLifestyleImages).where(eq(solutionLifestyleImages.id, id));
+  }
+  
+  async deleteSolutionLifestyleImages(pageId: string): Promise<void> {
+    await db.delete(solutionLifestyleImages).where(eq(solutionLifestyleImages.solutionPageId, pageId));
+  }
+  
+  // Solution Page Specifications
+  async getSolutionSpecifications(pageId: string): Promise<SolutionSpecification[]> {
+    return db.select().from(solutionSpecifications).where(eq(solutionSpecifications.solutionPageId, pageId)).orderBy(asc(solutionSpecifications.sortOrder));
+  }
+  
+  async createSolutionSpecification(spec: InsertSolutionSpecification): Promise<SolutionSpecification> {
+    const [created] = await db.insert(solutionSpecifications).values(spec).returning();
+    return created;
+  }
+  
+  async updateSolutionSpecification(id: string, spec: Partial<InsertSolutionSpecification>): Promise<SolutionSpecification> {
+    const [updated] = await db.update(solutionSpecifications).set(spec).where(eq(solutionSpecifications.id, id)).returning();
+    return updated;
+  }
+  
+  async deleteSolutionSpecification(id: string): Promise<void> {
+    await db.delete(solutionSpecifications).where(eq(solutionSpecifications.id, id));
+  }
+  
+  async deleteSolutionSpecifications(pageId: string): Promise<void> {
+    await db.delete(solutionSpecifications).where(eq(solutionSpecifications.solutionPageId, pageId));
+  }
+  
+  // Solution Page Related Links
+  async getSolutionRelatedLinks(pageId: string): Promise<SolutionRelatedLink[]> {
+    return db.select().from(solutionRelatedLinks).where(eq(solutionRelatedLinks.solutionPageId, pageId)).orderBy(asc(solutionRelatedLinks.sortOrder));
+  }
+  
+  async createSolutionRelatedLink(link: InsertSolutionRelatedLink): Promise<SolutionRelatedLink> {
+    const [created] = await db.insert(solutionRelatedLinks).values(link).returning();
+    return created;
+  }
+  
+  async updateSolutionRelatedLink(id: string, link: Partial<InsertSolutionRelatedLink>): Promise<SolutionRelatedLink> {
+    const [updated] = await db.update(solutionRelatedLinks).set(link).where(eq(solutionRelatedLinks.id, id)).returning();
+    return updated;
+  }
+  
+  async deleteSolutionRelatedLink(id: string): Promise<void> {
+    await db.delete(solutionRelatedLinks).where(eq(solutionRelatedLinks.id, id));
+  }
+  
+  async deleteSolutionRelatedLinks(pageId: string): Promise<void> {
+    await db.delete(solutionRelatedLinks).where(eq(solutionRelatedLinks.solutionPageId, pageId));
+  }
+  
+  // Full solution page with all relations
+  async getFullSolutionPage(slug: string): Promise<{
+    page: SolutionPage;
+    problemPoints: SolutionProblemPoint[];
+    features: SolutionFeature[];
+    brands: SolutionBrand[];
+    caseStudies: SolutionCaseStudy[];
+    lifestyleImages: SolutionLifestyleImage[];
+    specifications: SolutionSpecification[];
+    relatedLinks: SolutionRelatedLink[];
+  } | undefined> {
+    const page = await this.getSolutionPageBySlug(slug);
+    if (!page) return undefined;
+    
+    const [problemPoints, features, brands, caseStudies, lifestyleImages, specifications, relatedLinks] = await Promise.all([
+      this.getSolutionProblemPoints(page.id),
+      this.getSolutionFeatures(page.id),
+      this.getSolutionBrands(page.id),
+      this.getSolutionCaseStudies(page.id),
+      this.getSolutionLifestyleImages(page.id),
+      this.getSolutionSpecifications(page.id),
+      this.getSolutionRelatedLinks(page.id),
+    ]);
+    
+    return { page, problemPoints, features, brands, caseStudies, lifestyleImages, specifications, relatedLinks };
   }
 }
 
