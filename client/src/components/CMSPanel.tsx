@@ -13,10 +13,11 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, GripVertical, Image as ImageIcon, Star, Quote, TrendingUp, Building2, Link as LinkIcon, Save, X, Share2, Navigation, FileText } from "lucide-react";
+import { Plus, Edit, Trash2, GripVertical, Image as ImageIcon, Star, Quote, TrendingUp, Building2, Link as LinkIcon, Save, X, Share2, Navigation, FileText, Layers } from "lucide-react";
 import CompanyProfileEditor from "./CompanyProfileEditor";
+import SolutionsPagesPanel from "./SolutionsPagesPanel";
 
-type CMSTab = "hero" | "testimonials" | "stats" | "brands" | "footer" | "social" | "nav" | "profile";
+type CMSTab = "hero" | "testimonials" | "stats" | "brands" | "footer" | "social" | "nav" | "profile" | "solutions";
 
 export default function CMSPanel() {
   const { toast } = useToast();
@@ -81,7 +82,7 @@ export default function CMSPanel() {
       </div>
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as CMSTab)}>
-        <TabsList className="grid grid-cols-8 w-full max-w-6xl">
+        <TabsList className="grid grid-cols-9 w-full max-w-7xl">
           <TabsTrigger value="nav" data-testid="cms-tab-nav">
             <Navigation className="w-4 h-4 mr-2" />
             Navigation
@@ -113,6 +114,10 @@ export default function CMSPanel() {
           <TabsTrigger value="profile" data-testid="cms-tab-profile">
             <FileText className="w-4 h-4 mr-2" />
             Profile PDF
+          </TabsTrigger>
+          <TabsTrigger value="solutions" data-testid="cms-tab-solutions">
+            <Layers className="w-4 h-4 mr-2" />
+            Solutions
           </TabsTrigger>
         </TabsList>
 
@@ -195,6 +200,10 @@ export default function CMSPanel() {
 
         <TabsContent value="profile" className="mt-6">
           <CompanyProfileEditor />
+        </TabsContent>
+
+        <TabsContent value="solutions" className="mt-6">
+          <SolutionsPagesPanel />
         </TabsContent>
       </Tabs>
     </div>
