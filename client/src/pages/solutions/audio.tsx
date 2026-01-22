@@ -7,6 +7,16 @@ export default function AudioSolution() {
       title="Architectural Audio"
       subtitle="INVISIBLE SOUND SYSTEMS"
       heroImage="https://images.unsplash.com/photo-1545454675-3531b543be5d?w=1920&q=80"
+      lifestyleImages={[
+        {
+          url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&q=80",
+          caption: "Sound that fills the space without ever being seen"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=1920&q=80",
+          caption: "Reference-quality listening in architectural harmony"
+        }
+      ]}
       problemTitle="The Sound vs. Design Dilemma"
       problemDescription="Exceptional audio has traditionally demanded visible speakers, bulky equipment, and aesthetic compromise. Architects and interior designers are forced to choose between beautiful spaces and great sound."
       problemPoints={[

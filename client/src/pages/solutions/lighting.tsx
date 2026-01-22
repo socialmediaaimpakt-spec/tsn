@@ -7,6 +7,16 @@ export default function LightingSolution() {
       title="Lighting Intelligence"
       subtitle="LUTRON AUTHORIZED DEALER"
       heroImage="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1920&q=80"
+      lifestyleImages={[
+        {
+          url: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920&q=80",
+          caption: "Natural light harmoniously blended with architectural illumination"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1920&q=80",
+          caption: "Scene-based lighting transforms every moment"
+        }
+      ]}
       problemTitle="Why Traditional Lighting Falls Short"
       problemDescription="Standard lighting systems treat illumination as an afterthought, ignoring how light profoundly affects our wellbeing, productivity, and the very experience of architecture."
       problemPoints={[

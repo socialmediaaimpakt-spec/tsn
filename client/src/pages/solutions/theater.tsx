@@ -7,6 +7,16 @@ export default function TheaterSolution() {
       title="Visual Experiences"
       subtitle="PRIVATE CINEMA & DISPLAY SYSTEMS"
       heroImage="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1920&q=80"
+      lifestyleImages={[
+        {
+          url: "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=1920&q=80",
+          caption: "Private cinema with architectural integration"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1593784991095-a205069470b6?w=1920&q=80",
+          caption: "Display technology that disappears when not in use"
+        }
+      ]}
       problemTitle="Beyond the Home Theater Room"
       problemDescription="Traditional home theaters are dark rooms stuffed with visible equipment. Modern living demands displays that appear when needed and vanish completely when not — technology that serves life, not dominates it."
       problemPoints={[
