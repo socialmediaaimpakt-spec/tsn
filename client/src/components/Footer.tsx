@@ -1,9 +1,10 @@
-import { Twitter, Linkedin, Mail, Phone, MapPin } from "lucide-react";
+import { Linkedin, Mail, Phone, MapPin } from "lucide-react";
 import { SiWhatsapp, SiInstagram, SiFacebook, SiYoutube, SiX } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import type { FooterLink, SocialLink } from "@shared/schema";
+import { Card } from "@/components/ui/card";
 
 const defaultFooterLinks = {
   Solutions: ["Lighting Control", "Audio Systems", "Home Cinema", "Integration"],
@@ -45,77 +46,89 @@ export default function Footer() {
 
   return (
     <>
-      {/* Stay Connected Section - Above Footer */}
       <section className="relative overflow-hidden py-16 px-6">
         <div className="absolute inset-0 bg-gradient-to-b from-background via-card/20 to-card/40 pointer-events-none" />
         <div className="max-w-7xl mx-auto relative z-10">
-          <div className="glass-heavy border border-primary/20 rounded-2xl p-8 relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-cyan-500/10 to-primary/10 pointer-events-none" />
+          <Card className="liquid-glass p-10 relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
+            
             <div className="max-w-md mx-auto text-center relative z-10">
-              <h3 className="text-xl font-light mb-2 bg-gradient-to-r from-primary via-cyan-300 to-primary bg-clip-text text-transparent" data-testid="text-newsletter-title">
-                Stay Connected
-              </h3>
+              <div className="inline-flex items-center gap-3 mb-4">
+                <div className="h-px w-8 bg-gradient-to-r from-transparent to-gold/50" />
+                <h3 className="text-xl font-light text-gradient-gold tracking-wide" data-testid="text-newsletter-title">
+                  Stay Connected
+                </h3>
+                <div className="h-px w-8 bg-gradient-to-l from-transparent to-gold/50" />
+              </div>
               <p className="text-muted-foreground mb-6 font-light" data-testid="text-newsletter-description">
                 Discover the latest in intelligent home automation
               </p>
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <Input
                   type="email"
                   placeholder="Enter your email"
-                  className="glass-premium border-border/40 font-light"
+                  className="bg-background/50 border-gold/20 focus:border-gold/40 font-light"
                   data-testid="input-newsletter-email"
                 />
                 <Button
-                  className="glass-premium bg-gradient-to-r from-primary/30 to-cyan-500/30 border-primary/40 hover-elevate active-elevate-2"
+                  className="bg-gold text-background border border-gold-light"
                   data-testid="button-subscribe"
                 >
                   Subscribe
                 </Button>
               </div>
             </div>
-          </div>
+          </Card>
         </div>
       </section>
 
-      {/* Main Footer */}
-      <footer id="contact" className="backdrop-blur-xl bg-gradient-to-b from-card/30 to-card/60 border-t border-card-border/50 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-cyan-500/5 pointer-events-none" />
+      <footer id="contact" className="relative overflow-hidden border-t border-gold/10">
+        <div className="absolute inset-0 bg-gradient-to-b from-background to-background/95 pointer-events-none" />
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
+        
         <div className="max-w-7xl mx-auto px-6 py-16 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 mb-12">
             <div className="lg:col-span-2">
-              <div className="text-2xl font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-blue-600 bg-clip-text text-transparent mb-4">
+              <div className="text-2xl font-light text-gradient-gold mb-4 tracking-tight">
                 Trescent Lifestyles
               </div>
-              <p className="text-muted-foreground mb-4 leading-relaxed text-sm" data-testid="text-footer-description">
+              <p className="text-muted-foreground mb-6 leading-relaxed text-sm font-light" data-testid="text-footer-description">
                 Architectural intelligence powered by AURA. Unifying luxury smart home brands into seamless living experiences.
               </p>
               
-              <div className="space-y-2 mb-5">
+              <div className="space-y-3 mb-6">
                 <a 
                   href="mailto:sales-team@trescent.in" 
-                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  className="flex items-center gap-3 text-sm text-muted-foreground transition-colors group"
                   data-testid="link-footer-email"
                 >
-                  <Mail className="w-4 h-4" />
-                  sales-team@trescent.in
+                  <div className="w-8 h-8 rounded-lg bg-gold/10 border border-gold/20 flex items-center justify-center">
+                    <Mail className="w-4 h-4 text-gold" />
+                  </div>
+                  <span className="font-light">sales-team@trescent.in</span>
                 </a>
                 <a 
                   href="tel:+919372345545" 
-                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  className="flex items-center gap-3 text-sm text-muted-foreground transition-colors group"
                   data-testid="link-footer-phone"
                 >
-                  <Phone className="w-4 h-4" />
-                  +91 93723-45545
+                  <div className="w-8 h-8 rounded-lg bg-gold/10 border border-gold/20 flex items-center justify-center">
+                    <Phone className="w-4 h-4 text-gold" />
+                  </div>
+                  <span className="font-light">+91 93723-45545</span>
                 </a>
                 <a 
                   href="https://www.google.com/maps/search/?api=1&query=324+TV+Industrial+Estate+Behind+Glaxo+Labs+Worli+Mumbai+400030"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-start gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  className="flex items-start gap-3 text-sm text-muted-foreground transition-colors group"
                   data-testid="link-footer-address"
                 >
-                  <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                  <span>324 TV Industrial Estate, Worli, Mumbai 400030</span>
+                  <div className="w-8 h-8 rounded-lg bg-gold/10 border border-gold/20 flex items-center justify-center flex-shrink-0">
+                    <MapPin className="w-4 h-4 text-gold" />
+                  </div>
+                  <span className="font-light leading-relaxed">324 TV Industrial Estate, Worli, Mumbai 400030</span>
                 </a>
               </div>
               
@@ -130,11 +143,11 @@ export default function Footer() {
                         href={social.url}
                         target={isExternal ? "_blank" : undefined}
                         rel={isExternal ? "noopener noreferrer" : undefined}
-                        className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                        className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center transition-colors"
                         data-testid={`button-social-${social.platform}`}
                         title={social.label || social.platform}
                       >
-                        <Icon className="w-5 h-5 text-foreground/70" />
+                        <Icon className="w-5 h-5 text-gold/70" />
                       </a>
                     );
                   })
@@ -144,35 +157,35 @@ export default function Footer() {
                       href="https://wa.me/919372345545"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                      className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center transition-colors"
                       data-testid="button-social-whatsapp"
                     >
-                      <SiWhatsapp className="w-5 h-5 text-foreground/70" />
+                      <SiWhatsapp className="w-5 h-5 text-gold/70" />
                     </a>
                     <a
                       href="https://instagram.com/trescentlifestyles"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                      className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center transition-colors"
                       data-testid="button-social-instagram"
                     >
-                      <SiInstagram className="w-5 h-5 text-foreground/70" />
+                      <SiInstagram className="w-5 h-5 text-gold/70" />
                     </a>
                     <a
                       href="https://linkedin.com/company/trescent"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                      className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center transition-colors"
                       data-testid="button-social-linkedin"
                     >
-                      <Linkedin className="w-5 h-5 text-foreground/70" />
+                      <Linkedin className="w-5 h-5 text-gold/70" />
                     </a>
                     <a
                       href="mailto:sales-team@trescent.in"
-                      className="backdrop-blur-lg bg-background/20 border border-white/20 rounded-lg p-2 hover-elevate active-elevate-2"
+                      className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center transition-colors"
                       data-testid="button-social-email"
                     >
-                      <Mail className="w-5 h-5 text-foreground/70" />
+                      <Mail className="w-5 h-5 text-gold/70" />
                     </a>
                   </>
                 )}
@@ -182,7 +195,7 @@ export default function Footer() {
             {hasCustomLinks ? (
               Object.entries(footerLinksByCategory).map(([category, links]) => (
                 <div key={category}>
-                  <h3 className="font-semibold mb-4 text-card-foreground" data-testid={`text-footer-category-${category.toLowerCase()}`}>
+                  <h3 className="text-sm font-light text-gold uppercase tracking-[0.15em] mb-5" data-testid={`text-footer-category-${category.toLowerCase()}`}>
                     {category}
                   </h3>
                   <ul className="space-y-3">
@@ -190,7 +203,7 @@ export default function Footer() {
                       <li key={link.label}>
                         <a
                           href={link.url}
-                          className="text-muted-foreground hover:text-foreground transition-colors duration-300"
+                          className="text-sm text-muted-foreground font-light transition-colors"
                           data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
                         >
                           {link.label}
@@ -203,7 +216,7 @@ export default function Footer() {
             ) : (
               Object.entries(defaultFooterLinks).map(([category, links]) => (
                 <div key={category}>
-                  <h3 className="font-semibold mb-4 text-card-foreground" data-testid={`text-footer-category-${category.toLowerCase()}`}>
+                  <h3 className="text-sm font-light text-gold uppercase tracking-[0.15em] mb-5" data-testid={`text-footer-category-${category.toLowerCase()}`}>
                     {category}
                   </h3>
                   <ul className="space-y-3">
@@ -211,7 +224,7 @@ export default function Footer() {
                       <li key={link}>
                         <a
                           href="#"
-                          className="text-muted-foreground hover:text-foreground transition-colors duration-300"
+                          className="text-sm text-muted-foreground font-light transition-colors"
                           data-testid={`link-footer-${link.toLowerCase().replace(/\s+/g, '-')}`}
                         >
                           {link}
@@ -224,8 +237,16 @@ export default function Footer() {
             )}
           </div>
 
-          <div className="pt-8 border-t border-white/10 text-center text-muted-foreground text-sm" data-testid="text-copyright">
-            © 2024 Trescent Lifestyles. Powered by AURA. All rights reserved.
+          <div className="relative pt-8">
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+              <p className="text-muted-foreground/60 text-sm font-light" data-testid="text-copyright">
+                © 2024 Trescent Lifestyles. Powered by AURA.
+              </p>
+              <p className="text-muted-foreground/40 text-xs font-light">
+                Celebrating 20 Years of Excellence
+              </p>
+            </div>
           </div>
         </div>
       </footer>
