@@ -661,3 +661,219 @@ export const insertCompanyProfileContentSchema = createInsertSchema(companyProfi
 
 export type InsertCompanyProfileContent = z.infer<typeof insertCompanyProfileContentSchema>;
 export type CompanyProfileContent = typeof companyProfileContent.$inferSelect;
+
+// CMS: Solution Pages
+export const solutionPages = pgTable("solution_pages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  slug: text("slug").notNull().unique(), // "lighting", "audio", "theater"
+  title: text("title").notNull(), // "Lighting Intelligence"
+  subtitle: text("subtitle").notNull(), // "LUTRON AUTHORIZED DEALER"
+  heroImage: text("hero_image").notNull(),
+  problemTitle: text("problem_title").notNull(),
+  problemDescription: text("problem_description").notNull(),
+  approachTitle: text("approach_title").notNull(),
+  approachDescription: text("approach_description").notNull(),
+  ctaTitle: text("cta_title").default("Ready to Transform Your Space?").notNull(),
+  ctaDescription: text("cta_description").default("Schedule a consultation to discuss how we can create the perfect lighting experience for your home.").notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  active: boolean("active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSolutionPageSchema = createInsertSchema(solutionPages).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSolutionPage = z.infer<typeof insertSolutionPageSchema>;
+export type SolutionPage = typeof solutionPages.$inferSelect;
+
+// Solution Page Problem Points
+export const solutionProblemPoints = pgTable("solution_problem_points", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  solutionPageId: varchar("solution_page_id").notNull().references(() => solutionPages.id, { onDelete: 'cascade' }),
+  content: text("content").notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSolutionProblemPointSchema = createInsertSchema(solutionProblemPoints).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSolutionProblemPoint = z.infer<typeof insertSolutionProblemPointSchema>;
+export type SolutionProblemPoint = typeof solutionProblemPoints.$inferSelect;
+
+// Solution Page Features (Approach Section)
+export const solutionFeatures = pgTable("solution_features", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  solutionPageId: varchar("solution_page_id").notNull().references(() => solutionPages.id, { onDelete: 'cascade' }),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSolutionFeatureSchema = createInsertSchema(solutionFeatures).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSolutionFeature = z.infer<typeof insertSolutionFeatureSchema>;
+export type SolutionFeature = typeof solutionFeatures.$inferSelect;
+
+// Solution Page Brands
+export const solutionBrands = pgTable("solution_brands", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  solutionPageId: varchar("solution_page_id").notNull().references(() => solutionPages.id, { onDelete: 'cascade' }),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  logoUrl: text("logo_url"),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSolutionBrandSchema = createInsertSchema(solutionBrands).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSolutionBrand = z.infer<typeof insertSolutionBrandSchema>;
+export type SolutionBrand = typeof solutionBrands.$inferSelect;
+
+// Solution Page Case Studies
+export const solutionCaseStudies = pgTable("solution_case_studies", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  solutionPageId: varchar("solution_page_id").notNull().references(() => solutionPages.id, { onDelete: 'cascade' }),
+  title: text("title").notNull(),
+  location: text("location").notNull(),
+  description: text("description").notNull(),
+  imageUrl: text("image_url"),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSolutionCaseStudySchema = createInsertSchema(solutionCaseStudies).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSolutionCaseStudy = z.infer<typeof insertSolutionCaseStudySchema>;
+export type SolutionCaseStudy = typeof solutionCaseStudies.$inferSelect;
+
+// Solution Page Lifestyle Images
+export const solutionLifestyleImages = pgTable("solution_lifestyle_images", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  solutionPageId: varchar("solution_page_id").notNull().references(() => solutionPages.id, { onDelete: 'cascade' }),
+  imageUrl: text("image_url").notNull(),
+  caption: text("caption"),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSolutionLifestyleImageSchema = createInsertSchema(solutionLifestyleImages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSolutionLifestyleImage = z.infer<typeof insertSolutionLifestyleImageSchema>;
+export type SolutionLifestyleImage = typeof solutionLifestyleImages.$inferSelect;
+
+// Solution Page Specifications
+export const solutionSpecifications = pgTable("solution_specifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  solutionPageId: varchar("solution_page_id").notNull().references(() => solutionPages.id, { onDelete: 'cascade' }),
+  content: text("content").notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSolutionSpecificationSchema = createInsertSchema(solutionSpecifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSolutionSpecification = z.infer<typeof insertSolutionSpecificationSchema>;
+export type SolutionSpecification = typeof solutionSpecifications.$inferSelect;
+
+// Solution Page Related Solutions
+export const solutionRelatedLinks = pgTable("solution_related_links", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  solutionPageId: varchar("solution_page_id").notNull().references(() => solutionPages.id, { onDelete: 'cascade' }),
+  title: text("title").notNull(),
+  href: text("href").notNull(),
+  icon: text("icon").notNull(), // "Lightbulb", "Volume2", "Tv"
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSolutionRelatedLinkSchema = createInsertSchema(solutionRelatedLinks).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSolutionRelatedLink = z.infer<typeof insertSolutionRelatedLinkSchema>;
+export type SolutionRelatedLink = typeof solutionRelatedLinks.$inferSelect;
+
+// Relations for solution pages
+export const solutionPagesRelations = relations(solutionPages, ({ many }) => ({
+  problemPoints: many(solutionProblemPoints),
+  features: many(solutionFeatures),
+  brands: many(solutionBrands),
+  caseStudies: many(solutionCaseStudies),
+  lifestyleImages: many(solutionLifestyleImages),
+  specifications: many(solutionSpecifications),
+  relatedLinks: many(solutionRelatedLinks),
+}));
+
+export const solutionProblemPointsRelations = relations(solutionProblemPoints, ({ one }) => ({
+  solutionPage: one(solutionPages, {
+    fields: [solutionProblemPoints.solutionPageId],
+    references: [solutionPages.id],
+  }),
+}));
+
+export const solutionFeaturesRelations = relations(solutionFeatures, ({ one }) => ({
+  solutionPage: one(solutionPages, {
+    fields: [solutionFeatures.solutionPageId],
+    references: [solutionPages.id],
+  }),
+}));
+
+export const solutionBrandsRelations = relations(solutionBrands, ({ one }) => ({
+  solutionPage: one(solutionPages, {
+    fields: [solutionBrands.solutionPageId],
+    references: [solutionPages.id],
+  }),
+}));
+
+export const solutionCaseStudiesRelations = relations(solutionCaseStudies, ({ one }) => ({
+  solutionPage: one(solutionPages, {
+    fields: [solutionCaseStudies.solutionPageId],
+    references: [solutionPages.id],
+  }),
+}));
+
+export const solutionLifestyleImagesRelations = relations(solutionLifestyleImages, ({ one }) => ({
+  solutionPage: one(solutionPages, {
+    fields: [solutionLifestyleImages.solutionPageId],
+    references: [solutionPages.id],
+  }),
+}));
+
+export const solutionSpecificationsRelations = relations(solutionSpecifications, ({ one }) => ({
+  solutionPage: one(solutionPages, {
+    fields: [solutionSpecifications.solutionPageId],
+    references: [solutionPages.id],
+  }),
+}));
+
+export const solutionRelatedLinksRelations = relations(solutionRelatedLinks, ({ one }) => ({
+  solutionPage: one(solutionPages, {
+    fields: [solutionRelatedLinks.solutionPageId],
+    references: [solutionPages.id],
+  }),
+}));
