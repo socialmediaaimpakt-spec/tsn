@@ -1,5 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Calendar, Building, Users, Star, Award, Globe, Zap, Shield } from "lucide-react";
+import { motion, useInView } from "framer-motion";
+import { useRef } from "react";
+import { Card } from "@/components/ui/card";
 import type { Stat } from "@shared/schema";
 
 const iconMap: Record<string, any> = {
@@ -21,6 +24,9 @@ const defaultStats = [
 ];
 
 export default function StatsSection() {
+  const containerRef = useRef(null);
+  const isInView = useInView(containerRef, { once: true, margin: "-100px" });
+  
   const { data: cmsStats = [] } = useQuery<Stat[]>({
     queryKey: ["/api/cms/stats", { active: true }],
   });
@@ -28,53 +34,76 @@ export default function StatsSection() {
   const stats = cmsStats && cmsStats.length > 0 ? cmsStats : defaultStats;
 
   return (
-    <section className="py-20 px-6 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent pointer-events-none" />
+    <section className="py-32 px-6 relative overflow-hidden" ref={containerRef}>
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-gold/[0.02] to-transparent pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-24 bg-gradient-to-b from-transparent via-gold/20 to-transparent" />
       
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-light mb-4">
-            <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-blue-600 bg-clip-text text-transparent">
-              Trusted Excellence
-            </span>
+      <div className="max-w-6xl mx-auto relative z-10">
+        <motion.div 
+          className="text-center mb-20"
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6 }}
+        >
+          <div className="inline-flex items-center gap-3 mb-6">
+            <div className="h-px w-8 bg-gradient-to-r from-transparent to-gold/50" />
+            <span className="text-gold text-xs tracking-[0.3em] uppercase font-light">Legacy of Excellence</span>
+            <div className="h-px w-8 bg-gradient-to-l from-transparent to-gold/50" />
+          </div>
+          
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-light mb-4 tracking-tight">
+            Two Decades of{" "}
+            <span className="text-gradient-gold">Trusted Excellence</span>
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto font-light">
-            Two decades of transforming luxury living through intelligent integration
+          
+          <p className="text-muted-foreground max-w-xl mx-auto font-light text-base">
+            Transforming luxury living through intelligent integration since 2005
           </p>
-        </div>
+        </motion.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
           {stats.map((stat, index) => {
             const IconComponent = iconMap[stat.icon || "Star"] || Star;
             
             return (
-              <div
+              <motion.div
                 key={stat.id || index}
-                className="glass-heavy border border-primary/20 rounded-2xl p-6 md:p-8 text-center relative overflow-hidden group hover-elevate"
-                data-testid={`stat-card-${index}`}
+                initial={{ opacity: 0, y: 30 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.6, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-                
-                <div className="relative z-10">
-                  <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br from-primary/20 to-cyan-500/20 flex items-center justify-center">
-                    <IconComponent className="w-6 h-6 text-cyan-400" />
+                <Card
+                  className="liquid-glass text-center p-6 lg:p-8"
+                  data-testid={`stat-card-${index}`}
+                >
+                  <div className="w-12 h-12 mx-auto mb-5 rounded-xl bg-gradient-to-br from-gold/15 to-gold/5 border border-gold/20 flex items-center justify-center">
+                    <IconComponent className="w-5 h-5 text-gold" />
                   </div>
                   
-                  <div className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-blue-600 bg-clip-text text-transparent mb-2" data-testid={`stat-value-${index}`}>
+                  <div 
+                    className="text-4xl lg:text-5xl font-light text-gradient-gold mb-3 tracking-tight" 
+                    data-testid={`stat-value-${index}`}
+                  >
                     {stat.value}
                   </div>
                   
-                  <div className="text-sm md:text-base font-medium text-foreground mb-1" data-testid={`stat-label-${index}`}>
+                  <div 
+                    className="text-sm font-medium text-foreground mb-1 tracking-wide" 
+                    data-testid={`stat-label-${index}`}
+                  >
                     {stat.label}
                   </div>
                   
                   {stat.description && (
-                    <div className="text-xs md:text-sm text-muted-foreground font-light" data-testid={`stat-description-${index}`}>
+                    <div 
+                      className="text-xs text-muted-foreground/70 font-light" 
+                      data-testid={`stat-description-${index}`}
+                    >
                       {stat.description}
                     </div>
                   )}
-                </div>
-              </div>
+                </Card>
+              </motion.div>
             );
           })}
         </div>

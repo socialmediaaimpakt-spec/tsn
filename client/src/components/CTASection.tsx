@@ -1,41 +1,91 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import { Link } from "wouter";
+import { motion, useInView } from "framer-motion";
+import { useRef } from "react";
+import { Card } from "@/components/ui/card";
 
 export default function CTASection() {
+  const containerRef = useRef(null);
+  const isInView = useInView(containerRef, { once: true, margin: "-100px" });
+
   return (
-    <section className="py-24 px-6">
-      <div className="max-w-4xl mx-auto">
-        <div className="backdrop-blur-2xl bg-gradient-to-br from-primary/30 to-purple-500/30 border border-white/20 rounded-3xl p-12 md:p-16 text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
-          
-          <div className="relative z-10">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-blue-500 to-blue-600 bg-clip-text text-transparent" data-testid="text-cta-title">
-              Ready to Experience True Intelligence?
-            </h2>
-            <p className="text-lg md:text-xl text-foreground/70 mb-10 max-w-2xl mx-auto" data-testid="text-cta-description">
+    <section className="py-32 px-6 relative" ref={containerRef}>
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-24 bg-gradient-to-b from-transparent via-gold/20 to-transparent" />
+      
+      <div className="max-w-5xl mx-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <Card className="liquid-glass p-12 md:p-20 text-center relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
+            
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.2 }}
+            >
+              <div className="inline-flex items-center gap-3 mb-8">
+                <div className="h-px w-8 bg-gradient-to-r from-transparent to-gold/50" />
+                <span className="text-gold text-xs tracking-[0.3em] uppercase font-light">Begin Your Journey</span>
+                <div className="h-px w-8 bg-gradient-to-l from-transparent to-gold/50" />
+              </div>
+            </motion.div>
+            
+            <motion.h2 
+              className="text-3xl md:text-4xl lg:text-5xl font-light mb-6 tracking-tight leading-[1.2]"
+              data-testid="text-cta-title"
+              initial={{ opacity: 0, y: 20 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.3 }}
+            >
+              Ready to Experience{" "}
+              <span className="text-gradient-gold">True Intelligence</span>?
+            </motion.h2>
+            
+            <motion.p 
+              className="text-base md:text-lg text-muted-foreground mb-12 max-w-2xl mx-auto font-light leading-relaxed" 
+              data-testid="text-cta-description"
+              initial={{ opacity: 0, y: 20 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.4 }}
+            >
               Join the elite homeowners experiencing the perfect harmony of luxury brands 
-              unified by AURA. Transform your home into an intelligent sanctuary.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <Button
-                size="lg"
-                className="backdrop-blur-lg bg-primary/90 border border-primary-border hover-elevate active-elevate-2 text-lg px-8"
-                data-testid="button-get-started-cta"
-              >
-                Schedule Your Consultation
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="backdrop-blur-lg bg-background/30 border-white/40 hover-elevate active-elevate-2 text-lg px-8"
-                data-testid="button-view-pricing"
-              >
-                Explore Portfolio
-              </Button>
-            </div>
-          </div>
-        </div>
+              unified by Architectural Intelligence. Transform your home into an intelligent sanctuary.
+            </motion.p>
+            
+            <motion.div 
+              className="flex flex-wrap items-center justify-center gap-4"
+              initial={{ opacity: 0, y: 20 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.5 }}
+            >
+              <Link href="/consultation">
+                <Button
+                  size="lg"
+                  className="bg-gold text-background border border-gold-light"
+                  data-testid="button-get-started-cta"
+                >
+                  Schedule Consultation
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Button>
+              </Link>
+              <Link href="/showcase">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="border-gold/40 text-gold"
+                  data-testid="button-view-pricing"
+                >
+                  Explore Portfolio
+                </Button>
+              </Link>
+            </motion.div>
+          </Card>
+        </motion.div>
       </div>
     </section>
   );

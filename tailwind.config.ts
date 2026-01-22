@@ -85,6 +85,13 @@ export default {
           busy: "rgb(239 68 68)",
           offline: "rgb(156 163 175)",
         },
+        gold: {
+          DEFAULT: "hsl(var(--gold) / <alpha-value>)",
+          light: "hsl(var(--gold-light) / <alpha-value>)",
+          dark: "hsl(var(--gold-dark) / <alpha-value>)",
+        },
+        champagne: "hsl(var(--champagne) / <alpha-value>)",
+        platinum: "hsl(var(--platinum) / <alpha-value>)",
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
