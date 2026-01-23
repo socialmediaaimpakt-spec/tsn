@@ -861,11 +861,16 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
-  // Solution page image upload endpoint
-  app.post("/api/upload-solution-image", upload.single('image'), async (req, res) => {
+  // Solution page image upload endpoint (admin only)
+  app.post("/api/upload-solution-image", requireAdmin, upload.single('image'), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No image provided" });
+      }
+      
+      // Validate image mimetype
+      if (!req.file.mimetype.startsWith('image/')) {
+        return res.status(400).json({ error: "Only image files are allowed" });
       }
 
       const solutionsDir = path.join(process.cwd(), "attached_assets", "website", "solutions");

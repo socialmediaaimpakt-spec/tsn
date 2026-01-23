@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, Link2, Image as ImageIcon, X, Loader2 } from "lucide-react";
+import { Upload, Link2, X, Loader2 } from "lucide-react";
 
 interface ImageUploadFieldProps {
   label: string;
@@ -44,6 +44,11 @@ export function ImageUploadField({
       return;
     }
 
+    if (file.size > 10 * 1024 * 1024) {
+      toast({ title: "File too large", description: "Please select an image under 10MB", variant: "destructive" });
+      return;
+    }
+
     setIsUploading(true);
     try {
       const formData = new FormData();
@@ -52,6 +57,7 @@ export function ImageUploadField({
       const response = await fetch("/api/upload-solution-image", {
         method: "POST",
         body: formData,
+        credentials: 'include',
       });
 
       if (!response.ok) {
@@ -89,7 +95,6 @@ export function ImageUploadField({
             size="sm"
             variant={mode === "upload" ? "default" : "ghost"}
             onClick={() => setMode("upload")}
-            className="h-7 px-2"
           >
             <Upload className="w-3 h-3 mr-1" />
             Upload
@@ -99,7 +104,6 @@ export function ImageUploadField({
             size="sm"
             variant={mode === "url" ? "default" : "ghost"}
             onClick={() => setMode("url")}
-            className="h-7 px-2"
           >
             <Link2 className="w-3 h-3 mr-1" />
             URL
@@ -116,7 +120,7 @@ export function ImageUploadField({
         />
       ) : (
         <div 
-          className="border-2 border-dashed border-border rounded-lg p-4 text-center cursor-pointer hover:border-primary/50 transition-colors"
+          className="border-2 border-dashed border-border rounded-lg p-4 text-center cursor-pointer transition-colors hover-elevate"
           onClick={() => fileInputRef.current?.click()}
         >
           <input
@@ -162,7 +166,7 @@ export function ImageUploadField({
             type="button"
             size="icon"
             variant="destructive"
-            className="absolute top-2 right-2 h-8 w-8"
+            className="absolute top-2 right-2"
             onClick={(e) => { e.stopPropagation(); handleClear(); }}
             data-testid="button-clear-image"
           >
