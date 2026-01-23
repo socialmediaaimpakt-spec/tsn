@@ -59,22 +59,22 @@ function ProblemSection({ problemTitle, problemDescription, problemPoints }: {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <section ref={ref} className="py-32 px-6">
+    <section ref={ref} className="py-16 md:py-24 px-6">
       <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-16 items-center">
+        <div className="grid md:grid-cols-2 gap-12 items-center">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="h-px w-12 bg-gradient-to-r from-primary to-transparent mb-6" />
-            <p className="text-xs text-primary mb-4 uppercase tracking-[0.3em] font-light">
+            <div className="h-px w-12 bg-gradient-to-r from-primary to-transparent mb-4" />
+            <p className="text-xs text-primary mb-3 uppercase tracking-[0.3em] font-light">
               The Challenge
             </p>
-            <h2 className="text-4xl md:text-5xl font-light text-foreground tracking-tight mb-6" data-testid="text-problem-title">
+            <h2 className="text-3xl md:text-4xl font-light text-foreground tracking-tight mb-4" data-testid="text-problem-title">
               {problemTitle}
             </h2>
-            <p className="text-lg text-muted-foreground leading-relaxed font-light">
+            <p className="text-base text-muted-foreground leading-relaxed font-light">
               {problemDescription}
             </p>
           </motion.div>
@@ -337,8 +337,8 @@ export default function SolutionPageTemplate({
       <div className="relative z-10">
         <GlassNavbar />
         
-        {/* Hero Section with Parallax */}
-        <section ref={heroRef} className="relative h-[85vh] min-h-[600px] flex items-center justify-center overflow-hidden">
+        {/* Hero Section with Parallax - Compact design */}
+        <section ref={heroRef} className="relative h-[50vh] min-h-[350px] flex items-center justify-center overflow-hidden">
           <motion.div 
             className="absolute inset-0 bg-cover bg-center scale-110"
             style={{ 
@@ -346,19 +346,19 @@ export default function SolutionPageTemplate({
               y: heroY,
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background" />
           <motion.div 
-            className="relative z-10 text-center px-6 max-w-4xl mx-auto"
+            className="relative z-10 text-center px-6 max-w-4xl mx-auto pt-16"
             style={{ opacity: heroOpacity }}
           >
             <Link href="/#solutions">
-              <Button variant="outline" size="sm" className="mb-8 backdrop-blur-sm bg-white/5" data-testid="button-back-solutions">
+              <Button variant="outline" size="sm" className="mb-6 backdrop-blur-sm bg-white/5" data-testid="button-back-solutions">
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back to Solutions
               </Button>
             </Link>
             <motion.p 
-              className="text-xs text-gold mb-4 uppercase tracking-[0.3em] font-light"
+              className="text-xs text-gold mb-3 uppercase tracking-[0.3em] font-light"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
@@ -366,7 +366,7 @@ export default function SolutionPageTemplate({
               {subtitle}
             </motion.p>
             <motion.h1 
-              className="text-5xl md:text-7xl lg:text-8xl font-light text-white tracking-tight mb-8"
+              className="text-4xl md:text-6xl lg:text-7xl font-light text-white tracking-tight mb-6"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
@@ -388,22 +388,6 @@ export default function SolutionPageTemplate({
                 Book a Consultation
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
-            </motion.div>
-          </motion.div>
-          
-          {/* Scroll indicator */}
-          <motion.div 
-            className="absolute bottom-8 left-1/2 -translate-x-1/2"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1 }}
-          >
-            <motion.div 
-              className="w-6 h-10 rounded-full border-2 border-white/30 flex items-start justify-center p-2"
-              animate={{ y: [0, 8, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-            >
-              <div className="w-1 h-2 bg-white/50 rounded-full" />
             </motion.div>
           </motion.div>
         </section>
