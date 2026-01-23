@@ -461,6 +461,36 @@ function SolutionPageEditor({
         </Button>
       </div>
 
+      {/* Hero Image Preview */}
+      <Card className="overflow-hidden">
+        <div className="relative aspect-[3/1] bg-muted">
+          {page.heroImage ? (
+            <img 
+              src={page.heroImage} 
+              alt="Hero preview" 
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full text-muted-foreground">
+              <ImageIcon className="w-8 h-8 mr-2" />
+              No hero image set
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-transparent to-background/80" />
+          <div className="absolute bottom-4 right-4">
+            <Button size="sm" variant="secondary" onClick={onEditPage} data-testid="button-edit-hero">
+              <Edit className="w-4 h-4 mr-2" />
+              Edit Hero Image
+            </Button>
+          </div>
+          <div className="absolute bottom-4 left-4">
+            <p className="text-xs text-muted-foreground bg-background/80 px-2 py-1 rounded">
+              Hero Image (edit via Page Settings → Hero tab)
+            </p>
+          </div>
+        </div>
+      </Card>
+
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>
         <TabsList>
           <TabsTrigger value="features" data-testid="tab-features">
