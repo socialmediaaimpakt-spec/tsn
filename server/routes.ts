@@ -861,6 +861,43 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
 
+  // Solution page image upload endpoint
+  app.post("/api/upload-solution-image", upload.single('image'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No image provided" });
+      }
+
+      const solutionsDir = path.join(process.cwd(), "attached_assets", "website", "solutions");
+      
+      // Ensure directory exists
+      await fs.promises.mkdir(solutionsDir, { recursive: true });
+
+      // Generate unique filename with timestamp
+      const timestamp = Date.now();
+      const ext = path.extname(req.file.originalname);
+      const basename = path.basename(req.file.originalname, ext).replace(/[^a-zA-Z0-9-_]/g, '_');
+      const filename = `${basename}_${timestamp}${ext}`;
+      const filepath = path.join(solutionsDir, filename);
+
+      // Save file
+      await fs.promises.writeFile(filepath, req.file.buffer);
+
+      const imageUrl = `/attached_assets/website/solutions/${filename}`;
+
+      res.json({ 
+        success: true,
+        url: imageUrl,
+        filename: filename
+      });
+    } catch (error: any) {
+      console.error("Solution image upload error:", error);
+      res.status(500).json({ 
+        error: error.message || "Image upload failed"
+      });
+    }
+  });
+
   // Background removal endpoint - now saves directly to file
   app.post("/api/remove-background", async (req, res) => {
     try {
