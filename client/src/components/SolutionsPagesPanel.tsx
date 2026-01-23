@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, FileText, Image as ImageIcon, Star, Layers, Building2, BookOpen, Settings, Save, ChevronLeft, AlertCircle } from "lucide-react";
+import { ImageUploadField } from "@/components/ImageUploadField";
 
 export default function SolutionsPagesPanel() {
   const { toast } = useToast();
@@ -303,21 +304,15 @@ export default function SolutionsPagesPanel() {
             </TabsContent>
             
             <TabsContent value="hero" className="space-y-4 mt-4">
-              <div>
-                <Label>Hero Image URL *</Label>
-                <Input
-                  value={pageFormData.heroImage}
-                  onChange={(e) => setPageFormData({ ...pageFormData, heroImage: e.target.value })}
-                  placeholder="/attached_assets/website/..."
-                  data-testid="input-hero-image"
-                />
-                <p className="text-xs text-muted-foreground mt-1">Path to hero background image</p>
-              </div>
-              {pageFormData.heroImage && (
-                <div className="aspect-video relative bg-muted rounded-lg overflow-hidden">
-                  <img src={pageFormData.heroImage} alt="Hero preview" className="w-full h-full object-cover" />
-                </div>
-              )}
+              <ImageUploadField
+                label="Hero Image"
+                value={pageFormData.heroImage}
+                onChange={(url) => setPageFormData({ ...pageFormData, heroImage: url })}
+                placeholder="Enter URL or upload image"
+                helpText="Large background image for page hero section (recommended: 1920x1080)"
+                aspectRatio="video"
+                required
+              />
             </TabsContent>
             
             <TabsContent value="sections" className="space-y-4 mt-4">
@@ -781,7 +776,14 @@ function BrandsSection({ pageId, brands, isLoading }: { pageId: string; brands: 
           <div className="space-y-4">
             <div><Label>Brand Name *</Label><Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="e.g., Lutron" data-testid="input-brand-name" /></div>
             <div><Label>Description *</Label><Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Brand description" data-testid="input-brand-desc" /></div>
-            <div><Label>Logo URL</Label><Input value={formData.logoUrl} onChange={(e) => setFormData({ ...formData, logoUrl: e.target.value })} placeholder="/attached_assets/..." data-testid="input-brand-logo" /></div>
+            <ImageUploadField
+              label="Brand Logo"
+              value={formData.logoUrl}
+              onChange={(url) => setFormData({ ...formData, logoUrl: url })}
+              placeholder="Upload brand logo"
+              helpText="Transparent PNG recommended"
+              aspectRatio="square"
+            />
             <div><Label>Sort Order</Label><Input type="number" value={formData.sortOrder} onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) || 0 })} data-testid="input-brand-sort" /></div>
           </div>
           <DialogFooter>
@@ -1034,7 +1036,14 @@ function CaseStudiesSection({ pageId, studies, isLoading }: { pageId: string; st
             <div><Label>Title *</Label><Input value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} placeholder="Project title" data-testid="input-case-title" /></div>
             <div><Label>Location *</Label><Input value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} placeholder="e.g., Mumbai, India" data-testid="input-case-location" /></div>
             <div><Label>Description *</Label><Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Project description" data-testid="input-case-desc" /></div>
-            <div><Label>Image URL</Label><Input value={formData.imageUrl} onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })} placeholder="/attached_assets/..." data-testid="input-case-image" /></div>
+            <ImageUploadField
+              label="Project Image"
+              value={formData.imageUrl}
+              onChange={(url) => setFormData({ ...formData, imageUrl: url })}
+              placeholder="Upload project image"
+              helpText="Featured image for case study (recommended: 1280x720)"
+              aspectRatio="video"
+            />
             <div><Label>Sort Order</Label><Input type="number" value={formData.sortOrder} onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) || 0 })} data-testid="input-case-sort" /></div>
           </div>
           <DialogFooter>
@@ -1156,7 +1165,15 @@ function LifestyleImagesSection({ pageId, images, isLoading }: { pageId: string;
             <DialogTitle>{editing ? "Edit Image" : "Add Image"}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div><Label>Image URL *</Label><Input value={formData.imageUrl} onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })} placeholder="/attached_assets/..." data-testid="input-image-url" /></div>
+            <ImageUploadField
+              label="Lifestyle Image"
+              value={formData.imageUrl}
+              onChange={(url) => setFormData({ ...formData, imageUrl: url })}
+              placeholder="Upload lifestyle image"
+              helpText="Full-width lifestyle image for page breaks (recommended: 1920x1080)"
+              aspectRatio="video"
+              required
+            />
             <div><Label>Caption</Label><Input value={formData.caption} onChange={(e) => setFormData({ ...formData, caption: e.target.value })} placeholder="Optional caption" data-testid="input-image-caption" /></div>
             <div><Label>Sort Order</Label><Input type="number" value={formData.sortOrder} onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) || 0 })} data-testid="input-image-sort" /></div>
           </div>
