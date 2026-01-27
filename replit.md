@@ -40,6 +40,14 @@ The design emphasizes a futuristic, crypto-tech aesthetic with a color scheme do
 - **Moodboard Lead Capture System**: Complete lead qualification capturing designer/architect firms and homeowner prospects. Designer submissions include client/project details for firm CRM tracking. Homeowner submissions include property qualification fields. All data saved to PostgreSQL for AURA backend processing (PDF generation, email delivery, CRM integration with deduplication).
 - **Luxury Product Detail Page**: Basalte-inspired detail pages at `/product/:id` with large hero images, horizontal finish selectors below the image, and smart finish display (images when available, text-only buttons as fallback). Fixed moodboard item structure ensures correct image display for all selected finishes.
 - **Sectional Moodboard Organization (Phase 1)**: Products automatically grouped by category (Lighting Control, Audio Systems, Home Theater, etc.) with professional section headers and gradient dividers. Applied to both main moodboard view and preview/PDF modal. Foundation for Phase 2 (magazine-style presentation mode) and Phase 3 (PDF enhancements).
+- **Room-Based Moodboard Organization**: Products can be assigned to specific rooms (Living Room, Master Bedroom, Kitchen, Home Theater, etc.) when added to the moodboard. Features include:
+  - Room selector UI with ability to create custom rooms
+  - Toggle between "By Room" and "By Category" view modes in moodboard interface
+  - Default room list includes common residential spaces (Living Room, Master Bedroom, Kitchen, Home Theater, Outdoor, Guest Suite)
+  - Products automatically assigned to the currently selected room when added from product detail page
+  - Room data stored in localStorage alongside moodboard items
+  - **Standard PDF Template**: Full room-based organization with room headers, category sub-sections, lifestyle pages, and manufacturer links within each room section
+  - **Magazine PDF Template**: Uses category-based organization for cohesive product grouping (each category gets a dedicated page spread with consistent layout)
 - **Automated Email Delivery**: Upon moodboard submission, the system automatically generates a personalized magazine-style PDF (with client/project details, products by category, spec sheet links, and grouped manufacturer links) and sends it via Resend email service. Emails include customizable reply-to address (`TRESCENT_REPLY_TO_EMAIL` env var) for direct prospect communication.
 - **Interactive Flipbook Viewer with Heyzine Integration**: Professional magazine-style flipbook viewer at `/view/:token` with smooth page-turning animations. The system uses Heyzine API for professional flipbook hosting with automatic fallback to local PDF viewer. Key features:
   - **Heyzine Professional Flipbooks**: PDFs automatically converted to hosted Heyzine flipbooks with smooth animations

@@ -33,11 +33,24 @@ import { Search, Plus, Trash2, Save, Share2, Sparkles, X, Download, Building2, H
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 
-// MoodboardItem type for tracking selected finishes
+// MoodboardItem type for tracking selected finishes and room assignments
 interface MoodboardItem extends Product {
   selectedImageIndex: number;
   moodboardItemId: string; // Unique ID for this specific selection
+  room?: string; // Room this product is assigned to
 }
+
+// Default rooms for typical smart home projects
+const defaultRooms = [
+  "Living Room",
+  "Master Bedroom",
+  "Kitchen",
+  "Home Theater",
+  "Dining Room",
+  "Study/Office",
+  "Guest Bedroom",
+  "Outdoor/Patio",
+];
 
 // Product categories
 const productCategories = [
@@ -68,6 +81,16 @@ export default function Moodboard() {
   const [userEmail, setUserEmail] = useState("");
   const [userName, setUserName] = useState("");
   const [userType, setUserType] = useState<"designer" | "homeowner" | "">("");
+  
+  // Room management state
+  const [rooms, setRooms] = useState<string[]>(() => {
+    const savedRooms = localStorage.getItem("moodboard-rooms");
+    return savedRooms ? JSON.parse(savedRooms) : [...defaultRooms];
+  });
+  const [currentRoom, setCurrentRoom] = useState<string>("Living Room");
+  const [showRoomDialog, setShowRoomDialog] = useState(false);
+  const [newRoomName, setNewRoomName] = useState("");
+  const [viewMode, setViewMode] = useState<"byRoom" | "byCategory">("byRoom");
   
   // Scroll to top when step changes
   useEffect(() => {
@@ -117,6 +140,11 @@ export default function Moodboard() {
   useEffect(() => {
     localStorage.setItem("moodboard", JSON.stringify(moodboardItems));
   }, [moodboardItems]);
+
+  // Save rooms to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem("moodboard-rooms", JSON.stringify(rooms));
+  }, [rooms]);
 
   // Fetch products from database
   const { data: products = [], isLoading } = useQuery<ProductWithVariants[]>({
@@ -269,15 +297,78 @@ export default function Moodboard() {
       ...product,
       images: productImages, // Use computed images array
       selectedImageIndex: imageIndex,
-      moodboardItemId
+      moodboardItemId,
+      room: currentRoom, // Assign to currently selected room
     };
     
     setMoodboardItems([...moodboardItems, newItem]);
+    toast({
+      title: `Added to ${currentRoom}`,
+      description: `${product.name} added to your moodboard`,
+    });
   };
 
   const removeFromMoodboard = (moodboardItemId: string) => {
     setMoodboardItems(moodboardItems.filter(item => item.moodboardItemId !== moodboardItemId));
   };
+
+  // Room management functions
+  const addRoom = () => {
+    const trimmedName = newRoomName.trim();
+    if (trimmedName && !rooms.includes(trimmedName)) {
+      setRooms([...rooms, trimmedName]);
+      setCurrentRoom(trimmedName);
+      setNewRoomName("");
+      setShowRoomDialog(false);
+      toast({
+        title: "Room Added",
+        description: `${trimmedName} has been added to your project`,
+      });
+    }
+  };
+
+  const deleteRoom = (roomName: string) => {
+    // Check if room has items
+    const roomItems = moodboardItems.filter(item => item.room === roomName);
+    if (roomItems.length > 0) {
+      toast({
+        title: "Cannot Delete Room",
+        description: "Please remove all products from this room first",
+        variant: "destructive",
+      });
+      return;
+    }
+    setRooms(rooms.filter(r => r !== roomName));
+    if (currentRoom === roomName) {
+      setCurrentRoom(rooms[0] || "Living Room");
+    }
+  };
+
+  const updateItemRoom = (moodboardItemId: string, newRoom: string) => {
+    setMoodboardItems(items => 
+      items.map(item => 
+        item.moodboardItemId === moodboardItemId 
+          ? { ...item, room: newRoom }
+          : item
+      )
+    );
+  };
+
+  // Group items by room
+  const itemsByRoom = moodboardItems.reduce((acc, item) => {
+    const room = item.room || "Unassigned";
+    if (!acc[room]) {
+      acc[room] = [];
+    }
+    acc[room].push(item);
+    return acc;
+  }, {} as Record<string, MoodboardItem[]>);
+
+  // Get rooms that have items (for display)
+  const roomsWithItems = rooms.filter(room => (itemsByRoom[room]?.length || 0) > 0);
+  if (itemsByRoom["Unassigned"]?.length) {
+    roomsWithItems.push("Unassigned");
+  }
 
   const handleSave = () => {
     setShowSaveDialog(true);
@@ -363,7 +454,7 @@ export default function Moodboard() {
           </div>
         </section>
 
-        {/* Moodboard Section - Compact */}
+        {/* Moodboard Section - Organized by Room */}
         {moodboardItems.length > 0 && (
           <section className="pb-8 px-6">
             <div className="max-w-7xl mx-auto">
@@ -371,9 +462,30 @@ export default function Moodboard() {
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h2 className="text-xl font-light text-foreground">Your Moodboard</h2>
-                    <p className="text-xs text-muted-foreground">{moodboardItems.length} items selected</p>
+                    <p className="text-xs text-muted-foreground">
+                      {moodboardItems.length} items across {roomsWithItems.length} room{roomsWithItems.length !== 1 ? 's' : ''}
+                    </p>
                   </div>
                   <div className="flex gap-2">
+                    <div className="flex items-center gap-2 mr-2">
+                      <Button 
+                        variant={viewMode === "byRoom" ? "default" : "outline"} 
+                        size="sm" 
+                        onClick={() => setViewMode("byRoom")}
+                        data-testid="button-view-by-room"
+                      >
+                        <Home className="w-3 h-3 mr-1" />
+                        By Room
+                      </Button>
+                      <Button 
+                        variant={viewMode === "byCategory" ? "default" : "outline"} 
+                        size="sm" 
+                        onClick={() => setViewMode("byCategory")}
+                        data-testid="button-view-by-category"
+                      >
+                        By Category
+                      </Button>
+                    </div>
                     <Button variant="outline" size="sm" onClick={() => setShowPreview(true)} data-testid="button-preview-moodboard">
                       <Eye className="w-3 h-3 mr-1" />
                       Preview
@@ -390,48 +502,92 @@ export default function Moodboard() {
                 </div>
                 
                 <div className="space-y-6">
-                  {Object.entries(moodboardItems.reduce((acc, item) => {
-                    if (!acc[item.category]) {
-                      acc[item.category] = [];
-                    }
-                    acc[item.category].push(item);
-                    return acc;
-                  }, {} as Record<string, typeof moodboardItems>))
-                    .sort(([a], [b]) => a.localeCompare(b))
-                    .map(([category, items]) => (
-                    <div key={category}>
-                      <div className="mb-3">
-                        <h3 className="text-sm font-light text-foreground/80 uppercase tracking-wide">{category}</h3>
-                        <div className="h-px bg-gradient-to-r from-primary/30 to-transparent mt-1"></div>
-                      </div>
-                      <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
-                        {items.map((item) => (
-                          <div key={item.moodboardItemId} className="relative group">
-                            <Card className="overflow-hidden border-primary/20 hover-elevate transition-all">
-                              <CardContent className="p-0">
-                                <div className="relative h-24 bg-background/30">
-                                  <img src={item.images[item.selectedImageIndex]} alt={item.name} className="w-full h-full object-contain p-2" />
-                                  <button
-                                    onClick={() => removeFromMoodboard(item.moodboardItemId)}
-                                    className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                                    data-testid={`button-remove-${item.moodboardItemId}`}
-                                  >
-                                    <X className="w-3 h-3 text-white" />
-                                  </button>
-                                </div>
-                                <div className="p-2">
-                                  <p className="text-xs font-light text-foreground line-clamp-1">{item.name}</p>
-                                  {item.images.length > 1 && (
-                                    <p className="text-xs text-muted-foreground">Finish {item.selectedImageIndex + 1}/{item.images.length}</p>
-                                  )}
-                                </div>
-                              </CardContent>
-                            </Card>
+                  {viewMode === "byRoom" ? (
+                    // View by Room
+                    roomsWithItems.map((room) => {
+                      const roomItems = itemsByRoom[room] || [];
+                      return (
+                        <div key={room}>
+                          <div className="mb-3 flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Home className="w-4 h-4 text-primary" />
+                              <h3 className="text-sm font-medium text-foreground">{room}</h3>
+                              <Badge variant="outline" className="text-xs">{roomItems.length} items</Badge>
+                            </div>
                           </div>
-                        ))}
+                          <div className="h-px bg-gradient-to-r from-primary/30 to-transparent mb-3"></div>
+                          <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
+                            {roomItems.map((item) => (
+                              <div key={item.moodboardItemId} className="relative group">
+                                <Card className="overflow-hidden border-primary/20 hover-elevate transition-all">
+                                  <CardContent className="p-0">
+                                    <div className="relative h-24 bg-background/30">
+                                      <img src={item.images[item.selectedImageIndex]} alt={item.name} className="w-full h-full object-contain p-2" />
+                                      <button
+                                        onClick={() => removeFromMoodboard(item.moodboardItemId)}
+                                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                        data-testid={`button-remove-${item.moodboardItemId}`}
+                                      >
+                                        <X className="w-3 h-3 text-white" />
+                                      </button>
+                                    </div>
+                                    <div className="p-2">
+                                      <p className="text-xs font-light text-foreground line-clamp-1">{item.name}</p>
+                                      <p className="text-[10px] text-muted-foreground">{item.category}</p>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    // View by Category (original)
+                    Object.entries(moodboardItems.reduce((acc, item) => {
+                      if (!acc[item.category]) {
+                        acc[item.category] = [];
+                      }
+                      acc[item.category].push(item);
+                      return acc;
+                    }, {} as Record<string, typeof moodboardItems>))
+                      .sort(([a], [b]) => a.localeCompare(b))
+                      .map(([category, items]) => (
+                      <div key={category}>
+                        <div className="mb-3">
+                          <h3 className="text-sm font-light text-foreground/80 uppercase tracking-wide">{category}</h3>
+                          <div className="h-px bg-gradient-to-r from-primary/30 to-transparent mt-1"></div>
+                        </div>
+                        <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
+                          {items.map((item) => (
+                            <div key={item.moodboardItemId} className="relative group">
+                              <Card className="overflow-hidden border-primary/20 hover-elevate transition-all">
+                                <CardContent className="p-0">
+                                  <div className="relative h-24 bg-background/30">
+                                    <img src={item.images[item.selectedImageIndex]} alt={item.name} className="w-full h-full object-contain p-2" />
+                                    <button
+                                      onClick={() => removeFromMoodboard(item.moodboardItemId)}
+                                      className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                      data-testid={`button-remove-${item.moodboardItemId}`}
+                                    >
+                                      <X className="w-3 h-3 text-white" />
+                                    </button>
+                                  </div>
+                                  <div className="p-2">
+                                    <p className="text-xs font-light text-foreground line-clamp-1">{item.name}</p>
+                                    {item.images.length > 1 && (
+                                      <p className="text-xs text-muted-foreground">Finish {item.selectedImageIndex + 1}/{item.images.length}</p>
+                                    )}
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </div>
             </div>
@@ -463,6 +619,49 @@ export default function Moodboard() {
                     )}
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Room Selector - Choose which room to add products to */}
+        <section className="pb-4 px-6">
+          <div className="max-w-7xl mx-auto">
+            <div className="glass-premium rounded-2xl p-4 border border-primary/20">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Home className="w-4 h-4 text-primary" />
+                  <h3 className="text-sm font-medium text-foreground">Adding products to:</h3>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setShowRoomDialog(true)}
+                  data-testid="button-add-new-room"
+                >
+                  <Plus className="w-3 h-3 mr-1" />
+                  New Room
+                </Button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {rooms.map((room) => {
+                  const itemCount = itemsByRoom[room]?.length || 0;
+                  return (
+                    <Button
+                      key={room}
+                      variant={currentRoom === room ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setCurrentRoom(room)}
+                      className="rounded-full"
+                      data-testid={`button-room-${room.toLowerCase().replace(/\s+/g, "-")}`}
+                    >
+                      {room}
+                      {itemCount > 0 && (
+                        <Badge variant="secondary" className="ml-2 text-xs">{itemCount}</Badge>
+                      )}
+                    </Button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -1115,6 +1314,41 @@ export default function Moodboard() {
                   </div>
                 </>
               )}
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Add New Room Dialog */}
+        <Dialog open={showRoomDialog} onOpenChange={setShowRoomDialog}>
+          <DialogContent className="glass-premium border-primary/20 max-w-md">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-light text-foreground">Add New Room</DialogTitle>
+              <DialogDescription className="text-muted-foreground">
+                Create a custom room for your smart home project
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="room-name" className="text-sm text-foreground">Room Name</Label>
+                <Input
+                  id="room-name"
+                  placeholder="e.g., Wine Cellar, Gym, Kids Room..."
+                  value={newRoomName}
+                  onChange={(e) => setNewRoomName(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && addRoom()}
+                  className="bg-background/50"
+                  data-testid="input-new-room-name"
+                />
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setShowRoomDialog(false)} data-testid="button-cancel-room">
+                  Cancel
+                </Button>
+                <Button onClick={addRoom} disabled={!newRoomName.trim()} data-testid="button-confirm-room">
+                  <Plus className="w-4 h-4 mr-1" />
+                  Add Room
+                </Button>
+              </div>
             </div>
           </DialogContent>
         </Dialog>

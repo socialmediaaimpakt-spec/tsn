@@ -73,6 +73,18 @@ export default function ProductDetail() {
     ? product.variants[selectedFinishIndex]
     : null;
 
+  // Get current room from URL params or localStorage
+  const getCurrentRoom = () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomFromUrl = urlParams.get('room');
+    if (roomFromUrl) return roomFromUrl;
+    
+    // Check localStorage for last selected room
+    const savedRooms = localStorage.getItem("moodboard-rooms");
+    const rooms = savedRooms ? JSON.parse(savedRooms) : ["Living Room"];
+    return rooms[0] || "Living Room";
+  };
+
   const handleAddToMoodboard = () => {
     setIsAdding(true);
     
@@ -86,12 +98,16 @@ export default function ProductDetail() {
     // Get the flattened images array (same way gallery does it)
     const productImages = getProductImages(product);
     
+    // Get the current room
+    const currentRoom = getCurrentRoom();
+    
     // Create moodboard item with correct structure matching gallery expectations
     const moodboardItem = {
       ...product,
       images: productImages, // Must use flattened variant images array
       selectedImageIndex: selectedFinishIndex,
       moodboardItemId, // Required for list keys and removal
+      room: currentRoom, // Assign to current room
     };
 
     // Add to moodboard
@@ -99,7 +115,7 @@ export default function ProductDetail() {
     localStorage.setItem("moodboard", JSON.stringify(moodboardItems));
 
     toast({
-      title: "Added to Moodboard",
+      title: `Added to ${currentRoom}`,
       description: selectedFinish 
         ? `${product.name} (${selectedFinish.finishName}) has been added to your moodboard`
         : `${product.name} has been added to your moodboard`,

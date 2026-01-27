@@ -471,6 +471,7 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
 interface ProductWithDataUri extends Product {
   imageDataUri: string;
   lifestyleImageDataUris?: string[];
+  room?: string; // Room assignment from moodboard
 }
 
 function generateMoodboardHTML(
@@ -479,8 +480,10 @@ function generateMoodboardHTML(
   userEmail?: string,
   clientName?: string,
   projectName?: string,
-  projectLocation?: string
+  projectLocation?: string,
+  viewMode: "byRoom" | "byCategory" = "byRoom"
 ): string {
+  // Group products by category
   const productsByCategory = products.reduce((acc, product) => {
     if (!acc[product.category]) {
       acc[product.category] = [];
@@ -490,6 +493,25 @@ function generateMoodboardHTML(
   }, {} as Record<string, ProductWithDataUri[]>);
 
   const categories = Object.keys(productsByCategory).sort();
+  
+  // Group products by room
+  const productsByRoom = products.reduce((acc, product) => {
+    const room = product.room || "Unassigned";
+    if (!acc[room]) {
+      acc[room] = [];
+    }
+    acc[room].push(product);
+    return acc;
+  }, {} as Record<string, ProductWithDataUri[]>);
+  
+  const rooms = Object.keys(productsByRoom).filter(r => r !== "Unassigned").sort();
+  if (productsByRoom["Unassigned"]?.length) {
+    rooms.push("Unassigned");
+  }
+  
+  // Determine if we should use room view (only if products have room assignments)
+  const hasRoomAssignments = products.some(p => p.room && p.room !== "Unassigned");
+  const useRoomView = viewMode === "byRoom" && hasRoomAssignments;
   const formatDate = () => {
     return new Date().toLocaleDateString('en-US', {
       month: 'long',
@@ -882,38 +904,139 @@ function generateMoodboardHTML(
             </div>
           </div>
           
-          ${categories.map(category => {
-            // Separate products with and without lifestyle images for proper rendering
-            const productsInCategory = productsByCategory[category];
-            
-            return `
-            <div class="category-section">
-              <h2 class="category-title">${category}</h2>
-              <div class="products-grid">
-                ${productsInCategory.map(product => {
-                  const productLink = product.manufacturerUrl || '#';
-                  return `
-                    <div class="product-card" style="position: relative;">
-                      <a href="${productLink}" target="_blank" style="display: block;">
-                        <img src="${product.imageDataUri}" alt="${product.name}" class="product-image" />
-                        <div class="product-brand">${product.brand}</div>
-                      </a>
-                      <div class="product-info">
-                        <div class="product-name">${product.name}</div>
-                        ${product.description ? `<div class="product-description">${product.description}</div>` : ''}
-                        <div class="product-tags">
-                          ${product.tags.slice(0, 4).map(tag => `<span class="product-tag">${tag}</span>`).join('')}
-                        </div>
-                        ${product.specSheetUrl ? `
-                          <a href="${product.specSheetUrl}" target="_blank" class="product-link" style="display: block; margin-top: 12px;">
-                            📄 Product Spec Sheet →
+          ${useRoomView ? (
+            // Room-based view
+            rooms.map(room => {
+              const roomProducts = productsByRoom[room];
+              // Group room products by category for organization
+              const roomProductsByCategory = roomProducts.reduce((acc, product) => {
+                if (!acc[product.category]) {
+                  acc[product.category] = [];
+                }
+                acc[product.category].push(product);
+                return acc;
+              }, {} as Record<string, ProductWithDataUri[]>);
+              const roomCategories = Object.keys(roomProductsByCategory).sort();
+              
+              return `
+              <div class="category-section" style="page-break-before: always;">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+                  <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, rgba(0, 200, 255, 0.2), rgba(100, 200, 255, 0.1)); display: flex; align-items: center; justify-content: center;">
+                    <span style="font-size: 18px; color: #00C8FF; font-weight: 500;">${room.charAt(0)}</span>
+                  </div>
+                  <div>
+                    <h2 class="category-title" style="margin-bottom: 0;">${room}</h2>
+                    <p style="font-size: 12px; color: #64748B; margin-top: 4px;">${roomProducts.length} product${roomProducts.length !== 1 ? 's' : ''} selected</p>
+                  </div>
+                </div>
+                ${roomCategories.map(category => `
+                  <div style="margin-bottom: 24px;">
+                    <h3 style="font-size: 14px; color: #94A3B8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; border-bottom: 1px solid rgba(0, 200, 255, 0.1); padding-bottom: 8px;">${category}</h3>
+                    <div class="products-grid">
+                      ${roomProductsByCategory[category].map(product => {
+                        const productLink = product.manufacturerUrl || '#';
+                        return `
+                          <div class="product-card" style="position: relative;">
+                            <a href="${productLink}" target="_blank" style="display: block;">
+                              <img src="${product.imageDataUri}" alt="${product.name}" class="product-image" />
+                              <div class="product-brand">${product.brand}</div>
+                            </a>
+                            <div class="product-info">
+                              <div class="product-name">${product.name}</div>
+                              ${product.description ? `<div class="product-description">${product.description}</div>` : ''}
+                              <div class="product-tags">
+                                ${product.tags.slice(0, 4).map(tag => `<span class="product-tag">${tag}</span>`).join('')}
+                              </div>
+                              ${product.specSheetUrl ? `
+                                <a href="${product.specSheetUrl}" target="_blank" class="product-link" style="display: block; margin-top: 12px;">
+                                  📄 Product Spec Sheet →
+                                </a>
+                              ` : ''}
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                    
+                    ${/* Lifestyle Images for this category */''}
+                    ${roomProductsByCategory[category].map(product => {
+                      if (product.imageType === 'close-up' && product.lifestyleImageDataUris && product.lifestyleImageDataUris.length > 0) {
+                        return product.lifestyleImageDataUris.map((lifestyleImg: string) => `
+                          <div class="lifestyle-page">
+                            <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" class="lifestyle-image" />
+                            <div class="lifestyle-caption">
+                              <div class="lifestyle-product-name">${product.name}</div>
+                              <div class="lifestyle-brand">${product.brand}</div>
+                            </div>
+                          </div>
+                        `).join('');
+                      }
+                      return '';
+                    }).join('')}
+                  </div>
+                `).join('')}
+                
+                ${/* Manufacturer Links for this room */''}
+                ${(() => {
+                  const manufacturerLinks = roomProducts
+                    .filter(p => p.manufacturerUrl && p.manufacturerUrl.trim() !== '')
+                    .reduce((acc, p) => {
+                      if (!acc.some(item => item.brand === p.brand)) {
+                        acc.push({ brand: p.brand, url: p.manufacturerUrl! });
+                      }
+                      return acc;
+                    }, [] as Array<{ brand: string; url: string }>);
+                  
+                  return manufacturerLinks.length > 0 ? `
+                    <div style="margin-top: 32px; padding: 20px; background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px;">
+                      <div style="font-size: 13px; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">Manufacturer Websites</div>
+                      <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                        ${manufacturerLinks.map(({ brand, url }) => `
+                          <a href="${url}" target="_blank" style="font-size: 13px; color: #00C8FF; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s;">
+                            ${brand} →
                           </a>
-                        ` : ''}
+                        `).join('')}
                       </div>
                     </div>
-                  `;
-                }).join('')}
+                  ` : '';
+                })()}
               </div>
+              `;
+            }).join('')
+          ) : (
+            // Category-based view (original)
+            categories.map(category => {
+              // Separate products with and without lifestyle images for proper rendering
+              const productsInCategory = productsByCategory[category];
+              
+              return `
+              <div class="category-section">
+                <h2 class="category-title">${category}</h2>
+                <div class="products-grid">
+                  ${productsInCategory.map(product => {
+                    const productLink = product.manufacturerUrl || '#';
+                    return `
+                      <div class="product-card" style="position: relative;">
+                        <a href="${productLink}" target="_blank" style="display: block;">
+                          <img src="${product.imageDataUri}" alt="${product.name}" class="product-image" />
+                          <div class="product-brand">${product.brand}</div>
+                        </a>
+                        <div class="product-info">
+                          <div class="product-name">${product.name}</div>
+                          ${product.description ? `<div class="product-description">${product.description}</div>` : ''}
+                          <div class="product-tags">
+                            ${product.tags.slice(0, 4).map(tag => `<span class="product-tag">${tag}</span>`).join('')}
+                          </div>
+                          ${product.specSheetUrl ? `
+                            <a href="${product.specSheetUrl}" target="_blank" class="product-link" style="display: block; margin-top: 12px;">
+                              📄 Product Spec Sheet →
+                            </a>
+                          ` : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
               
               ${productsInCategory.map(product => {
                 // Render lifestyle pages outside the grid for full-page layout
@@ -956,7 +1079,8 @@ function generateMoodboardHTML(
               })()}
             </div>
           `;
-          }).join('')}
+          }).join('')
+          )}
         </div>
         
         <div class="footer">

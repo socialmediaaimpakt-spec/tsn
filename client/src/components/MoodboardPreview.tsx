@@ -2,10 +2,11 @@ import { Badge } from "@/components/ui/badge";
 import type { Product } from "@shared/schema";
 import { resolveMoodboardLayout } from "@/lib/moodboardLayout";
 
-// MoodboardItem type for items with selected finishes
+// MoodboardItem type for items with selected finishes and room assignments
 interface MoodboardItem extends Product {
   selectedImageIndex?: number;
   moodboardItemId?: string;
+  room?: string;
 }
 
 interface MoodboardPreviewProps {
@@ -15,6 +16,7 @@ interface MoodboardPreviewProps {
   clientName?: string;
   projectName?: string;
   projectLocation?: string;
+  viewMode?: "byRoom" | "byCategory";
 }
 
 export default function MoodboardPreview({ 
@@ -23,7 +25,8 @@ export default function MoodboardPreview({
   userEmail, 
   clientName, 
   projectName, 
-  projectLocation 
+  projectLocation,
+  viewMode = "byRoom"
 }: MoodboardPreviewProps) {
   // Group products by category
   const productsByCategory = products.reduce((acc, product) => {
@@ -35,6 +38,21 @@ export default function MoodboardPreview({
   }, {} as Record<string, Product[]>);
 
   const categories = Object.keys(productsByCategory).sort();
+  
+  // Group products by room
+  const productsByRoom = products.reduce((acc, product) => {
+    const room = ('room' in product && product.room) ? product.room : "Unassigned";
+    if (!acc[room]) {
+      acc[room] = [];
+    }
+    acc[room].push(product);
+    return acc;
+  }, {} as Record<string, (Product | MoodboardItem)[]>);
+  
+  const rooms = Object.keys(productsByRoom).filter(r => r !== "Unassigned");
+  if (productsByRoom["Unassigned"]?.length) {
+    rooms.push("Unassigned");
+  }
   
   const formatDate = () => {
     return new Date().toLocaleDateString('en-US', { 
@@ -110,19 +128,94 @@ export default function MoodboardPreview({
           </div>
         </div>
 
-        {/* Product Sections by Category */}
+        {/* Product Sections - by Room or Category */}
         <div className="mb-8 space-y-12">
-          {categories.map((category) => {
-            const categoryProducts = productsByCategory[category];
-            const categoryLayout = resolveMoodboardLayout(categoryProducts);
-            
-            return (
-              <div key={category}>
-                {/* Category Header */}
-                <div className="mb-4">
-                  <h2 className="text-lg font-light text-foreground mb-1">{category}</h2>
-                  <div className="h-px bg-gradient-to-r from-primary/50 via-primary/20 to-transparent"></div>
+          {viewMode === "byRoom" ? (
+            // Render by Room
+            rooms.map((room) => {
+              const roomProducts = productsByRoom[room] || [];
+              const roomLayout = resolveMoodboardLayout(roomProducts as Product[]);
+              
+              return (
+                <div key={room}>
+                  {/* Room Header */}
+                  <div className="mb-4">
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
+                        <span className="text-[10px] text-primary font-medium">
+                          {room.charAt(0)}
+                        </span>
+                      </div>
+                      <h2 className="text-lg font-light text-foreground">{room}</h2>
+                      <span className="text-xs text-muted-foreground ml-2">
+                        ({roomProducts.length} item{roomProducts.length !== 1 ? 's' : ''})
+                      </span>
+                    </div>
+                    <div className="h-px bg-gradient-to-r from-primary/50 via-primary/20 to-transparent mt-2"></div>
+                  </div>
+                  
+                  {/* Room Products Grid */}
+                  <div className="grid grid-cols-3 gap-4 grid-flow-dense">
+                    {roomLayout.map(({ product, gridColumn, gridRow }) => {
+                      const itemKey = ('moodboardItemId' in product && product.moodboardItemId) ? product.moodboardItemId : product.id;
+                      return (
+                        <div 
+                          key={String(itemKey)}
+                          className="glass-premium rounded-xl overflow-hidden border border-primary/20 flex flex-col"
+                          style={{
+                            gridColumn,
+                            gridRow
+                          }}
+                        >
+                          <div className="relative flex-1 min-h-0 bg-background/10">
+                            <img 
+                              src={product.images['selectedImageIndex' in product && typeof product.selectedImageIndex === 'number' ? product.selectedImageIndex : 0]} 
+                              alt={product.name}
+                              className="w-full h-full object-contain p-3"
+                            />
+                            <div className="absolute top-2 right-2">
+                              <Badge className="bg-primary/90 backdrop-blur-sm border-primary/30 text-xs">
+                                {product.brand}
+                              </Badge>
+                            </div>
+                          </div>
+                          <div className="p-3 bg-background/40 backdrop-blur-sm border-t border-border/20 flex flex-col gap-2">
+                            <p className="text-xs font-light text-foreground line-clamp-1">{product.name}</p>
+                            <p className="text-[9px] text-muted-foreground">{product.category}</p>
+                            
+                            {/* Product Link (Spec Sheet) */}
+                            {product.specSheetUrl && (
+                              <a 
+                                href={product.specSheetUrl} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:text-primary/80 transition-colors underline decoration-primary/30 hover:decoration-primary/60"
+                              >
+                                <span>Product Details</span>
+                                <span>→</span>
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
+              );
+            })
+          ) : (
+            // Render by Category (original behavior)
+            categories.map((category) => {
+              const categoryProducts = productsByCategory[category];
+              const categoryLayout = resolveMoodboardLayout(categoryProducts);
+              
+              return (
+                <div key={category}>
+                  {/* Category Header */}
+                  <div className="mb-4">
+                    <h2 className="text-lg font-light text-foreground mb-1">{category}</h2>
+                    <div className="h-px bg-gradient-to-r from-primary/50 via-primary/20 to-transparent"></div>
+                  </div>
                 
                 {/* Category Products Grid */}
                 <div className="grid grid-cols-3 gap-4 grid-flow-dense">
@@ -261,7 +354,8 @@ export default function MoodboardPreview({
                 })()}
               </div>
             );
-          })}
+          })
+          )}
         </div>
 
         {/* Footer */}
