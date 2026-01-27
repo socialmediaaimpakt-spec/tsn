@@ -90,7 +90,7 @@ export default function TrescentLogo({ className = "w-8 h-8" }: { className?: st
         cy="60"
         r="27"
         fill="url(#innerShadow)"
-        opacity="0.8"
+        opacity="0.4"
       />
       
       {/* Vertical white line in center - with subtle shadow */}
