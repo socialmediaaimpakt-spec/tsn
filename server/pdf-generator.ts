@@ -1608,11 +1608,6 @@ function generateMagazineHTML(
             line-height: 1.6;
             max-width: 650px;
             font-weight: 300;
-            max-height: 48px;
-            overflow: hidden;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
           }
           
           .hero-feature {
@@ -1672,11 +1667,6 @@ function generateMagazineHTML(
             line-height: 1.6;
             margin-bottom: 16px;
             max-width: 700px;
-            max-height: 72px;
-            overflow: hidden;
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
           }
           
           .hero-links {
@@ -1756,11 +1746,6 @@ function generateMagazineHTML(
             color: #94A3B8;
             line-height: 1.6;
             margin-bottom: 16px;
-            max-height: 50px;
-            overflow: hidden;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
           }
           
           .grid-link {
