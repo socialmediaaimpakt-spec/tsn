@@ -22,6 +22,7 @@ export default function SolutionsPagesPanel() {
   const { toast } = useToast();
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
   const [pageDialogOpen, setPageDialogOpen] = useState(false);
+  const [pageDialogTab, setPageDialogTab] = useState<"basic" | "hero" | "sections" | "cta">("basic");
   const [editingPage, setEditingPage] = useState<SolutionPage | null>(null);
 
   const { data: pages = [], isLoading } = useQuery<SolutionPage[]>({
@@ -100,7 +101,7 @@ export default function SolutionsPagesPanel() {
     setEditingPage(null);
   };
 
-  const handleEditPage = (page: SolutionPage) => {
+  const handleEditPage = (page: SolutionPage, defaultTab: "basic" | "hero" | "sections" | "cta" = "basic") => {
     setEditingPage(page);
     setPageFormData({
       title: page.title,
@@ -116,6 +117,7 @@ export default function SolutionsPagesPanel() {
       sortOrder: page.sortOrder,
       active: page.active,
     });
+    setPageDialogTab(defaultTab);
     setPageDialogOpen(true);
   };
 
@@ -135,6 +137,7 @@ export default function SolutionsPagesPanel() {
         page={selectedPage} 
         onBack={() => setSelectedPageId(null)}
         onEditPage={() => handleEditPage(selectedPage)}
+        onEditHeroImage={() => handleEditPage(selectedPage, "hero")}
       />
     );
   }
@@ -243,7 +246,7 @@ export default function SolutionsPagesPanel() {
             <DialogDescription>Configure page settings and section content</DialogDescription>
           </DialogHeader>
           
-          <Tabs defaultValue="basic" className="w-full">
+          <Tabs value={pageDialogTab} onValueChange={(v) => setPageDialogTab(v as any)} className="w-full">
             <TabsList className="grid grid-cols-4 w-full">
               <TabsTrigger value="basic">Basic</TabsTrigger>
               <TabsTrigger value="hero">Hero</TabsTrigger>
@@ -403,11 +406,13 @@ export default function SolutionsPagesPanel() {
 function SolutionPageEditor({ 
   page, 
   onBack, 
-  onEditPage 
+  onEditPage,
+  onEditHeroImage
 }: { 
   page: SolutionPage; 
   onBack: () => void; 
   onEditPage: () => void;
+  onEditHeroImage: () => void;
 }) {
   const [activeTab, setActiveTab] = useState<"features" | "brands" | "problem" | "cases" | "images">("features");
   
@@ -473,7 +478,7 @@ function SolutionPageEditor({
           )}
           <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-transparent to-background/80" />
           <div className="absolute bottom-4 right-4">
-            <Button size="sm" variant="secondary" onClick={onEditPage} data-testid="button-edit-hero">
+            <Button size="sm" variant="secondary" onClick={onEditHeroImage} data-testid="button-edit-hero">
               <Edit className="w-4 h-4 mr-2" />
               Edit Hero Image
             </Button>
