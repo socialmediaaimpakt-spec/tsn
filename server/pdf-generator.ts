@@ -1611,27 +1611,25 @@ function generateMagazineHTML(
           }
           
           .hero-feature {
-            margin-bottom: 24px;
+            margin-bottom: 40px;
             page-break-inside: avoid;
-            flex-shrink: 0;
           }
           
           .hero-image-container {
             width: 100%;
-            max-height: 320px;
+            height: 420px;
             background: transparent;
             border-radius: 12px;
             overflow: hidden;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
             position: relative;
           }
           
           .hero-image {
             width: 100%;
             height: 100%;
-            max-height: 320px;
             object-fit: contain;
-            padding: 32px;
+            padding: 48px;
           }
           
           .brand-badge {
@@ -1702,18 +1700,16 @@ function generateMagazineHTML(
           
           .grid-image-container {
             width: 100%;
-            height: 180px;
+            height: 320px;
             background: transparent;
             position: relative;
-            overflow: hidden;
           }
           
           .grid-image {
             width: 100%;
             height: 100%;
-            max-height: 180px;
             object-fit: contain;
-            padding: 16px;
+            padding: 32px;
           }
           
           .grid-brand-badge {
@@ -1801,14 +1797,11 @@ function generateMagazineHTML(
             display: grid;
             grid-template-rows: auto 1fr auto;
             gap: 0;
-            max-height: calc(842px - 60px - 60px); /* Page height minus padding and footer */
-            overflow: hidden;
           }
           
           /* Zone 1: Header - fixed height at top */
           .zone-header {
             /* Fixed position header zone */
-            flex-shrink: 0;
           }
           
           /* Zone 2: Content - flexible, fills remaining space */
@@ -1816,15 +1809,13 @@ function generateMagazineHTML(
             display: flex;
             flex-direction: column;
             min-height: 0;
-            overflow: hidden;
           }
           
           /* Zone 3: Manufacturers - fixed height at bottom */
           .zone-manufacturers {
-            height: 80px;
-            flex-shrink: 0;
-            margin-top: auto;
-            padding-top: 12px;
+            height: 100px;
+            margin-top: 16px;
+            margin-bottom: 5px;
             display: flex;
             align-items: flex-end;
           }
@@ -1882,8 +1873,8 @@ function generateMagazineHTML(
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             align-items: center;
-            font-size: 11px;
-            color: #94A3B8;
+            font-size: 9px;
+            color: #64748B;
           }
           
           /* Lifestyle page - full bleed image */
@@ -2084,18 +2075,18 @@ function generateMagazineHTML(
                 return `
                 <div class="page">
                   <div class="page-content">
-                    <!-- ZONE 1: Header - Consistent with category pages -->
+                    <!-- ZONE 1: Header -->
                     <div class="zone-header">
                       <div class="category-opener">
-                        <h2 class="category-masthead">${category}</h2>
-                        <p class="category-dek"><strong>${product.name}</strong>${product.room && product.room !== 'Unassigned' ? ` • 📍 ${product.room}` : ''} — As installed in a luxury residence, showcasing seamless integration with sophisticated interior design.</p>
+                        <h2 class="category-masthead">${product.name}${product.room && product.room !== 'Unassigned' ? ` <span style="font-size: 16px; font-weight: 400;">• ${product.room}</span>` : ''}</h2>
+                        <p class="category-dek">As installed in a luxury residence, showcasing seamless integration with sophisticated interior design.</p>
                       </div>
                     </div>
                     
                     <!-- ZONE 2: Content - Flexible Image Area -->
                     <div class="zone-content">
-                      <div style="flex: 1; min-height: 0; background: rgba(15, 23, 42, 0.3); border-radius: 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center;">
-                        <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" style="max-width: 100%; max-height: 450px; object-fit: contain;" />
+                      <div style="flex: 1; background: rgba(15, 23, 42, 0.3); border-radius: 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center;">
+                        <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
                         <div class="brand-badge">${product.brand}</div>
                       </div>
                     </div>
@@ -2155,8 +2146,7 @@ function generateMagazineHTML(
                         <div class="brand-badge">${heroProduct.brand}</div>
                       </div>
                       <div class="hero-content">
-                        <h3 class="hero-name">${heroProduct.name}</h3>
-                        ${heroProduct.room && heroProduct.room !== 'Unassigned' ? `<div style="font-size: 11px; color: #00C8FF; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">📍 ${heroProduct.room}</div>` : ''}
+                        <h3 class="hero-name">${heroProduct.name}${heroProduct.room && heroProduct.room !== 'Unassigned' ? ` <span style="font-size: 12px; color: #00C8FF; font-weight: 400;">• ${heroProduct.room}</span>` : ''}</h3>
                         ${heroProduct.description ? `<p class="hero-description">${heroProduct.description}</p>` : ''}
                         <div class="hero-links">
                           ${heroProduct.specSheetUrl ? `
@@ -2184,8 +2174,7 @@ function generateMagazineHTML(
                             <div class="grid-brand-badge">${product.brand}</div>
                           </div>
                           <div class="grid-content">
-                            <h4 class="grid-name">${product.name}</h4>
-                            ${product.room && product.room !== 'Unassigned' ? `<div style="font-size: 10px; color: #00C8FF; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px;">📍 ${product.room}</div>` : ''}
+                            <h4 class="grid-name">${product.name}${product.room && product.room !== 'Unassigned' ? ` <span style="font-size: 10px; color: #00C8FF; font-weight: 400;">• ${product.room}</span>` : ''}</h4>
                             ${product.description ? `<p class="grid-description">${product.description}</p>` : ''}
                             ${product.specSheetUrl ? `
                               <a href="${product.specSheetUrl}" target="_blank" class="grid-link">
