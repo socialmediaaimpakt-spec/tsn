@@ -1233,11 +1233,29 @@ function generateMagazineHTML(
           .page {
             width: 210mm;
             height: 297mm;
-            padding: 25px 35px 25px 35px;
+            padding: 25px 35px 70px 35px;
             page-break-after: always;
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            position: relative;
+          }
+          
+          /* Fixed footer at exact position from bottom */
+          .page-footer {
+            position: absolute;
+            bottom: 25px;
+            left: 35px;
+            right: 35px;
+            height: 35px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(0, 200, 255, 0.2);
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            font-size: 11px;
+            color: #94A3B8;
+            background: #070B14;
           }
           
           .cover-page {
@@ -1682,6 +1700,33 @@ function generateMagazineHTML(
             transition: border-color 0.2s;
           }
           
+          /* Room badges - subtle pill style */
+          .room-badge {
+            display: inline-block;
+            margin-left: 12px;
+            padding: 4px 12px;
+            background: rgba(0, 200, 255, 0.12);
+            border: 1px solid rgba(0, 200, 255, 0.25);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #00C8FF;
+            letter-spacing: 0.3px;
+            vertical-align: middle;
+          }
+          
+          .room-badge-sm {
+            font-size: 9px;
+            padding: 3px 8px;
+            margin-left: 8px;
+          }
+          
+          .room-badge-lg {
+            font-size: 12px;
+            padding: 5px 14px;
+            margin-left: 16px;
+          }
+          
           .product-grid-2col {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -1813,21 +1858,15 @@ function generateMagazineHTML(
           
           /* Zone 3: Manufacturers - fixed height at bottom */
           .zone-manufacturers {
-            height: 100px;
-            margin-top: 16px;
-            margin-bottom: 5px;
+            height: 80px;
+            margin-top: auto;
             display: flex;
             align-items: flex-end;
           }
           
           .footer {
-            padding-top: 12px;
-            border-top: 1px solid rgba(0, 200, 255, 0.2);
-            display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            align-items: center;
-            font-size: 11px;
-            color: #94A3B8;
+            /* Legacy - now using page-footer for fixed positioning */
+            display: none;
           }
           
           .footer-left {
@@ -2078,7 +2117,7 @@ function generateMagazineHTML(
                     <!-- ZONE 1: Header -->
                     <div class="zone-header">
                       <div class="category-opener">
-                        <h2 class="category-masthead">${product.name}${product.room && product.room !== 'Unassigned' ? ` <span style="font-size: 16px; font-weight: 400;">• ${product.room}</span>` : ''}</h2>
+                        <h2 class="category-masthead">${product.name}${product.room && product.room !== 'Unassigned' ? `<span class="room-badge room-badge-lg">${product.room}</span>` : ''}</h2>
                         <p class="category-dek">As installed in a luxury residence, showcasing seamless integration with sophisticated interior design.</p>
                       </div>
                     </div>
@@ -2104,26 +2143,28 @@ function generateMagazineHTML(
                     </div>
                   </div>
                   
-                  <!-- Footer -->
-                  <div class="footer">
-                    <div class="footer-left">
-                      <span>${formatDateFooter()}</span>
-                    </div>
-                    <div class="footer-center">
-                      ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
-                      <span>Page ${pageNum} of ${totalPages}</span>
-                    </div>
-                    <div class="footer-right">
-                      <span>Trescent Lifestyles</span>
-                      <span style="color: #475569;">•</span>
-                      <span style="color: #00C8FF;">Powered by AURA</span>
-                    </div>
+                </div>
+                
+                <!-- Fixed Footer -->
+                <div class="page-footer">
+                  <div class="footer-left">
+                    <span>${formatDateFooter()}</span>
+                  </div>
+                  <div class="footer-center">
+                    ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
+                    <span>Page ${pageNum} of ${totalPages}</span>
+                  </div>
+                  <div class="footer-right">
+                    <span>Trescent Lifestyles</span>
+                    <span style="color: #475569;">•</span>
+                    <span style="color: #00C8FF;">Powered by AURA</span>
                   </div>
                 </div>
-              `}).join('');
-            }
-            return '';
-          }).join('');
+              </div>
+            `}).join('');
+          }
+          return '';
+        }).join('');
           
           return `
             <div class="page">
@@ -2146,7 +2187,7 @@ function generateMagazineHTML(
                         <div class="brand-badge">${heroProduct.brand}</div>
                       </div>
                       <div class="hero-content">
-                        <h3 class="hero-name">${heroProduct.name}${heroProduct.room && heroProduct.room !== 'Unassigned' ? ` <span style="font-size: 12px; color: #00C8FF; font-weight: 400;">• ${heroProduct.room}</span>` : ''}</h3>
+                        <h3 class="hero-name">${heroProduct.name}${heroProduct.room && heroProduct.room !== 'Unassigned' ? `<span class="room-badge">${heroProduct.room}</span>` : ''}</h3>
                         ${heroProduct.description ? `<p class="hero-description">${heroProduct.description}</p>` : ''}
                         <div class="hero-links">
                           ${heroProduct.specSheetUrl ? `
@@ -2174,7 +2215,7 @@ function generateMagazineHTML(
                             <div class="grid-brand-badge">${product.brand}</div>
                           </div>
                           <div class="grid-content">
-                            <h4 class="grid-name">${product.name}${product.room && product.room !== 'Unassigned' ? ` <span style="font-size: 10px; color: #00C8FF; font-weight: 400;">• ${product.room}</span>` : ''}</h4>
+                            <h4 class="grid-name">${product.name}${product.room && product.room !== 'Unassigned' ? `<span class="room-badge room-badge-sm">${product.room}</span>` : ''}</h4>
                             ${product.description ? `<p class="grid-description">${product.description}</p>` : ''}
                             ${product.specSheetUrl ? `
                               <a href="${product.specSheetUrl}" target="_blank" class="grid-link">
@@ -2203,8 +2244,8 @@ function generateMagazineHTML(
                 </div>
               </div>
               
-              <!-- Footer -->
-              <div class="footer">
+              <!-- Fixed Footer -->
+              <div class="page-footer">
                 <div class="footer-left">
                   <span>${formatDateFooter()}</span>
                 </div>
@@ -2303,8 +2344,8 @@ function generateMagazineHTML(
             </div>
           </div>
           
-          <!-- Footer -->
-          <div class="footer" style="position: absolute; bottom: 30px; left: 50px; right: 50px;">
+          <!-- Fixed Footer -->
+          <div class="page-footer">
             <div class="footer-left">
               <span>${formatDateFooter()}</span>
             </div>
