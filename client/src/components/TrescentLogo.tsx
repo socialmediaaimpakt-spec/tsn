@@ -47,7 +47,7 @@ export default function TrescentLogo({ className = "w-8 h-8" }: { className?: st
         strokeWidth="16"
         fill="none"
         filter="url(#outerGlow)"
-        opacity="0.4"
+        opacity="0.6"
       />
       
       {/* Main thick ring */}
@@ -81,7 +81,7 @@ export default function TrescentLogo({ className = "w-8 h-8" }: { className?: st
         stroke="url(#ringGradient)"
         strokeWidth="2"
         fill="none"
-        opacity="0.5"
+        opacity="0.7"
       />
       
       {/* Dark inner circle for depth */}
