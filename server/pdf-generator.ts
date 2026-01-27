@@ -1873,8 +1873,8 @@ function generateMagazineHTML(
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             align-items: center;
-            font-size: 9px;
-            color: #64748B;
+            font-size: 11px;
+            color: #94A3B8;
           }
           
           /* Lifestyle page - full bleed image */
