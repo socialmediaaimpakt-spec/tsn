@@ -1611,25 +1611,27 @@ function generateMagazineHTML(
           }
           
           .hero-feature {
-            margin-bottom: 40px;
+            margin-bottom: 24px;
             page-break-inside: avoid;
+            flex-shrink: 0;
           }
           
           .hero-image-container {
             width: 100%;
-            height: 420px;
+            max-height: 320px;
             background: transparent;
             border-radius: 12px;
             overflow: hidden;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             position: relative;
           }
           
           .hero-image {
             width: 100%;
             height: 100%;
+            max-height: 320px;
             object-fit: contain;
-            padding: 48px;
+            padding: 32px;
           }
           
           .brand-badge {
@@ -1700,16 +1702,18 @@ function generateMagazineHTML(
           
           .grid-image-container {
             width: 100%;
-            height: 320px;
+            height: 180px;
             background: transparent;
             position: relative;
+            overflow: hidden;
           }
           
           .grid-image {
             width: 100%;
             height: 100%;
+            max-height: 180px;
             object-fit: contain;
-            padding: 32px;
+            padding: 16px;
           }
           
           .grid-brand-badge {
@@ -1797,11 +1801,14 @@ function generateMagazineHTML(
             display: grid;
             grid-template-rows: auto 1fr auto;
             gap: 0;
+            max-height: calc(842px - 60px - 60px); /* Page height minus padding and footer */
+            overflow: hidden;
           }
           
           /* Zone 1: Header - fixed height at top */
           .zone-header {
             /* Fixed position header zone */
+            flex-shrink: 0;
           }
           
           /* Zone 2: Content - flexible, fills remaining space */
@@ -1809,13 +1816,15 @@ function generateMagazineHTML(
             display: flex;
             flex-direction: column;
             min-height: 0;
+            overflow: hidden;
           }
           
           /* Zone 3: Manufacturers - fixed height at bottom */
           .zone-manufacturers {
-            height: 100px;
-            margin-top: 16px;
-            margin-bottom: 5px;
+            height: 80px;
+            flex-shrink: 0;
+            margin-top: auto;
+            padding-top: 12px;
             display: flex;
             align-items: flex-end;
           }
@@ -2085,8 +2094,8 @@ function generateMagazineHTML(
                     
                     <!-- ZONE 2: Content - Flexible Image Area -->
                     <div class="zone-content">
-                      <div style="flex: 1; background: rgba(15, 23, 42, 0.3); border-radius: 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center;">
-                        <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+                      <div style="flex: 1; min-height: 0; background: rgba(15, 23, 42, 0.3); border-radius: 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center;">
+                        <img src="${lifestyleImg}" alt="${product.name} - Lifestyle" style="max-width: 100%; max-height: 450px; object-fit: contain;" />
                         <div class="brand-badge">${product.brand}</div>
                       </div>
                     </div>
