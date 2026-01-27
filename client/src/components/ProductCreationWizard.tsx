@@ -6,7 +6,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, X, Image as ImageIcon, FileText, Sparkles, Check } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Plus, X, Image as ImageIcon, FileText, Sparkles, Check, Wand2, Loader2, Grid3X3, Search } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface ProductCreationWizardProps {
   availableImages: string[];
@@ -34,6 +38,16 @@ export default function ProductCreationWizard({
   const [finishes, setFinishes] = useState<FinishData[]>([{ name: "", closeUpImages: [], lifestyleImages: [] }]);
   const [singleCloseUpImages, setSingleCloseUpImages] = useState<string[]>([]);
   const [singleLifestyleImages, setSingleLifestyleImages] = useState<string[]>([]);
+  
+  // AI extraction state
+  const [isExtracting, setIsExtracting] = useState(false);
+  
+  // Image browser modal state
+  const [imageBrowserOpen, setImageBrowserOpen] = useState(false);
+  const [imageBrowserMode, setImageBrowserMode] = useState<{ type: "closeUp" | "lifestyle"; finishIndex?: number }>({ type: "closeUp" });
+  const [imageSearchTerm, setImageSearchTerm] = useState("");
+  
+  const { toast } = useToast();
   
   const [productData, setProductData] = useState({
     name: "",
@@ -97,6 +111,91 @@ export default function ProductCreationWizard({
     if (tagInput.trim() && !productData.tags.includes(tagInput.trim())) {
       setProductData({ ...productData, tags: [...productData.tags, tagInput.trim()] });
       setTagInput("");
+    }
+  };
+
+  // AI Extract from URL
+  const handleAIExtract = async () => {
+    const url = productData.specSheetUrl;
+    if (!url) {
+      toast({ title: "Enter a product URL first", variant: "destructive" });
+      return;
+    }
+    
+    setIsExtracting(true);
+    try {
+      const response = await apiRequest("POST", "/api/scrape-product", { url });
+      const data = await response.json();
+      
+      if (data.description || data.tags) {
+        setProductData(prev => ({
+          ...prev,
+          description: data.description || prev.description,
+          tags: data.tags?.length ? Array.from(new Set([...prev.tags, ...data.tags])) : prev.tags,
+          name: data.name || prev.name,
+        }));
+        toast({ title: "Product info extracted successfully!" });
+      } else {
+        toast({ title: "Couldn't extract info from this page", variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Failed to extract product info", variant: "destructive" });
+    } finally {
+      setIsExtracting(false);
+    }
+  };
+
+  // Background removal for an image
+  const [removingBgFor, setRemovingBgFor] = useState<string | null>(null);
+  
+  const handleRemoveBackground = async (imageName: string) => {
+    setRemovingBgFor(imageName);
+    try {
+      const response = await apiRequest("POST", "/api/remove-background", {
+        imagePath: `/attached_assets/products/${imageName}`
+      });
+      const data = await response.json();
+      
+      if (data.success) {
+        toast({ title: "Background removed! Image updated." });
+        // The image should now be updated in the library
+      } else {
+        toast({ title: data.error || "Failed to remove background", variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Background removal failed", variant: "destructive" });
+    } finally {
+      setRemovingBgFor(null);
+    }
+  };
+
+  // Open image browser modal
+  const openImageBrowser = (type: "closeUp" | "lifestyle", finishIndex?: number) => {
+    setImageBrowserMode({ type, finishIndex });
+    setImageSearchTerm("");
+    setImageBrowserOpen(true);
+  };
+
+  // Filter images by search term
+  const filteredImages = availableImages.filter(img => 
+    img.toLowerCase().includes(imageSearchTerm.toLowerCase())
+  );
+
+  // Get currently selected images for the browser
+  const getSelectedImagesForBrowser = () => {
+    if (hasMultipleFinishes && imageBrowserMode.finishIndex !== undefined) {
+      const finish = finishes[imageBrowserMode.finishIndex];
+      return imageBrowserMode.type === "closeUp" ? finish.closeUpImages : finish.lifestyleImages;
+    }
+    return imageBrowserMode.type === "closeUp" ? singleCloseUpImages : singleLifestyleImages;
+  };
+
+  // Toggle image in browser
+  const toggleImageInBrowser = (image: string) => {
+    if (hasMultipleFinishes && imageBrowserMode.finishIndex !== undefined) {
+      toggleImageForFinish(imageBrowserMode.finishIndex, image, imageBrowserMode.type);
+    } else {
+      toggleSingleImage(image, imageBrowserMode.type);
     }
   };
 
@@ -233,7 +332,7 @@ export default function ProductCreationWizard({
           </div>
 
           {hasMultipleFinishes ? (
-            /* Multiple Finishes - Show finish tabs */
+            /* Multiple Finishes - Show finish cards */
             <div className="space-y-4">
               {finishes.map((finish, index) => (
                 <Card key={index} className="border-border/40">
@@ -264,60 +363,101 @@ export default function ProductCreationWizard({
                   <CardContent className="space-y-4">
                     {/* Close-up Images */}
                     <div>
-                      <Label className="text-sm mb-2 block">
-                        Close-up Images ({finish.closeUpImages.length}/2)
-                      </Label>
-                      <div className="grid grid-cols-6 gap-2 max-h-32 overflow-y-auto">
-                        {availableImages.map((image) => {
-                          const isSelected = finish.closeUpImages.includes(image);
-                          return (
-                            <button
-                              key={image}
-                              onClick={() => toggleImageForFinish(index, image, "closeUp")}
-                              className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
-                                isSelected ? "border-primary ring-2 ring-primary/20" : "border-border/40"
-                              }`}
-                              disabled={!isSelected && finish.closeUpImages.length >= 2}
-                              data-testid={`button-closeup-${index}-${image}`}
-                            >
-                              <img
-                                src={`/attached_assets/products/${image}`}
-                                alt={image}
-                                className="w-full h-full object-cover"
-                              />
-                            </button>
-                          );
-                        })}
+                      <div className="flex items-center justify-between mb-2">
+                        <Label className="text-sm">Close-up Images ({finish.closeUpImages.length}/2)</Label>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openImageBrowser("closeUp", index)}
+                          data-testid={`button-browse-closeup-${index}`}
+                        >
+                          <Grid3X3 className="w-4 h-4 mr-2" />
+                          Browse Library
+                        </Button>
                       </div>
+                      {finish.closeUpImages.length > 0 ? (
+                        <div className="flex gap-3">
+                          {finish.closeUpImages.map((image) => (
+                            <div key={image} className="relative group">
+                              <div className="w-24 h-24 rounded-lg overflow-hidden border-2 border-primary">
+                                <img
+                                  src={`/attached_assets/products/${image}`}
+                                  alt={image}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                              <Button
+                                size="icon"
+                                variant="destructive"
+                                onClick={() => toggleImageForFinish(index, image, "closeUp")}
+                                className="absolute -top-3 -right-3 rounded-full opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                                data-testid={`button-remove-closeup-${index}-${image}`}
+                              >
+                                <X className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                className="absolute bottom-1 left-1 right-1 text-xs opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                                onClick={() => handleRemoveBackground(image)}
+                                disabled={removingBgFor === image}
+                                data-testid={`button-removebg-${index}-${image}`}
+                              >
+                                {removingBgFor === image ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <Wand2 className="w-3 h-3 mr-1" />}
+                                Remove BG
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="h-24 rounded-lg border-2 border-dashed border-border/40 flex items-center justify-center text-muted-foreground text-sm">
+                          No images selected
+                        </div>
+                      )}
                     </div>
 
                     {/* Lifestyle Images */}
                     <div>
-                      <Label className="text-sm mb-2 block">
-                        Lifestyle Images ({finish.lifestyleImages.length}/2) - Optional
-                      </Label>
-                      <div className="grid grid-cols-6 gap-2 max-h-32 overflow-y-auto">
-                        {availableImages.map((image) => {
-                          const isSelected = finish.lifestyleImages.includes(image);
-                          return (
-                            <button
-                              key={image}
-                              onClick={() => toggleImageForFinish(index, image, "lifestyle")}
-                              className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
-                                isSelected ? "border-cyan-500 ring-2 ring-cyan-500/20" : "border-border/40"
-                              }`}
-                              disabled={!isSelected && finish.lifestyleImages.length >= 2}
-                              data-testid={`button-lifestyle-${index}-${image}`}
-                            >
-                              <img
-                                src={`/attached_assets/products/${image}`}
-                                alt={image}
-                                className="w-full h-full object-cover"
-                              />
-                            </button>
-                          );
-                        })}
+                      <div className="flex items-center justify-between mb-2">
+                        <Label className="text-sm">Lifestyle Images ({finish.lifestyleImages.length}/2) - Optional</Label>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openImageBrowser("lifestyle", index)}
+                          data-testid={`button-browse-lifestyle-${index}`}
+                        >
+                          <Grid3X3 className="w-4 h-4 mr-2" />
+                          Browse Library
+                        </Button>
                       </div>
+                      {finish.lifestyleImages.length > 0 ? (
+                        <div className="flex gap-3">
+                          {finish.lifestyleImages.map((image) => (
+                            <div key={image} className="relative group">
+                              <div className="w-24 h-24 rounded-lg overflow-hidden border-2 border-cyan-500">
+                                <img
+                                  src={`/attached_assets/products/${image}`}
+                                  alt={image}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                              <Button
+                                size="icon"
+                                variant="destructive"
+                                onClick={() => toggleImageForFinish(index, image, "lifestyle")}
+                                className="absolute -top-3 -right-3 rounded-full opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                                data-testid={`button-remove-lifestyle-${index}-${image}`}
+                              >
+                                <X className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="h-24 rounded-lg border-2 border-dashed border-border/40 flex items-center justify-center text-muted-foreground text-sm">
+                          No images selected
+                        </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -329,66 +469,114 @@ export default function ProductCreationWizard({
               </Button>
             </div>
           ) : (
-            /* Single Finish - Simple image selection */
+            /* Single Finish - Simple image selection with modal browser */
             <div className="space-y-6">
-              <div>
-                <Label className="text-base mb-3 block">
-                  Close-up Images ({singleCloseUpImages.length}/2) *
-                </Label>
-                <div className="grid grid-cols-5 gap-3 max-h-48 overflow-y-auto p-1">
-                  {availableImages.map((image) => {
-                    const isSelected = singleCloseUpImages.includes(image);
-                    return (
-                      <button
-                        key={image}
-                        onClick={() => toggleSingleImage(image, "closeUp")}
-                        className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
-                          isSelected ? "border-primary ring-2 ring-primary/20" : "border-border/40"
-                        }`}
-                        disabled={!isSelected && singleCloseUpImages.length >= 2}
-                        data-testid={`button-single-closeup-${image}`}
+              <Card className="border-border/40">
+                <CardContent className="p-4 space-y-4">
+                  {/* Close-up Images */}
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <div>
+                        <Label className="text-base">Close-up Images ({singleCloseUpImages.length}/2) *</Label>
+                        <p className="text-xs text-muted-foreground mt-1">Product shots on clean backgrounds</p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => openImageBrowser("closeUp")}
+                        data-testid="button-browse-closeup-single"
                       >
-                        <img
-                          src={`/attached_assets/products/${image}`}
-                          alt={image}
-                          className="w-full h-full object-cover"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+                        <Grid3X3 className="w-4 h-4 mr-2" />
+                        Browse Library ({availableImages.length})
+                      </Button>
+                    </div>
+                    {singleCloseUpImages.length > 0 ? (
+                      <div className="flex gap-4">
+                        {singleCloseUpImages.map((image) => (
+                          <div key={image} className="relative group">
+                            <div className="w-32 h-32 rounded-lg overflow-hidden border-2 border-primary">
+                              <img
+                                src={`/attached_assets/products/${image}`}
+                                alt={image}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <Button
+                              size="icon"
+                              variant="destructive"
+                              onClick={() => toggleSingleImage(image, "closeUp")}
+                              className="absolute -top-3 -right-3 rounded-full opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                              data-testid={`button-remove-single-closeup-${image}`}
+                            >
+                              <X className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              className="absolute bottom-1 left-1 right-1 text-xs opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                              onClick={() => handleRemoveBackground(image)}
+                              disabled={removingBgFor === image}
+                              data-testid={`button-removebg-single-${image}`}
+                            >
+                              {removingBgFor === image ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <Wand2 className="w-3 h-3 mr-1" />}
+                              Remove BG
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="h-32 rounded-lg border-2 border-dashed border-border/40 flex items-center justify-center text-muted-foreground">
+                        Click "Browse Library" to select images
+                      </div>
+                    )}
+                  </div>
 
-              <div>
-                <Label className="text-base mb-3 block">
-                  Lifestyle Images ({singleLifestyleImages.length}/2) - Optional
-                </Label>
-                <p className="text-xs text-muted-foreground mb-2">
-                  These show the product in real-world settings
-                </p>
-                <div className="grid grid-cols-5 gap-3 max-h-48 overflow-y-auto p-1">
-                  {availableImages.map((image) => {
-                    const isSelected = singleLifestyleImages.includes(image);
-                    return (
-                      <button
-                        key={image}
-                        onClick={() => toggleSingleImage(image, "lifestyle")}
-                        className={`aspect-square rounded-lg overflow-hidden border-2 transition-all hover-elevate ${
-                          isSelected ? "border-cyan-500 ring-2 ring-cyan-500/20" : "border-border/40"
-                        }`}
-                        disabled={!isSelected && singleLifestyleImages.length >= 2}
-                        data-testid={`button-single-lifestyle-${image}`}
+                  {/* Lifestyle Images */}
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <div>
+                        <Label className="text-base">Lifestyle Images ({singleLifestyleImages.length}/2)</Label>
+                        <p className="text-xs text-muted-foreground mt-1">Optional - product in real-world settings</p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => openImageBrowser("lifestyle")}
+                        data-testid="button-browse-lifestyle-single"
                       >
-                        <img
-                          src={`/attached_assets/products/${image}`}
-                          alt={image}
-                          className="w-full h-full object-cover"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+                        <Grid3X3 className="w-4 h-4 mr-2" />
+                        Browse Library
+                      </Button>
+                    </div>
+                    {singleLifestyleImages.length > 0 ? (
+                      <div className="flex gap-4">
+                        {singleLifestyleImages.map((image) => (
+                          <div key={image} className="relative group">
+                            <div className="w-32 h-32 rounded-lg overflow-hidden border-2 border-cyan-500">
+                              <img
+                                src={`/attached_assets/products/${image}`}
+                                alt={image}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <Button
+                              size="icon"
+                              variant="destructive"
+                              onClick={() => toggleSingleImage(image, "lifestyle")}
+                              className="absolute -top-3 -right-3 rounded-full opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                              data-testid={`button-remove-single-lifestyle-${image}`}
+                            >
+                              <X className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="h-32 rounded-lg border-2 border-dashed border-border/40 flex items-center justify-center text-muted-foreground">
+                        Click "Browse Library" to select images (optional)
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           )}
 
@@ -474,12 +662,33 @@ export default function ProductCreationWizard({
             </div>
             <div>
               <Label>Product Link</Label>
-              <Input
-                value={productData.specSheetUrl}
-                onChange={(e) => setProductData({ ...productData, specSheetUrl: e.target.value })}
-                placeholder="https://..."
-                data-testid="input-wizard-spec"
-              />
+              <div className="flex gap-2">
+                <Input
+                  value={productData.specSheetUrl}
+                  onChange={(e) => setProductData({ ...productData, specSheetUrl: e.target.value })}
+                  placeholder="https://..."
+                  className="flex-1"
+                  data-testid="input-wizard-spec"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleAIExtract}
+                  disabled={isExtracting || !productData.specSheetUrl}
+                  className="shrink-0"
+                  data-testid="button-ai-extract"
+                >
+                  {isExtracting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Wand2 className="w-4 h-4" />
+                  )}
+                  <span className="ml-2 hidden sm:inline">AI Extract</span>
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Enter URL and click AI Extract to auto-fill description & tags
+              </p>
             </div>
           </div>
 
@@ -493,7 +702,7 @@ export default function ProductCreationWizard({
                 placeholder="Add tags..."
                 data-testid="input-wizard-tags"
               />
-              <Button type="button" onClick={handleAddTag} variant="outline" size="icon">
+              <Button type="button" onClick={handleAddTag} variant="outline" size="icon" data-testid="button-add-tag">
                 <Plus className="w-4 h-4" />
               </Button>
             </div>
@@ -508,6 +717,7 @@ export default function ProductCreationWizard({
                         tags: productData.tags.filter(t => t !== tag) 
                       })}
                       className="ml-1"
+                      data-testid={`button-remove-tag-${tag}`}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -531,6 +741,113 @@ export default function ProductCreationWizard({
           </div>
         </div>
       )}
+
+      {/* Image Browser Modal */}
+      <Dialog open={imageBrowserOpen} onOpenChange={setImageBrowserOpen}>
+        <DialogContent className="max-w-4xl max-h-[85vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Grid3X3 className="w-5 h-5" />
+              Select {imageBrowserMode.type === "closeUp" ? "Close-up" : "Lifestyle"} Images
+              {imageBrowserMode.finishIndex !== undefined && ` for ${finishes[imageBrowserMode.finishIndex]?.name || `Finish ${imageBrowserMode.finishIndex + 1}`}`}
+            </DialogTitle>
+          </DialogHeader>
+          
+          {/* Search */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              value={imageSearchTerm}
+              onChange={(e) => setImageSearchTerm(e.target.value)}
+              placeholder="Search images by filename..."
+              className="pl-10"
+              data-testid="input-image-search"
+            />
+          </div>
+
+          {/* Selected count */}
+          <div className="flex items-center justify-between text-sm text-muted-foreground">
+            <span>{filteredImages.length} images in library</span>
+            <span className={getSelectedImagesForBrowser().length >= 2 ? "text-primary font-medium" : ""}>
+              {getSelectedImagesForBrowser().length}/2 selected
+            </span>
+          </div>
+
+          {/* Image Grid */}
+          <ScrollArea className="flex-1 -mx-6 px-6">
+            <div className="grid grid-cols-5 gap-3 pb-4">
+              {filteredImages.map((image) => {
+                const selectedImages = getSelectedImagesForBrowser();
+                const isSelected = selectedImages.includes(image);
+                const isDisabled = !isSelected && selectedImages.length >= 2;
+                
+                return (
+                  <button
+                    key={image}
+                    onClick={() => toggleImageInBrowser(image)}
+                    disabled={isDisabled}
+                    className={`group relative aspect-square rounded-lg overflow-hidden border-2 transition-all ${
+                      isSelected 
+                        ? imageBrowserMode.type === "closeUp" 
+                          ? "border-primary ring-2 ring-primary/20" 
+                          : "border-cyan-500 ring-2 ring-cyan-500/20"
+                        : isDisabled 
+                          ? "border-border/20 opacity-50 cursor-not-allowed" 
+                          : "border-border/40 hover:border-border hover-elevate"
+                    }`}
+                    data-testid={`button-modal-image-${image}`}
+                  >
+                    <img
+                      src={`/attached_assets/products/${image}`}
+                      alt={image}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                    {isSelected && (
+                      <div className={`absolute inset-0 ${
+                        imageBrowserMode.type === "closeUp" ? "bg-primary/20" : "bg-cyan-500/20"
+                      } flex items-center justify-center`}>
+                        <div className={`w-8 h-8 rounded-full ${
+                          imageBrowserMode.type === "closeUp" ? "bg-primary" : "bg-cyan-500"
+                        } flex items-center justify-center`}>
+                          <Check className="w-5 h-5 text-white" />
+                        </div>
+                      </div>
+                    )}
+                    {/* Image name on hover */}
+                    <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-xs p-1.5 truncate opacity-0 group-hover:opacity-100 transition-opacity">
+                      {image}
+                    </div>
+                    {/* Remove BG button for close-ups */}
+                    {imageBrowserMode.type === "closeUp" && isSelected && (
+                      <Button
+                        size="icon"
+                        variant="secondary"
+                        className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleRemoveBackground(image);
+                        }}
+                        disabled={removingBgFor === image}
+                        data-testid={`button-modal-removebg-${image}`}
+                      >
+                        {removingBgFor === image ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />}
+                      </Button>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </ScrollArea>
+
+          {/* Done button */}
+          <div className="flex justify-end pt-2 border-t">
+            <Button onClick={() => setImageBrowserOpen(false)} data-testid="button-done-browsing">
+              Done
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
