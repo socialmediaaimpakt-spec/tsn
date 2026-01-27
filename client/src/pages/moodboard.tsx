@@ -87,7 +87,10 @@ export default function Moodboard() {
     const savedRooms = localStorage.getItem("moodboard-rooms");
     return savedRooms ? JSON.parse(savedRooms) : [...defaultRooms];
   });
-  const [currentRoom, setCurrentRoom] = useState<string>("Living Room");
+  const [currentRoom, setCurrentRoom] = useState<string>(() => {
+    const savedCurrentRoom = localStorage.getItem("moodboard-current-room");
+    return savedCurrentRoom || "Living Room";
+  });
   const [showRoomDialog, setShowRoomDialog] = useState(false);
   const [newRoomName, setNewRoomName] = useState("");
   const [viewMode, setViewMode] = useState<"byRoom" | "byCategory">("byRoom");
@@ -146,6 +149,11 @@ export default function Moodboard() {
   useEffect(() => {
     localStorage.setItem("moodboard-rooms", JSON.stringify(rooms));
   }, [rooms]);
+
+  // Save current room to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem("moodboard-current-room", currentRoom);
+  }, [currentRoom]);
 
   // Fetch products from database
   const { data: products = [], isLoading } = useQuery<ProductWithVariants[]>({

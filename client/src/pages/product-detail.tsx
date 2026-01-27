@@ -79,7 +79,11 @@ export default function ProductDetail() {
     const roomFromUrl = urlParams.get('room');
     if (roomFromUrl) return roomFromUrl;
     
-    // Check localStorage for last selected room
+    // Check localStorage for currently selected room
+    const savedCurrentRoom = localStorage.getItem("moodboard-current-room");
+    if (savedCurrentRoom) return savedCurrentRoom;
+    
+    // Fallback to first room in the list
     const savedRooms = localStorage.getItem("moodboard-rooms");
     const rooms = savedRooms ? JSON.parse(savedRooms) : ["Living Room"];
     return rooms[0] || "Living Room";
