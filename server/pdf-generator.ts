@@ -2143,28 +2143,26 @@ function generateMagazineHTML(
                     </div>
                   </div>
                   
+                  <!-- Fixed Footer -->
+                  <div class="page-footer">
+                    <div class="footer-left">
+                      <span>${formatDateFooter()}</span>
+                    </div>
+                    <div class="footer-center">
+                      ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
+                      <span>Page ${pageNum} of ${totalPages}</span>
+                    </div>
+                    <div class="footer-right">
+                      <span>Trescent Lifestyles</span>
+                      <span style="color: #475569;">•</span>
+                      <span style="color: #00C8FF;">Powered by AURA</span>
+                    </div>
+                  </div>
                 </div>
-                
-                <!-- Fixed Footer -->
-                <div class="page-footer">
-                  <div class="footer-left">
-                    <span>${formatDateFooter()}</span>
-                  </div>
-                  <div class="footer-center">
-                    ${projectName ? `<span style="color: #E2E8F0; font-weight: 500;">${projectName}</span>` : ''}
-                    <span>Page ${pageNum} of ${totalPages}</span>
-                  </div>
-                  <div class="footer-right">
-                    <span>Trescent Lifestyles</span>
-                    <span style="color: #475569;">•</span>
-                    <span style="color: #00C8FF;">Powered by AURA</span>
-                  </div>
-                </div>
-              </div>
-            `}).join('');
-          }
-          return '';
-        }).join('');
+              `}).join('');
+            }
+            return '';
+          }).join('');
           
           return `
             <div class="page">
