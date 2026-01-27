@@ -18,6 +18,7 @@ import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage
 import GlassNavbar from "@/components/GlassNavbar";
 import AmbientBackground from "@/components/AmbientBackground";
 import VariantManager from "@/components/VariantManager";
+import ProductCreationWizard from "@/components/ProductCreationWizard";
 import MagazineTemplateEditor from "@/components/MagazineTemplateEditor";
 import CMSPanel from "@/components/CMSPanel";
 import AdminLogin from "@/components/AdminLogin";
@@ -80,6 +81,7 @@ interface VariantFormData {
 export default function Admin() {
   const { toast } = useToast();
   const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [useWizardMode, setUseWizardMode] = useState(true);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
@@ -1370,10 +1372,46 @@ export default function Admin() {
         }}>
           <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto glass-heavy border-border/40" data-testid="dialog-create-product">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-light">Create New Product</DialogTitle>
-              <DialogDescription>Select an image and fill in the product details</DialogDescription>
+              <div className="flex items-center justify-between">
+                <div>
+                  <DialogTitle className="text-2xl font-light">Create New Product</DialogTitle>
+                  <DialogDescription>
+                    {useWizardMode ? "Step-by-step guided workflow" : "Classic mode with all options visible"}
+                  </DialogDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button 
+                    variant={useWizardMode ? "default" : "ghost"} 
+                    size="sm"
+                    onClick={() => setUseWizardMode(true)}
+                    data-testid="button-wizard-mode"
+                  >
+                    Guided
+                  </Button>
+                  <Button 
+                    variant={!useWizardMode ? "default" : "ghost"} 
+                    size="sm"
+                    onClick={() => setUseWizardMode(false)}
+                    data-testid="button-classic-mode"
+                  >
+                    Classic
+                  </Button>
+                </div>
+              </div>
             </DialogHeader>
 
+            {useWizardMode ? (
+              <ProductCreationWizard
+                availableImages={unusedImages}
+                productCategories={productCategories}
+                isSubmitting={createMutation.isPending}
+                onSubmit={(data) => createMutation.mutate(data)}
+                onCancel={() => {
+                  setShowCreateDialog(false);
+                  resetForm();
+                }}
+              />
+            ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Image Gallery - Only show unused images */}
               <div>
@@ -1926,6 +1964,7 @@ export default function Admin() {
                 </div>
               </div>
             </div>
+            )}
           </DialogContent>
         </Dialog>
 
