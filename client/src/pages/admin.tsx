@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { Product, ProductVariant } from "@shared/schema";
+import type { Product, ProductVariant, Moodboard } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles, FileDown, Settings, Mail, LayoutDashboard, LogOut } from "lucide-react";
+import { Plus, Edit, Trash2, Image as ImageIcon, Save, X, Eye, EyeOff, FileImage, BookOpen, Sparkles, FileDown, Settings, Mail, LayoutDashboard, LogOut, Users, Calendar, CheckSquare } from "lucide-react";
 import GlassNavbar from "@/components/GlassNavbar";
 import AmbientBackground from "@/components/AmbientBackground";
 import VariantManager from "@/components/VariantManager";
@@ -87,7 +87,7 @@ export default function Admin() {
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(new Set());
   const [selectedLibraryImages, setSelectedLibraryImages] = useState<Set<string>>(new Set());
-  const [activeTab, setActiveTab] = useState<"products" | "library" | "magazine" | "pdf" | "cms" | "settings">("products");
+  const [activeTab, setActiveTab] = useState<"products" | "library" | "magazine" | "pdf" | "cms" | "settings" | "moodboards">("products");
   const [teamEmails, setTeamEmails] = useState<string[]>([]);
   const [newEmail, setNewEmail] = useState("");
   const [formData, setFormData] = useState<ProductFormData>({
@@ -124,6 +124,14 @@ export default function Admin() {
   const { data: availableImages = [] } = useQuery<string[]>({
     queryKey: ["/api/product-images"],
   });
+
+  // Fetch moodboards for admin management
+  const { data: moodboards = [], isLoading: moodboardsLoading } = useQuery<Moodboard[]>({
+    queryKey: ["/api/moodboards"],
+  });
+  
+  // Moodboard selection state
+  const [selectedMoodboardIds, setSelectedMoodboardIds] = useState<Set<string>>(new Set());
 
   // Get images that are already used in products
   const usedImages = new Set<string>();
@@ -233,6 +241,38 @@ export default function Admin() {
     onError: (error: any) => {
       toast({ 
         title: "Error deleting images", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  // Moodboard management mutations
+  const deleteMoodboardMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/moodboards/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/moodboards"] });
+      toast({ title: "Moodboard deleted successfully!" });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Error deleting moodboard", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const bulkDeleteMoodboardsMutation = useMutation({
+    mutationFn: (ids: string[]) => apiRequest("POST", "/api/moodboards/bulk-delete", { ids }),
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/moodboards"] });
+      setSelectedMoodboardIds(new Set());
+      toast({ title: `Successfully deleted ${data.deleted} moodboards!` });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Error deleting moodboards", 
         description: error.message,
         variant: "destructive" 
       });
@@ -974,8 +1014,8 @@ export default function Admin() {
             </div>
 
             {/* Tabs for Products, Image Library, Magazine Templates, and PDF Downloads */}
-            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "products" | "library" | "magazine" | "pdf" | "settings")} className="w-full">
-              <TabsList className="glass-premium border border-border/40 mb-6">
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "products" | "library" | "magazine" | "pdf" | "settings" | "moodboards")} className="w-full">
+              <TabsList className="glass-premium border border-border/40 mb-6 flex-wrap h-auto gap-1">
                 <TabsTrigger value="products" data-testid="tab-products">
                   <ImageIcon className="w-4 h-4 mr-2" />
                   Products ({products.length})
@@ -983,6 +1023,10 @@ export default function Admin() {
                 <TabsTrigger value="library" data-testid="tab-library">
                   <FileImage className="w-4 h-4 mr-2" />
                   Image Library ({availableImages.length})
+                </TabsTrigger>
+                <TabsTrigger value="moodboards" data-testid="tab-moodboards">
+                  <Users className="w-4 h-4 mr-2" />
+                  Leads ({moodboards.length})
                 </TabsTrigger>
                 <TabsTrigger value="magazine" data-testid="tab-magazine">
                   <BookOpen className="w-4 h-4 mr-2" />
@@ -1360,6 +1404,182 @@ export default function Admin() {
                   newEmail={newEmail}
                   setNewEmail={setNewEmail}
                 />
+              </TabsContent>
+
+              {/* Moodboards/Leads Management Tab */}
+              <TabsContent value="moodboards">
+                <Card className="glass-premium border-border/40">
+                  <CardHeader className="flex flex-row items-center justify-between gap-2">
+                    <div>
+                      <CardTitle className="text-xl font-light flex items-center gap-2">
+                        <Users className="w-5 h-5" />
+                        Lead Moodboards
+                      </CardTitle>
+                      <CardDescription>
+                        Manage customer moodboard submissions. Delete old entries to save resources.
+                      </CardDescription>
+                    </div>
+                    {selectedMoodboardIds.size > 0 && (
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => {
+                          if (confirm(`Delete ${selectedMoodboardIds.size} selected moodboard(s)?`)) {
+                            bulkDeleteMoodboardsMutation.mutate(Array.from(selectedMoodboardIds));
+                          }
+                        }}
+                        disabled={bulkDeleteMoodboardsMutation.isPending}
+                        data-testid="button-bulk-delete-moodboards"
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Delete Selected ({selectedMoodboardIds.size})
+                      </Button>
+                    )}
+                  </CardHeader>
+                  <CardContent>
+                    {moodboardsLoading ? (
+                      <div className="text-center py-12 text-muted-foreground">Loading moodboards...</div>
+                    ) : moodboards.length === 0 ? (
+                      <div className="text-center py-12 text-muted-foreground">
+                        No moodboard submissions yet.
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {/* Select All / Deselect All */}
+                        <div className="flex items-center gap-4 pb-2 border-b border-border/40">
+                          <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={selectedMoodboardIds.size === moodboards.length && moodboards.length > 0}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedMoodboardIds(new Set(moodboards.map(m => m.id)));
+                                } else {
+                                  setSelectedMoodboardIds(new Set());
+                                }
+                              }}
+                              className="w-4 h-4 rounded border-border"
+                              data-testid="checkbox-select-all-moodboards"
+                            />
+                            Select All
+                          </label>
+                          <span className="text-sm text-muted-foreground">
+                            {moodboards.length} total moodboard{moodboards.length !== 1 ? 's' : ''}
+                          </span>
+                        </div>
+
+                        {/* Moodboard List */}
+                        <div className="space-y-2">
+                          {moodboards
+                            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                            .map((moodboard) => {
+                              const createdDate = new Date(moodboard.createdAt);
+                              const now = new Date();
+                              const diffTime = Math.abs(now.getTime() - createdDate.getTime());
+                              const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                              
+                              let ageLabel = '';
+                              if (diffDays === 0) {
+                                ageLabel = 'Today';
+                              } else if (diffDays === 1) {
+                                ageLabel = '1 day ago';
+                              } else {
+                                ageLabel = `${diffDays} days ago`;
+                              }
+                              
+                              // Parse product count from productData
+                              let productCount = 0;
+                              try {
+                                if (moodboard.productData) {
+                                  const parsed = JSON.parse(moodboard.productData);
+                                  productCount = Array.isArray(parsed) ? parsed.length : 0;
+                                }
+                              } catch {}
+                              
+                              return (
+                                <div
+                                  key={moodboard.id}
+                                  className="flex items-center gap-4 p-4 rounded-lg bg-background/50 border border-border/30 hover-elevate"
+                                  data-testid={`moodboard-row-${moodboard.id}`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={selectedMoodboardIds.has(moodboard.id)}
+                                    onChange={(e) => {
+                                      const newSet = new Set(selectedMoodboardIds);
+                                      if (e.target.checked) {
+                                        newSet.add(moodboard.id);
+                                      } else {
+                                        newSet.delete(moodboard.id);
+                                      }
+                                      setSelectedMoodboardIds(newSet);
+                                    }}
+                                    className="w-4 h-4 rounded border-border"
+                                    data-testid={`checkbox-moodboard-${moodboard.id}`}
+                                  />
+                                  
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                      <span className="font-medium truncate">{moodboard.userName}</span>
+                                      <Badge variant={moodboard.userType === 'designer' ? 'default' : 'secondary'}>
+                                        {moodboard.userType}
+                                      </Badge>
+                                      {moodboard.firmName && (
+                                        <span className="text-sm text-muted-foreground truncate">• {moodboard.firmName}</span>
+                                      )}
+                                    </div>
+                                    <div className="text-sm text-muted-foreground truncate">
+                                      {moodboard.userEmail}
+                                      {moodboard.projectName && ` • ${moodboard.projectName}`}
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="flex items-center gap-3 text-sm text-muted-foreground whitespace-nowrap">
+                                    <div className="flex items-center gap-1">
+                                      <ImageIcon className="w-4 h-4" />
+                                      {productCount} item{productCount !== 1 ? 's' : ''}
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                      <Calendar className="w-4 h-4" />
+                                      {ageLabel}
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="flex items-center gap-2">
+                                    {moodboard.shareToken && (
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => window.open(`/view/${moodboard.shareToken}`, '_blank')}
+                                        title="View flipbook"
+                                        data-testid={`button-view-moodboard-${moodboard.id}`}
+                                      >
+                                        <Eye className="w-4 h-4" />
+                                      </Button>
+                                    )}
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => {
+                                        if (confirm(`Delete moodboard from ${moodboard.userName}?`)) {
+                                          deleteMoodboardMutation.mutate(moodboard.id);
+                                        }
+                                      }}
+                                      disabled={deleteMoodboardMutation.isPending}
+                                      title="Delete moodboard"
+                                      data-testid={`button-delete-moodboard-${moodboard.id}`}
+                                    >
+                                      <Trash2 className="w-4 h-4 text-destructive" />
+                                    </Button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
               </TabsContent>
             </Tabs>
           </div>

@@ -1708,6 +1708,43 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
     }
   });
   
+  // Delete a moodboard (admin)
+  app.delete("/api/moodboards/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteMoodboard(id);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error deleting moodboard:", error);
+      res.status(500).json({ error: error.message || "Failed to delete moodboard" });
+    }
+  });
+  
+  // Bulk delete moodboards (admin)
+  app.post("/api/moodboards/bulk-delete", async (req, res) => {
+    try {
+      const { ids } = req.body;
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ error: "No moodboard IDs provided" });
+      }
+      
+      let deleted = 0;
+      for (const id of ids) {
+        try {
+          await storage.deleteMoodboard(id);
+          deleted++;
+        } catch (err) {
+          console.error(`Failed to delete moodboard ${id}:`, err);
+        }
+      }
+      
+      res.json({ success: true, deleted });
+    } catch (error: any) {
+      console.error("Error bulk deleting moodboards:", error);
+      res.status(500).json({ error: error.message || "Failed to bulk delete moodboards" });
+    }
+  });
+  
   app.get("/api/moodboard-presentations/:moodboardId", async (req, res) => {
     try {
       const presentation = await storage.getMoodboardPresentation(req.params.moodboardId);
