@@ -396,6 +396,29 @@ export default function Moodboard() {
 
   const handleNextStep = () => {
     if (userType === "homeowner") {
+      // Auto-select primary interests based on moodboard product categories
+      const categoryToInterestMap: Record<string, string> = {
+        "Lighting Control": "Lighting Control",
+        "Audio Systems": "Audio Systems",
+        "Home Theater": "Home Theater",
+        "Climate Control": "Climate Control",
+        "Security & Access": "Security",
+        "Shading & Blinds": "Shading",
+        "Networking": "Complete Automation",
+        "Complete Automation": "Complete Automation",
+      };
+      
+      // Get unique categories from moodboard items
+      const moodboardCategories = Array.from(new Set(moodboardItems.map(item => item.category)));
+      
+      // Map to interests
+      const autoSelectedInterests = moodboardCategories
+        .map(cat => categoryToInterestMap[cat])
+        .filter((interest): interest is string => !!interest);
+      
+      // Set unique interests
+      setPrimaryInterests(Array.from(new Set(autoSelectedInterests)));
+      
       setSaveStep(2);
     } else {
       // Designer flow - save immediately
