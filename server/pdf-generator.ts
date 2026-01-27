@@ -2088,6 +2088,7 @@ function generateMagazineHTML(
                     <div class="zone-header">
                       <div class="category-opener">
                         <h2 class="category-masthead">${product.name}</h2>
+                        ${product.room && product.room !== 'Unassigned' ? `<div style="font-size: 11px; color: #00C8FF; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">📍 ${product.room}</div>` : ''}
                         <p class="category-dek">As installed in a luxury residence, showcasing seamless integration with sophisticated interior design.</p>
                       </div>
                     </div>
@@ -2156,6 +2157,7 @@ function generateMagazineHTML(
                       </div>
                       <div class="hero-content">
                         <h3 class="hero-name">${heroProduct.name}</h3>
+                        ${heroProduct.room && heroProduct.room !== 'Unassigned' ? `<div style="font-size: 11px; color: #00C8FF; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">📍 ${heroProduct.room}</div>` : ''}
                         ${heroProduct.description ? `<p class="hero-description">${heroProduct.description}</p>` : ''}
                         <div class="hero-links">
                           ${heroProduct.specSheetUrl ? `
@@ -2184,6 +2186,7 @@ function generateMagazineHTML(
                           </div>
                           <div class="grid-content">
                             <h4 class="grid-name">${product.name}</h4>
+                            ${product.room && product.room !== 'Unassigned' ? `<div style="font-size: 10px; color: #00C8FF; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px;">📍 ${product.room}</div>` : ''}
                             ${product.description ? `<p class="grid-description">${product.description}</p>` : ''}
                             ${product.specSheetUrl ? `
                               <a href="${product.specSheetUrl}" target="_blank" class="grid-link">
