@@ -47,13 +47,13 @@ export default function GlassNavbar() {
               <img 
                 src={headerSettings.headerLogoUrl} 
                 alt="Trescent" 
-                className="w-auto transition-transform duration-300 group-hover:scale-105"
+                className="w-auto transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
                 style={{ height: `${headerSettings.headerLogoHeight || 40}px` }}
               />
             ) : !isLoadingHeader ? (
               <>
-                <TrescentLogo className="w-8 h-8 transition-transform duration-300 group-hover:scale-105" />
-                <div className="text-2xl font-light tracking-[0.08em] text-foreground transition-all duration-300">
+                <TrescentLogo className="w-8 h-8 transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]" />
+                <div className="text-2xl font-light tracking-[0.08em] text-foreground transition-all duration-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
                   TRESCENT
                 </div>
               </>
