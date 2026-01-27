@@ -2099,12 +2099,11 @@ function generateMagazineHTML(
                 return `
                 <div class="page">
                   <div class="page-content">
-                    <!-- ZONE 1: Header -->
+                    <!-- ZONE 1: Header - Consistent with category pages -->
                     <div class="zone-header">
                       <div class="category-opener">
-                        <h2 class="category-masthead">${product.name}</h2>
-                        ${product.room && product.room !== 'Unassigned' ? `<div style="font-size: 11px; color: #00C8FF; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">📍 ${product.room}</div>` : ''}
-                        <p class="category-dek">As installed in a luxury residence, showcasing seamless integration with sophisticated interior design.</p>
+                        <h2 class="category-masthead">${category}</h2>
+                        <p class="category-dek"><strong>${product.name}</strong>${product.room && product.room !== 'Unassigned' ? ` • 📍 ${product.room}` : ''} — As installed in a luxury residence, showcasing seamless integration with sophisticated interior design.</p>
                       </div>
                     </div>
                     
