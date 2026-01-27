@@ -144,6 +144,7 @@ export const moodboards = pgTable("moodboards", {
   userName: text("user_name").notNull(),
   userEmail: text("user_email").notNull(),
   userType: text("user_type").notNull(), // "designer" or "homeowner"
+  firmName: text("firm_name"), // For designers - their firm/studio name
   
   // Client/Project Info (for designers)
   clientName: text("client_name"),

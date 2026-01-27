@@ -28,6 +28,7 @@ export async function sendMoodboardEmail(options: EmailMoodboardOptions): Promis
     products,
     userName: moodboard.userName,
     userEmail: moodboard.userEmail,
+    firmName: moodboard.firmName || undefined,
     clientName: moodboard.clientName || undefined,
     projectName: moodboard.projectName || undefined,
     projectLocation: moodboard.projectLocation || undefined,

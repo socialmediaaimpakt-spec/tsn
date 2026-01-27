@@ -13,6 +13,7 @@ interface MoodboardPreviewProps {
   products: (Product | MoodboardItem)[];
   userName?: string;
   userEmail?: string;
+  firmName?: string;
   clientName?: string;
   projectName?: string;
   projectLocation?: string;
@@ -23,6 +24,7 @@ export default function MoodboardPreview({
   products, 
   userName, 
   userEmail, 
+  firmName,
   clientName, 
   projectName, 
   projectLocation,
@@ -100,7 +102,7 @@ export default function MoodboardPreview({
                     {projectName}
                   </h2>
                 )}
-                <div className="flex items-center gap-6 text-sm">
+                <div className="flex items-center gap-6 text-sm flex-wrap">
                   {clientName && (
                     <div className="flex items-center gap-2">
                       <span className="text-muted-foreground uppercase tracking-wider text-xs">For</span>
@@ -113,6 +115,17 @@ export default function MoodboardPreview({
                       <div className="flex items-center gap-2">
                         <span className="text-muted-foreground uppercase tracking-wider text-xs">Location</span>
                         <span className="text-foreground font-light">{projectLocation}</span>
+                      </div>
+                    </>
+                  )}
+                  {(userName || firmName) && (
+                    <>
+                      <div className="h-4 w-px bg-primary/20"></div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground uppercase tracking-wider text-xs">Curated by</span>
+                        <span className="text-foreground font-light">
+                          {userName}{firmName ? ` • ${firmName}` : ''}
+                        </span>
                       </div>
                     </>
                   )}

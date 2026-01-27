@@ -106,6 +106,7 @@ export default function Moodboard() {
   }, [saveStep]);
   
   // Client/Project personalization fields (for designers)
+  const [firmName, setFirmName] = useState("");
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [sendToClient, setSendToClient] = useState(false);
@@ -225,6 +226,7 @@ export default function Moodboard() {
       setSendToDesigner(false);
       setDesignerEmail("");
       setDesignerName("");
+      setFirmName("");
       setClientName("");
       setClientEmail("");
       setSendToClient(false);
@@ -377,8 +379,9 @@ export default function Moodboard() {
 
   const handleUserTypeChange = (type: "designer" | "homeowner") => {
     setUserType(type);
-    // Clear clientName when switching to homeowner to prevent stale data
+    // Clear designer fields when switching to homeowner to prevent stale data
     if (type === "homeowner") {
+      setFirmName("");
       setClientName("");
     }
   };
@@ -399,6 +402,7 @@ export default function Moodboard() {
       userName,
       userEmail,
       userType,
+      firmName: userType === "designer" ? firmName || null : null,
       clientName: effectiveClientName || null,
       clientEmail: userType === "designer" && sendToClient ? clientEmail || null : null,
       sendToClient: userType === "designer" ? sendToClient : false,
@@ -845,6 +849,7 @@ export default function Moodboard() {
                   products={moodboardItems} 
                   userName={userName || undefined}
                   userEmail={userEmail || undefined}
+                  firmName={userType === "designer" ? firmName || undefined : undefined}
                   clientName={(userType === "homeowner" ? userName : clientName) || undefined}
                   projectName={projectName || undefined}
                   projectLocation={projectLocation || undefined}
@@ -855,6 +860,7 @@ export default function Moodboard() {
                   presentation={demoPresentation}
                   userName={userName || undefined}
                   userEmail={userEmail || undefined}
+                  firmName={userType === "designer" ? firmName || undefined : undefined}
                   clientName={(userType === "homeowner" ? userName : clientName) || undefined}
                   projectName={projectName || undefined}
                   projectLocation={projectLocation || undefined}
@@ -948,7 +954,19 @@ export default function Moodboard() {
                 <div className="space-y-4 p-4 glass-card rounded-lg border border-primary/20">
                   <div className="flex items-center gap-2 mb-2">
                     <Sparkles className="w-4 h-4 text-primary" />
-                    <Label className="text-sm font-medium text-foreground">Tell us about your client's project</Label>
+                    <Label className="text-sm font-medium text-foreground">Your Firm & Client Details</Label>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="firm-name" className="text-xs text-muted-foreground">Your Firm / Studio Name</Label>
+                    <Input
+                      id="firm-name"
+                      value={firmName}
+                      onChange={(e) => setFirmName(e.target.value)}
+                      placeholder="e.g., Studio XYZ Interiors"
+                      className="mt-1"
+                      data-testid="input-firm-name"
+                    />
                   </div>
                   
                   <div>

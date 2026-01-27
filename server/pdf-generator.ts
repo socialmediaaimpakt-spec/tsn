@@ -311,6 +311,7 @@ interface PDFGeneratorOptions {
   products: MoodboardItem[];
   userName?: string;
   userEmail?: string;
+  firmName?: string; // Designer's firm/studio name
   clientName?: string;
   projectName?: string;
   projectLocation?: string;
@@ -378,7 +379,7 @@ async function imageToDataUri(imagePath: string): Promise<string> {
 }
 
 export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promise<string> {
-  const { products, userName, userEmail, clientName, projectName, projectLocation, layoutStyle = 'standard', shareToken, primaryInterests = [] } = options;
+  const { products, userName, userEmail, firmName, clientName, projectName, projectLocation, layoutStyle = 'standard', shareToken, primaryInterests = [] } = options;
 
   // Convert all product images to data URIs
   // Note: Frontend flattens variant images before sending, so images array contains all variants
@@ -416,8 +417,8 @@ export async function generateMoodboardPDF(options: PDFGeneratorOptions): Promis
   );
 
   const html = layoutStyle === 'magazine' 
-    ? generateMagazineHTML(productsWithDataUris, userName, userEmail, clientName, projectName, projectLocation, primaryInterests)
-    : generateMoodboardHTML(productsWithDataUris, userName, userEmail, clientName, projectName, projectLocation);
+    ? generateMagazineHTML(productsWithDataUris, userName, userEmail, firmName, clientName, projectName, projectLocation, primaryInterests)
+    : generateMoodboardHTML(productsWithDataUris, userName, userEmail, firmName, clientName, projectName, projectLocation);
 
   // Standard Puppeteer configuration - works on any Node host
   const browser = await puppeteer.launch({
@@ -478,6 +479,7 @@ function generateMoodboardHTML(
   products: ProductWithDataUri[],
   userName?: string,
   userEmail?: string,
+  firmName?: string,
   clientName?: string,
   projectName?: string,
   projectLocation?: string,
@@ -873,8 +875,13 @@ function generateMoodboardHTML(
             <div class="info-grid">
               ${userName ? `
                 <div class="info-item">
-                  <div class="info-label">Created By</div>
-                  <div class="info-value">${userName}</div>
+                  <div class="info-label">Curated By</div>
+                  <div class="info-value">${userName}${firmName ? ` • ${firmName}` : ''}</div>
+                </div>
+              ` : firmName ? `
+                <div class="info-item">
+                  <div class="info-label">Curated By</div>
+                  <div class="info-value">${firmName}</div>
                 </div>
               ` : ''}
               ${userEmail ? `
@@ -1100,6 +1107,7 @@ function generateMagazineHTML(
   products: ProductWithDataUri[],
   userName?: string,
   userEmail?: string,
+  firmName?: string,
   clientName?: string,
   projectName?: string,
   projectLocation?: string,
@@ -2009,10 +2017,10 @@ function generateMagazineHTML(
                 <span class="info-value">${projectLocation}</span>
               </div>
             ` : ''}
-            ${userName ? `
+            ${(userName || firmName) ? `
               <div class="info-row">
-                <span class="info-label">Prepared By</span>
-                <span class="info-value">${userName}</span>
+                <span class="info-label">Curated By</span>
+                <span class="info-value">${userName}${firmName ? ` • ${firmName}` : ''}</span>
               </div>
             ` : ''}
             <div class="info-row">

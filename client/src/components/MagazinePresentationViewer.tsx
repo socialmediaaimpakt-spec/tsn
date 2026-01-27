@@ -21,6 +21,7 @@ interface MagazinePresentationViewerProps {
   presentation?: MoodboardPresentation;
   userName?: string;
   userEmail?: string;
+  firmName?: string;
   clientName?: string;
   projectName?: string;
   projectLocation?: string;
@@ -30,7 +31,8 @@ export default function MagazinePresentationViewer({
   products, 
   presentation,
   userName, 
-  userEmail, 
+  userEmail,
+  firmName, 
   clientName, 
   projectName, 
   projectLocation 
@@ -142,8 +144,8 @@ export default function MagazinePresentationViewer({
               )}
               
               {/* Project Metadata */}
-              {(clientName || projectLocation) && (
-                <div className="flex items-center gap-6 mt-8 text-sm border-t border-primary/10 pt-6">
+              {(clientName || projectLocation || userName || firmName) && (
+                <div className="flex items-center gap-6 mt-8 text-sm border-t border-primary/10 pt-6 flex-wrap">
                   {clientName && (
                     <div className="flex items-center gap-2">
                       <span className="text-muted-foreground uppercase tracking-wider text-xs">Prepared for</span>
@@ -156,6 +158,17 @@ export default function MagazinePresentationViewer({
                       <div className="flex items-center gap-2">
                         <span className="text-muted-foreground uppercase tracking-wider text-xs">Location</span>
                         <span className="text-foreground font-light">{projectLocation}</span>
+                      </div>
+                    </>
+                  )}
+                  {(userName || firmName) && (
+                    <>
+                      <div className="h-4 w-px bg-primary/20"></div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground uppercase tracking-wider text-xs">Curated by</span>
+                        <span className="text-foreground font-light">
+                          {userName}{firmName ? ` • ${firmName}` : ''}
+                        </span>
                       </div>
                     </>
                   )}

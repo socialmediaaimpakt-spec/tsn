@@ -1286,6 +1286,7 @@ Return ONLY a JSON object in this exact format (no markdown, no extra text):
         products: productsWithVariants,
         userName: moodboard.userName || undefined,
         userEmail: moodboard.userEmail || undefined,
+        firmName: moodboard.firmName || undefined,
         clientName: moodboard.clientName || undefined,
         projectName: moodboard.projectName || undefined,
         projectLocation: moodboard.projectLocation || undefined,
