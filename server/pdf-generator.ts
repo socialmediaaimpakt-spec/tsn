@@ -3071,23 +3071,35 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
           <div class="page-bg"></div>
           <div class="page-gradient"></div>
           <div class="page-content">
-          <div class="section-subtitle">OUR STORY</div>
-          <div class="section-title">The Journey</div>
           
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px;">
+          <!-- Hero Image Section -->
+          <div class="journey-hero-image" style="height: 180px; background: linear-gradient(135deg, rgba(0, 200, 255, 0.08), rgba(15, 25, 45, 0.9)); border-radius: 16px; margin-bottom: 24px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center;">
+            <div style="text-align: center; color: rgba(148, 163, 184, 0.5);">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 8px;">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+              </svg>
+              <div style="font-size: 11px; letter-spacing: 1px;">SIGNATURE PROJECT IMAGE</div>
+              <div style="font-size: 9px; margin-top: 4px; opacity: 0.7;">Upload via Admin → Company Profile</div>
+            </div>
+          </div>
+          
+          <div class="section-subtitle">OUR STORY</div>
+          <div class="section-title" style="font-size: 28px;">The Journey</div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px;">
             <div>
-              <p class="journey-text">
+              <p class="journey-text" style="font-size: 11px; line-height: 1.7;">
                 Founded in 2006 by visionary entrepreneur <span class="journey-name">Harshul Parikh</span>, 
                 Trescent Lifestyles began with a singular mission: to bring world-class smart home 
                 experiences to India's most discerning residents.
               </p>
-              <p class="journey-text">
+              <p class="journey-text" style="font-size: 11px; line-height: 1.7;">
                 Over 20 years, we've delivered India's most prestigious smart home projects, 
                 including the nation's largest fully automated <span class="journey-highlight">1,20,000 sq ft residence</span>, 
                 and established ourselves as the trusted technology partner for Bollywood's elite, 
                 Forbes-listed industrialists, India's wealthiest families, and YPO members.
               </p>
-              <p class="journey-text">
+              <p class="journey-text" style="font-size: 11px; line-height: 1.7;">
                 Today, <span class="journey-name">Trescent 2.0</span> represents our evolution from 
                 smart home installation to <span class="journey-highlight">Architectural Intelligence</span> — 
                 where technology becomes an invisible extension of architecture itself.
@@ -3284,6 +3296,17 @@ function generateCompanyProfileHTML(content: CompanyProfileCMSContent, version: 
                   <span style="font-size: 11px; color: #E2E8F0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c}</span>
                 </div>
               `).join('')}
+            </div>
+          </div>
+          
+          <!-- Featured Project Showcase -->
+          <div style="margin-top: 20px; height: 120px; background: linear-gradient(135deg, rgba(0, 200, 255, 0.06), rgba(15, 25, 45, 0.9)); border: 1px solid rgba(0, 200, 255, 0.15); border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+            <div style="text-align: center; color: rgba(148, 163, 184, 0.5);">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 6px;">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+              </svg>
+              <div style="font-size: 10px; letter-spacing: 1px;">FEATURED PROJECT SHOWCASE</div>
+              <div style="font-size: 8px; margin-top: 3px; opacity: 0.7;">Upload via Admin → Company Profile</div>
             </div>
           </div>
           
