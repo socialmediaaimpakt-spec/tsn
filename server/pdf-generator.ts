@@ -1255,7 +1255,6 @@ function generateMagazineHTML(
             align-items: center;
             font-size: 11px;
             color: #94A3B8;
-            background: #070B14;
           }
           
           .cover-page {
