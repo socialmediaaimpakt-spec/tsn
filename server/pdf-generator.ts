@@ -1577,8 +1577,8 @@ function generateMagazineHTML(
           
           .info-row {
             display: grid;
-            grid-template-columns: 120px 1fr;
-            gap: 16px;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
             padding: 10px 0;
             border-bottom: 1px solid rgba(100, 116, 139, 0.2);
             align-items: center;
@@ -1593,6 +1593,7 @@ function generateMagazineHTML(
             color: #64748B;
             text-transform: uppercase;
             letter-spacing: 1px;
+            text-align: right;
           }
           
           .info-value {
